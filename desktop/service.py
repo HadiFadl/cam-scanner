@@ -80,4 +80,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["--smartscan-worker"]:
+        from cam_scanner.web.frozen_pool import dispatch
+
+        dispatch(sys.stdin.buffer.read())
+    else:
+        main()

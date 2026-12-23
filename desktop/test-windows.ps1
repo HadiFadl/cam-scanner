@@ -8,7 +8,7 @@ $elapsed = Measure-Command {
 Write-Host "::notice::Setup duration $($elapsed.TotalMilliseconds) ms"
 $env:PYTHONUTF8='1'
 uv run --locked python desktop/smoke.py $target 2>&1 | Tee-Object "$env:RUNNER_TEMP/service.log"
-Write-Host "::notice::Service $((Get-Content "$env:RUNNER_TEMP/service.log" -Tail 12) -join ' ')"
+Write-Host "::notice::Service $((Get-Content "$env:RUNNER_TEMP/service.log" -Tail 22) -join ' ')"
 if ($LASTEXITCODE) { throw "Installed backend failed" }
 $env:SMARTSCAN_SMOKE='1'
 $ui = Start-Process "$target/SmartScan.exe" -PassThru -RedirectStandardError "$env:RUNNER_TEMP/ui.err" -RedirectStandardOutput "$env:RUNNER_TEMP/desktop.log"

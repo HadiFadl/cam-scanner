@@ -21,7 +21,12 @@ def job(client, request):
     while row["state"] in ("queued", "running") and monotonic() < end:
         sleep(0.1)
         row = client.get("jobs/" + row["id"]).raise_for_status().json()
-    assert row["state"] in ("completed", "review"), row.get("error")
+    assert row["state"] in ("completed", "review"), (
+        row["state"],
+        row["kind"],
+        row["progress"],
+        row.get("error"),
+    )
     return row
 
 

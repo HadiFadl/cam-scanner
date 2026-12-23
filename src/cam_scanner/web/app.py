@@ -8,6 +8,7 @@ import os
 import secrets
 import shutil
 import sqlite3
+import sys
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -151,9 +152,15 @@ def create_app(
         collect(root, True)
         with db(root) as c:
             workers = prefs(c).concurrency
-        with ProcessPoolExecutor(
-            max_workers=workers, mp_context=multiprocessing.get_context("spawn")
-        ) as pool:
+        if sys.platform == "win32" and getattr(sys, "frozen", False):
+            from .frozen_pool import FrozenPool
+
+            executor = FrozenPool(max_workers=workers)
+        else:
+            executor = ProcessPoolExecutor(
+                max_workers=workers, mp_context=multiprocessing.get_context("spawn")
+            )
+        with executor as pool:
             app.state.pool = pool
             LOG.info(json.dumps({"event": "ready", "workers": workers}))
             yield
