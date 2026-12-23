@@ -6,7 +6,13 @@ build-backend = "hatchling.build"
 name = "cam-scanner"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["Pillow>=12.2,<13", "pypdfium2>=5.7,<6", "pydantic>=2.12,<3"]
+dependencies = [
+    "Pillow>=12.2,<13",
+    "pypdfium2>=5.7,<6",
+    "pydantic>=2.12,<3",
+    "opencv-python-headless>=4.12,<5",
+    "numpy>=2,<3",
+]
 
 [project.scripts]
 cam-scanner = "cam_scanner.cli:main"
