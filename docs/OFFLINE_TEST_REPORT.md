@@ -31,3 +31,14 @@ The repeated startup trace passed in 14,286 ms with tracing and the same deliber
 ## Windows builds
 
 The [first attempt](https://github.com/HadiFadl/cam-scanner/actions/runs/51356044871) failed its installed smoke test. The [instrumented attempt](https://github.com/HadiFadl/cam-scanner/actions/runs/51411631555) installed silently in 6.904 seconds on Windows Server 2025 but the first image import timed out. Reject those artifacts. A subsequent intermediate commit failed lint due to a missing explicit subprocess check argument. Commit 7867ec7 corrected the lint issue and includes the dedicated Windows worker dispatcher. A Linux source test driving the JSON worker through the four synthetic cases and batch archive passed. This does not substitute for native tests.
+
+### Passing Windows Server 2025 x64 candidate
+
+[Run 51413037766](https://github.com/HadiFadl/cam-scanner/actions/runs/51413037766) at 7867ec7 passed. The [seven-day artifact](https://github.com/HadiFadl/cam-scanner/actions/runs/51413037766/artifacts/17696407429) contains dist and build/windows.png. Both outputs are unsigned. These measurements come from the builder. The cloud workspace received HTTP Forbidden when downloading the artifact for independent readback.
+
+| File | Bytes | SHA-256 |
+|---|---:|---|
+| SmartScan-1.0.0-rc.1-Windows-x64-Full-Offline-Setup.exe | 278448439 | `ef164fe4e2002d60db735d37d98198463e49bf6e97ab6795da2e9d225ec89b5a` |
+| SmartScan-1.0.0-rc.1-Windows-x64-Portable.zip | 279113779 | `07174cddb90eed611f6bbba197a6ea874748a8d80873a8bef1e65978444d6c40` |
+
+Silent per-user setup took 6,956 ms. The installed service started in 1,578 ms and restarted in 1,515 ms. English, Arabic, French and mixed single-page cases took 5,500, 4,797, 4,843 and 5,047 ms respectively using Tesseract 5.5.0.20241111. The service checks included batch ZIP integrity and persisted search. The Electron library check took 4,296 ms including the screenshot delay. The shell exited, the process check passed and silent uninstall removed SmartScan.exe. The installer UI was not captured. The portable ZIP was generated without a separate launch test. The hosted runner had network access and build tools. No offline Windows certification, complete removal audit, upgrade proof or uninstall data retention test is implied.
