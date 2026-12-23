@@ -15,6 +15,10 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
     timeout-minutes: 20
     defaults:
       run:
@@ -32,9 +36,9 @@ jobs:
       - run: npm run resources:prepare -- --fetch
       - run: npm run lint && npm test && npm run build
       - run: npm audit --omit=dev --audit-level=high
-      - run: npx playwright install --with-deps chromium
-      - run: npm run e2e
-      - if: inputs.pages
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run e2e -- --browser=${{ matrix.browser }} --reporter=github
+      - if: inputs.pages && matrix.browser == 'chromium'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
         with:
           path: web/dist

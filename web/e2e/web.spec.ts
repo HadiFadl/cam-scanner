@@ -225,12 +225,16 @@ test("temporary session does not replace saved documents", async ({ page }) => {
 });
 test("saved source survives browser process restart", async ({
   playwright,
+  browserName,
   baseURL,
 }, info) => {
   const launch = () =>
-    playwright.chromium.launchPersistentContext(info.outputPath("profile"), {
-      executablePath: process.env.CHROME_PATH,
-    });
+    playwright[browserName].launchPersistentContext(
+      info.outputPath("profile"),
+      {
+        executablePath: process.env.CHROME_PATH,
+      },
+    );
   const first = await launch();
   try {
     const page = await first.newPage();
