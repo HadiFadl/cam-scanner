@@ -11,3 +11,9 @@
 Reuse the synchronous page sink for opt-in scanning. Validate candidate scoring and ordering against synthetic coordinates, then exercise manual and automatic transforms, clipping safeguards, metadata and CLI staging. Run the benchmark separately from CI timing checks. Results are in PROGRESS.md.
 
 Before tuning automatic thresholds, evaluate a consented, diverse local dataset with labeled corners, portraits, receipts, difficult lighting and near-edge content. Track review rate alongside false crops. Prioritize reversible illumination normalization and color preservation in Phase 3. Gate any later whitespace trimming on explicit evidence and protected-content tests.
+
+## Phase 3 and handoff
+
+The enhancement stage reuses the page report and debug callback. Validate both aligned synthetic pairs and projected pages with known geometry using benchmarks.enhancement. Inspect trim overlays, fallback, colored marks and faint annotations before adjusting safeguards. Extend future evaluation with consented photographs, mixed graphics, security paper and varied lighting.
+
+Phase 4 should inventory PDF page types and preserve native digital pages first. Map crop and rotation metadata into PDF coordinates, handle mixed raster and vector pages, then add explicit export choices and round-trip checks for text, graphics, page order, DPI and size.

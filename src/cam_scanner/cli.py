@@ -9,6 +9,7 @@ from PIL import Image
 
 from .engine import Settings, ingest, resized
 from .models import Options
+from .presets import Enhancement
 from .scanner import scan
 
 
@@ -40,6 +41,42 @@ def main() -> int:
     parser.add_argument("--rotation", choices=["auto", "0", "90", "180", "270"])
     for name in ("accept", "review", "margin", "aspect", "min-area", "max-area"):
         parser.add_argument("--" + name, type=float)
+    parser.add_argument(
+        "--preset",
+        choices=[
+            "original",
+            "auto",
+            "magic_color",
+            "grayscale",
+            "black_white",
+            "photo",
+        ],
+    )
+    for name in (
+        "brightness",
+        "contrast",
+        "gamma",
+        "sharpness",
+        "denoise",
+        "shadow-strength",
+        "whitening",
+        "white-balance",
+        "stretch",
+        "clahe",
+        "padding",
+        "max-trim",
+        "offset",
+        "sauvola-k",
+        "sauvola-r",
+    ):
+        parser.add_argument("--" + name, type=float)
+    parser.add_argument("--trim-whitespace", action="store_true", default=None)
+    parser.add_argument("--manual-trim", type=int, nargs=4)
+    parser.add_argument("--margins", type=float, nargs=4)
+    parser.add_argument("--threshold", choices=["mean", "gaussian", "otsu", "sauvola"])
+    parser.add_argument("--window", type=int)
+    parser.add_argument("--remove-shadows", action=argparse.BooleanOptionalAction)
+    parser.add_argument("--preserve-colors", action=argparse.BooleanOptionalAction)
     args = parser.parse_args()
     logging.basicConfig(format="%(message)s")
     options = {
@@ -56,9 +93,20 @@ def main() -> int:
         if args.corners
         else None
     )
-    scanning = args.scan or args.debug or corners or options
+    controls = {
+        k: v
+        for k, v in vars(args).items()
+        if k in Enhancement.model_fields and v is not None
+    }
+    if args.remove_shadows is False:
+        controls["shadow_strength"] = 0
+    elif args.remove_shadows:
+        controls.setdefault("shadow_strength", 0.65)
+    scanning = args.scan or args.debug or corners or options or controls
     try:
         cfg = Settings(dpi=args.dpi)
+        if controls:
+            options["enhancement"] = Enhancement(**controls)
         policy = Options(**options)
         remaining = cfg.max_total_pixels
         reviews = []

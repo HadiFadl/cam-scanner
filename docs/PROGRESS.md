@@ -25,3 +25,25 @@ Run `uv run --locked python -m benchmarks.run`. Linux x86-64, AMD EPYC 9V74, fou
 | Mean flat-page deskew including rotation on ruled set | 40.90 ms |
 
 Stage measurements use separate calls on the detected polygon. Full scans include default safety padding. No missing markers were observed. Marker presence cannot rule out partial clipping or loss of other content. These small controlled sets meet the initial synthetic targets and do not establish real-world accuracy. Difficult backgrounds, low contrast, photos and ambiguous text orientation remain review cases. Next prioritize illumination correction with color and edge-content regression tests.
+
+## Phase 3
+
+GitHub main was created at 08cb70f containing both previous phases. Phase 3 development is separate on phase-3-enhancement. The six opt-in presets, optional margin trimming, photographic safeguards, quality checks, fallback, debug stages and cumulative transformations are implemented. No new dependencies were introduced.
+
+### Enhancement measurements
+
+[Visual report, all preset results and operation timings](COMPARISON.md). Reproduce with `uv run --locked python -m benchmarks.enhancement`. Linux x86-64 AMD EPYC 9V74, Python 3.12 and OpenCV 4.14, one OpenCV thread. Single local measurements excluding file I/O. Tests use synthetic imagery only.
+
+The 640×800 reference contains text, lines, colored marks, a highlight, signature and stamp shapes. We applied a directional gradient, Gaussian-shaped shadow, abrupt diagonal shadow or colored paper. Background SD uses the known paper mask. Contrast subtracts mean reference-ink-region luminance from mean paper luminance. Retention counts reference pixels below luminance 170 that remain below 190 at the same location. Edge recall permits a one-pixel neighborhood. Color MAE compares channels against the clean reference where reference channel spread exceeds 30. Highlight percentage counts values ≥254. Luminance PSNR uses a numerical MSE floor of 1e-8. SSIM uses an 11×11 Gaussian window. Binary and monochrome modes intentionally change color.
+
+| Auto Enhance case | Paper SD before → after | Reduction | Ink retained | Edge recall | PSNR dB | SSIM |
+| --- | --- | --- | --- | --- | --- | --- |
+| Gradient | 25.305 → 6.636 | 73.8% | 100% | 99.987% | 26.201 | 0.996 |
+| Soft | 26.897 → 6.725 | 75.0% | 100% | 99.926% | 25.935 | 0.994 |
+| Hard | 44.718 → 14.092 | 68.5% | 100% | 99.980% | 22.937 | 0.982 |
+
+Trim IoU against the true content rectangle plus 3% padding reached 0.985 for clean, gradient and soft cases. The hard shadow left extra whitespace (0.669 IoU). No labeled foreground pixels were removed across these four cases. Auto clipped 1.115% of luminance samples at the high end on the hard case. Protected colors can remain shaded. No observed inappropriate whitening or trimming in synthetic portrait checks.
+
+The 3000×4000 upscaled gradient reference took 725.5 ms for enhancement and 956.1 ms including scan conversions. Peak process RSS through this run was 370.2 MiB. Bilateral filtering reduced mean error compared with the faster median filter at much lower cost than nonlocal means. Smoothed closing gave a smaller field error than Gaussian alone and ran faster than the more accurate large median. Adaptive mean retained more ink than Gaussian on the projected sample. Initial targets were met for the measured cases. Real-world performance and preservation of barely visible or unusual content remain unverified.
+
+Final local verification passed all 124 tests (59 regression and 65 enhancement cases), Ruff lint and formatting. GitHub Actions results were not verified.

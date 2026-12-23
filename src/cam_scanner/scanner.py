@@ -5,6 +5,7 @@ import numpy as np
 from PIL import Image
 
 from .detection import Debug, detect, mapping, resize
+from .enhancement import enhance
 from .geometry import check_size, order, rectify, rotate
 from .models import DEFAULT, Options, Points, Report
 from .orientation import orientation, skew
@@ -15,6 +16,13 @@ def select(
 ) -> np.ndarray | None:
     cfg = r.settings
     kind = cfg.document_type
+    if (
+        cfg.enhancement
+        and cfg.enhancement.preset == "photo"
+        and kind == "auto"
+        and corners is None
+    ):
+        kind = "portrait"
     if kind != "auto":
         r.classification = kind
     if kind in ("portrait", "unknown"):
@@ -26,7 +34,7 @@ def select(
         if kind == "auto":
             r.classification = "document"
         return p
-    if kind == "scan":
+    if kind == "scan" or (kind == "print" and cfg.enhancement):
         return None
     if not cfg.auto_crop and kind != "auto":
         return None
@@ -121,9 +129,16 @@ def scan(
         check_size(image.size, 25_000_000)
         if image.mode != "RGB":
             raise ValueError("Expected normalized RGB")
-        array = process(np.asarray(image), report, corners, normalized, debug)
+        source = np.asarray(image)
+        array = process(source, report, corners, normalized, debug)
         check_size(array.shape[1::-1], cfg.max_output_pixels)
-        if report.status == "processed":
+        if cfg.enhancement and not report.review_required:
+            array = enhance(array, report, debug)
+        elif cfg.enhancement:
+            report.warnings.append(
+                "Enhancement skipped pending geometry or type review"
+            )
+        if array is not source:
             result = Image.fromarray(array)
         report.output = result.size
     except (ValueError, cv2.error, np.linalg.LinAlgError, OverflowError) as exc:

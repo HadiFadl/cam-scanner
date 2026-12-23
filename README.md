@@ -46,3 +46,31 @@ Scan mode writes `page-0001.png` and `page-0001.json` for each page. Check the s
 - `--document-type` accepts auto, document, scan (already flat), print (printed photo), portrait or unknown. Use portrait to force protection. Auto uses visual evidence only. For a known flat page choose scan to request rotation independently of boundary detection.
 - `--rotation` accepts clockwise 0, 90, 180, 270 or auto (warn and skip). `--deskew` requests small corrections on documents and scans.
 - Tune area fractions with `--min-area` and `--max-area`, automatic padding with `--margin` and target width divided by height with `--aspect`. Manual crops are exact. See [architecture](docs/ARCHITECTURE.md) for thresholds and backend settings.
+
+## Enhance a page
+
+[View the synthetic comparison gallery and measurements](docs/COMPARISON.md). Existing commands keep their previous behavior. Any enhancement control enables scanning and selects Auto unless a preset is supplied. Use a new directory for every run.
+
+```sh
+uv run --locked cam-scanner camera.jpg enhanced --preset auto --deskew
+uv run --locked cam-scanner page.png vivid --document-type scan --preset magic_color --debug
+uv run --locked cam-scanner pages.pdf gray --document-type scan --preset grayscale
+uv run --locked cam-scanner text.png mono --document-type scan --preset black_white --threshold sauvola --window 45
+uv run --locked cam-scanner portrait.jpg natural --document-type portrait --preset photo
+uv run --locked cam-scanner page.png trimmed --document-type scan --preset original --trim-whitespace --padding .03
+uv run --locked cam-scanner flat.jpg tuned --document-type scan --remove-shadows --shadow-strength .65 --brightness .02 --contrast .15 --sharpness .1 --denoise .2
+uv run --locked python -m benchmarks.enhancement
+```
+
+Use **--document-type scan** for an already rectangular image or rendered PDF page, especially with uneven light. Otherwise the scanner looks for a physical page and can skip enhancement pending review. Portrait and printed-photo overrides protect photographs. Check each page JSON for the effective preset, skipped operations, measurements and fallback. A safety reversal can return the full-color geometry result even when binary output was requested. Debug images can contain sensitive information.
+
+| Preset | Purpose |
+| --- | --- |
+| original | Leave tones unchanged after geometry. Trimming remains independently opt-in. |
+| auto | Adapt shadow reduction, paper lift, contrast, denoising and sharpening to page quality. |
+| magic_color | Stronger controlled paper lift and contrast with local luminance adjustment. |
+| grayscale | Continuous luminance replicated across RGB channels. |
+| black_white | Explicit binary text rendering. May discard color, faint marks and tonal detail. |
+| photo | Mild photographic adjustments without paper whitening or trimming. |
+
+Use `--no-remove-shadows` to disable normalization. `--margins LEFT TOP RIGHT BOTTOM` supplies four fractional paddings with `--trim-whitespace`. `--manual-trim LEFT TOP RIGHT BOTTOM` requests a specific rectangle in corrected pixel coordinates with exclusive right and bottom edges. It still checks for protected marks. See [settings, ordering and limits](docs/ARCHITECTURE.md).

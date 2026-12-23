@@ -43,6 +43,33 @@ Forward 3×3 matrices map column vectors from each stage to the next. Compose de
 
 ### Limitations and licensing
 
-Light rectangular objects can fool the detector. Dim paper, glare, clutter, cut-off corners, tightly spaced pages and photo-heavy sheets may require manual review. Weak text baselines can prevent deskew and parallel graphics can mislead it. Keep source files and review margins. No semantic OCR, enhancement, whitespace removal or PDF rewriting occurs.
+Light rectangular objects can fool the detector. Dim paper, glare, clutter, cut-off corners, tightly spaced pages and photo-heavy sheets may require manual review. Weak text baselines can prevent deskew and parallel graphics can mislead it. Keep source files and review margins. Phase 2 performs no semantic OCR or PDF rewriting. Optional postprocessing follows below.
 
 Reviewed installed wheel notices for NumPy 2.5.5 (BSD-3-Clause plus bundled library notices) and opencv-python-headless 4.14.0.94 (MIT packaging, Apache-2.0 OpenCV, bundled third-party components including FFmpeg). Retain notices and verify platform-specific binary redistribution obligations including copyleft components before packaging.
+
+## Phase 3 enhancement
+
+The scanner invokes enhancement after deskew and before PNG storage. Pass `Options(enhancement=Enhancement(preset="auto"))` using Enhancement from cam_scanner.presets. None bypasses the stage. The report retains requested options, effective options, timings in milliseconds, attempted and skipped operations, pre/post metrics, validation indicators and reversals. No new dependencies or network services are required.
+
+### Policy and controls
+
+Preset defaults apply first, explicit values next, then safety gates. Strengths range from 0 to 1. Zero disables that operation. Original disables photometry even if a tone control is supplied. Phase 2 review blocks enhancement. Explicit portrait and print routes select photographic processing or Original. Photo with automatic type bypasses automatic geometry. A manual quadrilateral is still available for printed photographs. Dark, highly colored, graphic-heavy or tiny pages bypass paper-specific operations. Portrait and print disable all internal trimming.
+
+- Shadow strength defaults to 0.65 when estimated shadow exceeds 0.035. Whitening defaults to 0.16 or 0.38 for Magic Color. White balance uses 0.35 for detected casts. CLI --no-remove-shadows wins over shadow strength.
+- Brightness adds a fraction of 255 from −1 to 1. Contrast ranges from −0.9 to 1, typically 0.08 or 0.20 for documents. Gamma ranges from 0.2 to 5 with neutral 1. Percentile stretch and CLAHE are blended strengths. Magic Color defaults to 0.12 CLAHE. Photo uses 0.05 contrast and lifts dark exposures mildly.
+- Denoise defaults to 0.10 for detected noise. Sharpening defaults to 0.15 unless detail is very weak. Sharpening cannot restore missing information. Preserve colors defaults on. Use --no-preserve-colors to let colored regions follow document luminance adjustments.
+- Threshold choices are mean (default), gaussian, otsu and sauvola. Windows are odd 3–255, default around 4.5% of the short edge bounded to 15–151. Offset ranges from −64 to 64, default 7 for adaptive mean/Gaussian and neutral at 7 for Otsu/Sauvola. Sauvola k is 0–1 and R is 1–255, defaults 0.2 and 128.
+
+### Algorithms and safeguards
+
+Quality analysis samples up to 800 pixels on the long edge. Brightness and contrast are luminance mean and SD. The smoothed closing field supplies background level, uniformity (1 − SD/255) and relative 95th to 5th percentile spread for shadow severity. Other indicators use channel spread on neutral paper, Laplacian variance and median absolute response, extreme pixel fractions, local ink deficit and chroma coverage. Ink and graphics fractions approximate content density. They do not classify semantic objects.
+
+Closing suppresses small ink strokes. Gaussian smoothing reduces discontinuities before bounded multiplicative correction with a denominator floor of 64. Capped gains and feathered paper lift limit brightening. White balance uses bounded shifts from unmasked neutral pixels instead of assuming the whole frame is gray. Bilateral smoothing trades speed for edge preservation. A luminance lookup applies optional percentile stretch, gamma, contrast and brightness, followed by optional CLAHE and thresholded unsharp detail limited to 20 levels before scaling. Color output adds the luminance difference back to RGB. Document pixels with channel spread above 20 retain source color by default, so a shadow on a stamp can remain. Monochrome modes explicitly discard chroma.
+
+The aligned quality check precedes trimming. It measures local foreground retention, edge matches within one sampled pixel, clipping on content, contrast and noise changes, detail amplification, field variation and color drift. Binary checks use separate limits, exclude pale highlight color fill from dark-ink scoring and check excessive black coverage. Validation failure restores the geometry result, requests review and skips trimming. Attempted operations and preservation scores describe the rejected candidate. Final metrics describe returned pixels. Backend quality_validation defaults true. No heuristic guarantees preservation of every mark.
+
+### Internal margins
+
+Trimming uses the unenhanced corrected RGB page. Full-resolution morphological differences, local gradients, chroma and Canny edges form a dilated protection mask. Its outer bounds include disconnected regions. Padding defaults to 3% per side and automatic cuts stop at 25% per side. Padding and maximum trim accept 0–0.45. Manual bounds supersede padding and automatic caps. Both paths require sufficient mask density and pixel count, confidence ≥0.8 by default, no discarded mask pixels and retained sides of at least 64 pixels by default. Empty and uncertain pages remain whole. Coordinates use half-open corrected pixels. Cumulative matrices left-multiply the Phase 2 chain by translation (−left, −top). No internal gaps move.
+
+The 25 MP limit still applies. Sauvola uses additional full-resolution float buffers. Noise, borders and abrupt shadows can prevent trimming. Broad low-contrast graphics can resemble paper or lighting. Very faint marks may evade detection. Keep originals, inspect outputs and avoid automatic trimming for sensitive forms.

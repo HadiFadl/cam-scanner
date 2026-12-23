@@ -2,6 +2,8 @@ from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from .presets import Assessment, Enhancement
+
 type Kind = Literal["document", "scan", "print", "portrait", "unknown"]
 type Points = list[tuple[float, float]]
 type Size = tuple[int, int]
@@ -23,6 +25,7 @@ class Factors(BaseModel):
 
 
 class Options(BaseModel):
+    enhancement: Enhancement | None = None
     model_config = ConfigDict(frozen=True, extra="forbid", allow_inf_nan=False)
     document_type: Kind | Literal["auto"] = "auto"
     auto_crop: bool = True
@@ -73,6 +76,8 @@ class Transform(BaseModel):
 
 
 class Report(BaseModel):
+    enhancement: Assessment | None = None
+    cumulative: Transform | None = None
     model_config = ConfigDict(validate_assignment=True)
     settings: Options
     original: Size
