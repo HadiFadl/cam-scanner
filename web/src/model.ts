@@ -13,8 +13,43 @@ export type Page = {
   corners?: Corners;
 };
 export type Doc = { id: string; name: string; updated: number; pages: Page[] };
+type StoredSource = Blob | { bytes: ArrayBuffer; type: string };
+type StoredDoc = Omit<Doc, "pages"> & {
+  pages: (Omit<Page, "source"> & { source: StoredSource })[];
+};
+function unpack(doc: StoredDoc): Doc {
+  const blobs = new Map<StoredSource, Blob>();
+  return {
+    ...doc,
+    pages: doc.pages.map((p) => {
+      const source = p.source;
+      if (!blobs.has(source))
+        blobs.set(
+          source,
+          source instanceof Blob
+            ? source
+            : new Blob([source.bytes], { type: source.type }),
+        );
+      return { ...p, source: blobs.get(source)! };
+    }),
+  };
+}
+async function encodeSources(doc: Doc): Promise<StoredDoc> {
+  const unique = new Map<Blob, StoredSource>();
+  for (const { source } of doc.pages)
+    if (!unique.has(source))
+      unique.set(source, {
+        type: source.type,
+        bytes: await source.arrayBuffer(),
+      });
+  return {
+    ...doc,
+    pages: doc.pages.map((p) => ({ ...p, source: unique.get(p.source)! })),
+  };
+}
+let byteStorage = false;
 const db = new Dexie("smartscan-web-v1") as Dexie & {
-  docs: Table<Doc, string>;
+  docs: Table<StoredDoc, string>;
 };
 db.version(1).stores({ docs: "id,updated" });
 const transient = new Map<string, Doc>();
@@ -28,7 +63,7 @@ export function setTemporary(enabled: boolean) {
 export const list = async () =>
   temporary
     ? Array.from(transient.values()).sort((a, b) => b.updated - a.updated)
-    : db.docs.orderBy("updated").reverse().toArray();
+    : (await db.docs.orderBy("updated").reverse().toArray()).map(unpack);
 export async function save(doc: Doc, remove = false) {
   if (temporary) {
     if (remove) {
@@ -39,18 +74,44 @@ export async function save(doc: Doc, remove = false) {
     transient.set(doc.id, next);
     return next;
   }
-  return db.transaction("rw", db.docs, async () => {
-    const old = await db.docs.get(doc.id);
-    if ((old?.updated ?? 0) !== doc.updated)
-      throw Error("Document changed in another tab. Reload before editing.");
-    if (remove) {
-      await db.docs.delete(doc.id);
-      return;
-    }
-    const next = { ...doc, updated: Math.max(Date.now(), doc.updated + 1) };
-    await db.docs.put(next);
-    return next;
-  });
+  const epoch = sessionEpoch;
+  const write = (stored: StoredDoc) => {
+    if (sessionEpoch !== epoch) throw Error("Library changed.");
+    return db.transaction("rw", db.docs, async () => {
+      const old = await db.docs.get(doc.id);
+      if ((old?.updated ?? 0) !== doc.updated)
+        throw Error("Document changed in another tab. Reload before editing.");
+      if (remove) {
+        await db.docs.delete(doc.id);
+        return;
+      }
+      const next = { ...doc, updated: Math.max(Date.now(), doc.updated + 1) };
+      await db.docs.put({ ...stored, updated: next.updated });
+      return next;
+    });
+  };
+  if (remove) return write(doc);
+  if (byteStorage) return write(await encodeSources(doc));
+  try {
+    return await write(doc);
+  } catch (e) {
+    // Private WebKit profiles can reject Blob values. Retry once in a new
+    // transaction with structured-cloneable buffers, keeping the revision guard.
+    if (
+      !(e instanceof Error) ||
+      ![
+        "UnknownError",
+        "DataCloneError",
+        "AbortError",
+        "DataError",
+        "InvalidStateError",
+      ].includes(e.name)
+    )
+      throw e;
+    const saved = await write(await encodeSources(doc));
+    byteStorage = true;
+    return saved;
+  }
 }
 export const clear = async () =>
   temporary ? transient.clear() : db.docs.clear();
