@@ -1,0 +1,5 @@
+# Local browser recognition
+
+Use Node 24 in web. After npm ci run npm run resources:prepare with TESSDATA_PREFIX set to the directory of approved packs. GitHub Actions may instead run npm run resources:prepare -- --fetch to obtain exactly the same eng, ara, fra and osd files at tessdata_fast commit 87416418657359cb625c412a48b6e1d6d41c29bd. The script checks desktop/checksums.txt before staging. Generated files under public/ocr are ignored.
+
+Recognition uses a same-origin Tesseract.js worker with an explicit LSTM runtime, single text block segmentation and no remote CDN or model cache. The orientation pack is staged for compatibility but automatic orientation detection is not enabled. Rotate first. Text, confidence and word boxes stay in the page record. Geometry or preset changes invalidate recognition. Re-run recognition after restoring an original-file backup. Search normalization strips combining marks without modifying the original text. ArabicOCR stays available in the Python source edition.

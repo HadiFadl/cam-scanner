@@ -96,3 +96,36 @@ test("enhance then merge while preserving native text", async ({ page }) => {
   ).toContain("SmartScan native text");
   await task.destroy();
 });
+for (const [lang, word] of [
+  ["eng", "Invoice"],
+  ["fra", "école"],
+  ["ara", "فاتورة"],
+  ["eng+ara+fra", "Invoice"],
+])
+  test("local recognition " + lang, async ({ page }) => {
+    const external: string[] = [];
+    page.on("request", (r) => {
+      if (
+        r.url().startsWith("http") &&
+        !r.url().startsWith("http://127.0.0.1:4189/cam-scanner/")
+      )
+        external.push(r.url());
+    });
+    await page.goto("./");
+    await page
+      .locator("input[multiple]")
+      .setInputFiles("../desktop/fixtures/" + lang + ".png");
+    await page.getByLabel("OCR language").selectOption(lang);
+    await page.getByText("Recognize page").click();
+    await expect(page.getByLabel("Recognized text")).toHaveValue(
+      new RegExp(word),
+      { timeout: 20000 },
+    );
+    await page.reload();
+    await expect(page.getByLabel("Recognized text")).toHaveValue(
+      new RegExp(word),
+    );
+    await page.getByText("Rotate", { exact: true }).click();
+    await expect(page.getByLabel("Recognized text")).toHaveCount(0);
+    expect(external).toEqual([]);
+  });

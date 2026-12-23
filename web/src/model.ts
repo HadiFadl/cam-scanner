@@ -1,3 +1,4 @@
+import type { Recognition } from "./ocr";
 import { modes, type Mode } from "./tone";
 import { vision, valid, type Corners } from "./vision";
 import Dexie, { type Table } from "dexie";
@@ -7,6 +8,7 @@ export type Page = {
   source: Blob;
   index: number;
   rotation: number;
+  ocr?: Recognition;
   mode?: Mode;
   corners?: Corners;
 };

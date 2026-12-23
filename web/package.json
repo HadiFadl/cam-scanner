@@ -10,7 +10,8 @@
     "lint": "eslint src",
     "test": "vitest run src",
     "e2e": "playwright test",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "resources:prepare": "node resources.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.0",
@@ -22,7 +23,8 @@
     "pdf-lib": "1.17.1",
     "pdfjs-dist": "6.5.438",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "tesseract.js": "7.0.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.57",

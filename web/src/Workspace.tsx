@@ -1,3 +1,4 @@
+import { recognize, normalize } from "./ocr";
 import { encode, exportPdf } from "./export";
 import { modes, type Mode } from "./tone";
 import { Crop } from "./Crop";
@@ -34,6 +35,8 @@ function Preview({ page }: { page: Page }) {
   return <div className="preview" ref={ref} />;
 }
 export function Workspace({ route, title }: { route: string; title: string }) {
+  const [lang, language] = useState("eng"),
+    [percent, progress] = useState<number | null>(null);
   const [items, set] = useState<Doc[]>([]),
     [pos, select] = useState(0),
     [busy, lock] = useState(false),
@@ -151,7 +154,12 @@ export function Workspace({ route, title }: { route: string; title: string }) {
   function change(pages: Page[], at = i) {
     if (doc)
       void run(async () => {
-        await edit({ ...doc, pages });
+        await edit({
+          ...doc,
+          pages: pages.map((v) =>
+            v.id === p?.id && v !== p ? { ...v, ocr: undefined } : v,
+          ),
+        });
         select(at);
       });
   }
@@ -384,6 +392,66 @@ export function Workspace({ route, title }: { route: string; title: string }) {
               ),
             )}
           </div>
+          <section>
+            <label>
+              OCR language{" "}
+              <select value={lang} onChange={(e) => language(e.target.value)}>
+                <option value="eng">English</option>
+                <option value="ara">العربية</option>
+                <option value="fra">Français</option>
+                <option value="eng+ara+fra">
+                  English + العربية + Français
+                </option>
+              </select>
+            </label>
+            {["Recognize page", "Recognize all"].map((label, j) => (
+              <button
+                key={label}
+                onClick={() =>
+                  run(async () => {
+                    try {
+                      const pages = [...doc.pages];
+                      for (let k = 0; k < pages.length; k++) {
+                        if (j === 0 && k !== i) continue;
+                        progress(0);
+                        const ocr = await recognize(pages[k], lang, progress);
+                        pages[k] = { ...pages[k], ocr };
+                      }
+                      await edit({ ...doc, pages });
+                    } finally {
+                      progress(null);
+                    }
+                  })
+                }
+              >
+                {label}
+              </button>
+            ))}
+            {percent !== null && <progress value={percent} max={100} />}
+            {p.ocr && (
+              <>
+                <small>Confidence {p.ocr.confidence}%</small>
+                <textarea
+                  dir="auto"
+                  readOnly
+                  aria-label="Recognized text"
+                  value={p.ocr.text}
+                />
+                <button
+                  onClick={() => download(new Blob([p.ocr!.text]), "text.txt")}
+                >
+                  Save TXT
+                </button>
+                <button
+                  onClick={() =>
+                    download(new Blob([JSON.stringify(p.ocr)]), "ocr.json")
+                  }
+                >
+                  Save JSON
+                </button>
+              </>
+            )}
+          </section>
           <Preview page={p} />
           <button
             onClick={() => download(backup(doc), doc.name + ".smartscan")}
@@ -427,7 +495,11 @@ export function Workspace({ route, title }: { route: string; title: string }) {
             />
           </div>
           {items
-            .filter((d) => d.name.toLowerCase().includes(query.toLowerCase()))
+            .filter((d) =>
+              normalize(
+                [d.name, ...d.pages.map((p) => p.ocr?.text)].join(" "),
+              ).includes(normalize(query)),
+            )
             .map((d) => (
               <section className="item" key={d.id}>
                 <a href={"#/editor/" + d.id}>{d.name}</a>

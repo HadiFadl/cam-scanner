@@ -203,3 +203,13 @@ button[aria-pressed="true"] {
   padding: 0;
   justify-content: center;
 }
+textarea {
+  width: 100%;
+  min-height: 9em;
+  font: inherit;
+  padding: 12px;
+  line-height: 1.6;
+}
+section + .preview {
+  margin: 16px 0;
+}
