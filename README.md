@@ -2,6 +2,10 @@
 
 Local, CPU-only scanning for JPEG, PNG and PDF. Use the browser editor or the standalone Python CLI. Processing stays on this computer.
 
+## SmartScan desktop release candidate
+
+The unsigned Full Offline build includes the desktop UI, processing engine and English, Arabic and French OCR. Clean offline Windows 11 verification is pending. See [installation](docs/OFFLINE_INSTALLATION.md), [build commands](docs/PACKAGING.md), [test evidence](docs/OFFLINE_TEST_REPORT.md) and [backup instructions](docs/BACKUP_RESTORE.md).
+
 ## Optical Scan and protected paper modes
 
 Use Auto Scan to review camera geometry, then Optical Scan for uneven lighting. Official Document protects markings. Book Scan reduces gutter shading while keeping curves intact. Receipt Scan retains full margins. High Contrast Text keeps color. The existing Photo Enhance route protects portraits.

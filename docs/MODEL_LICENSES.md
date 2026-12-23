@@ -9,3 +9,7 @@
 | PaddleOCR | Apache-2.0 project | No selected model or approved weight distribution |
 
 Before approval record the exact upstream source, notices, training data rights where known, commercial redistribution terms, hash, input contract and benchmark results. An architecture publication or source license alone is insufficient. [Tesseract data](https://github.com/tesseract-ocr/tessdata_fast) · [OpenCV](https://github.com/opencv/opencv) · [EasyOCR](https://github.com/JaidedAI/EasyOCR)
+
+## Phase 8 desktop candidate
+
+The [offline resources](OFFLINE_RESOURCES.md) include official Apache-2.0 tessdata_fast eng, ara, fra and osd files. Keep their notice and license. ArabicOCR remains an optional source dependency. Its model downloads and additional vision weights are excluded from desktop builds.

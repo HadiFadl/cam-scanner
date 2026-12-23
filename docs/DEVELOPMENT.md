@@ -85,3 +85,7 @@ uv run --locked python -m benchmarks.recognition
 ```
 
 Use an empty output location for auto.json and optical.json. The benchmark refuses to replace them. Both commands use the current detector. To reproduce the historical detector use the same benchmarks/vision.py on e05acaa with auto. CAPTURE=7 on the browser test refreshes Phase 7 screenshots. See [measurements](BENCHMARKS.md).
+
+## Phase 8 desktop candidate
+
+Follow [packaging](PACKAGING.md) for native builds and [offline build inputs](OFFLINE_BUILD.md) for cached resources. The frozen smoke harness uses disposable profiles. Run installer tests only on disposable machines.

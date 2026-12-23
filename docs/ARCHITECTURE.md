@@ -158,3 +158,7 @@ A batch schedules its sequential loop on the existing bounded pool and calls the
 ## Phase 7
 
 [Vision routing](COMPUTER_VISION.md) extends existing page settings and reports without a database migration. Both CLI parsers derive presets from the same type. The worker translates saved controls into the scanner and PDF plan. A preview can return review-only boundaries in normalized image coordinates. Selecting one only changes the draft until Apply crop. New preview lookups use engine-7.0. OCR still uses the final raster placement. [Optional segmentation](AI_MODELS.md) is isolated from normal execution.
+
+## Phase 8 desktop candidate
+
+The [desktop architecture](DESKTOP_ARCHITECTURE.md) wraps the existing engine in a single-user Electron shell. Each launch owns a frozen service on a private loopback port.
