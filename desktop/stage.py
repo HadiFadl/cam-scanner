@@ -124,6 +124,7 @@ def ocr(folder, kit, fetch):
 def notices(root):
     out = root / "licenses"
     out.mkdir()
+    shutil.copy2("LICENSE", out / "SmartScan-MIT.txt")
     for d in metadata.distributions():
         for f in d.files or []:
             if (

@@ -5,6 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "cam-scanner"
 version = "1.0.0rc1"
+license = "MIT"
 requires-python = ">=3.12"
 dependencies = [
     "Pillow>=12.2,<13",

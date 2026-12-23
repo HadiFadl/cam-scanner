@@ -2,4 +2,4 @@ SmartScan Full Offline · internal evaluation candidate
 Review and preserve all copyright and license files in this distribution.
 Electron and Chromium notices accompany the desktop executable. React and scheduler use MIT, Inter uses OFL 1.1 and Lucide uses ISC with upstream icon notices. Python and default package notices are under resources/licenses. See DEPENDENCY_LICENSES.md for additional native obligations.
 Tesseract 5 and the four official tessdata_fast files are Apache 2.0. See Apache-2.0.txt and the resource manifest. No learned vision model is distributed.
-Distribution clearance for native components and the project itself is pending. Do not redistribute this candidate as a production release.
+SmartScan is licensed under MIT. See resources/licenses/SmartScan-MIT.txt. Distribution review for native components is pending. Do not redistribute this candidate as a production release.
