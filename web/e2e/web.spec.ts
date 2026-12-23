@@ -1,0 +1,299 @@
+import { test, expect } from "@playwright/test";
+test("static hash routes and preferences", async ({ page }) => {
+  await page.goto("./#/settings");
+  await page.getByLabel("Dark mode").check();
+  await page.getByRole("combobox").selectOption("ar");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.getByLabel("Dark mode")).toBeChecked();
+  await page.getByText("المكتبة").click();
+  await expect(page.getByRole("heading", { name: "المكتبة" })).toBeVisible();
+});
+test("import, edit, reload, delete with no uploads", async ({ page }) => {
+  const requests: string[] = [];
+  page.on("request", (r) => {
+    if (
+      r.method() !== "GET" ||
+      !r.url().startsWith("http://127.0.0.1:4189/cam-scanner/")
+    )
+      requests.push(r.url());
+  });
+  await page.goto("./");
+  await page
+    .locator("input[multiple]")
+    .setInputFiles("../desktop/fixtures/eng.png");
+  await expect(page.locator(".preview canvas")).toBeVisible();
+  await page.getByText("Duplicate", { exact: true }).click();
+  await page.getByText("Move earlier").click();
+  await page.getByText("Rotate", { exact: true }).click();
+  await page.getByText("Undo").click();
+  await page.getByText("Redo").click();
+  await expect(page.locator(".preview canvas")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Page 2")).toBeVisible();
+  await page.getByText("Library", { exact: true }).click();
+  page.on("dialog", (d) => d.accept());
+  await page.getByText("Delete", { exact: true }).click();
+  await expect(page.getByText("Documents · 0")).toBeVisible();
+  expect(requests).toEqual([]);
+});
+test("native PDF preview and restore as copy", async ({ page }) => {
+  await page.goto("./");
+  await page
+    .locator("input[multiple]")
+    .setInputFiles("../docs/samples/searchable/eng.pdf");
+  await expect(page.locator(".preview canvas")).toBeVisible({ timeout: 12000 });
+  const file = page.waitForEvent("download");
+  await page.getByText("Back up document").click();
+  const path = await (await file).path();
+  await page.getByText("Library", { exact: true }).click();
+  await page.locator('[accept=".smartscan"]').setInputFiles(path);
+  await expect(page.getByText("Documents · 2")).toBeVisible();
+});
+test("review then warp in a local worker", async ({ page }) => {
+  await page.goto("./");
+  await page
+    .locator("input[multiple]")
+    .setInputFiles("../desktop/fixtures/eng.png");
+  await page.getByText("Detect & crop").click();
+  await page.getByLabel("Corner 1").press("ArrowRight", { timeout: 18000 });
+  await page.getByText("Apply crop").click();
+  await expect(page.locator(".bounds")).toHaveCount(0);
+  await expect(page.locator(".preview canvas")).toBeVisible({ timeout: 15000 });
+  await page.reload();
+  await expect(page.locator(".preview canvas")).toBeVisible({ timeout: 15000 });
+});
+test("enhance then merge while preserving native text", async ({ page }) => {
+  const { PDFDocument } = await import("pdf-lib");
+  const doc = await PDFDocument.create();
+  doc.addPage().drawText("SmartScan native text");
+  const { readFile } = await import("node:fs/promises");
+  await page.goto("./");
+  await page.locator("input[multiple]").setInputFiles([
+    {
+      name: "scan.png",
+      mimeType: "image/png",
+      buffer: await readFile("../desktop/fixtures/eng.png"),
+    },
+    {
+      name: "native.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from(await doc.save()),
+    },
+  ]);
+  await page.getByLabel("Enhancement").selectOption("Optical Scan");
+  await expect(page.locator(".preview canvas")).toBeVisible();
+  const promise = page.waitForEvent("download", { timeout: 12000 });
+  await page.getByText("Export PDF", { exact: true }).click();
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const task = pdfjs.getDocument({
+    data: new Uint8Array(await readFile(await (await promise).path())),
+  });
+  const pdf = await task.promise;
+  expect(pdf.numPages).toBe(2);
+  expect(
+    JSON.stringify(await (await pdf.getPage(2)).getTextContent()),
+  ).toContain("SmartScan native text");
+  await task.destroy();
+});
+for (const [lang, word] of [
+  ["eng", "Invoice"],
+  ["fra", "école"],
+  ["ara", "فاتورة"],
+  ["eng+ara+fra", "Invoice"],
+])
+  test("local recognition " + lang, async ({ page }) => {
+    const external: string[] = [];
+    page.on("request", (r) => {
+      if (
+        r.url().startsWith("http") &&
+        !r.url().startsWith("http://127.0.0.1:4189/cam-scanner/")
+      )
+        external.push(r.url());
+    });
+    await page.goto("./");
+    await page
+      .locator("input[multiple]")
+      .setInputFiles("../desktop/fixtures/" + lang + ".png");
+    await page.getByLabel("OCR language").selectOption(lang);
+    await page.getByText("Recognize page").click();
+    await expect(page.getByLabel("Recognized text")).toHaveValue(
+      new RegExp(word),
+      { timeout: 20000 },
+    );
+    await page.reload();
+    await expect(page.getByLabel("Recognized text")).toHaveValue(
+      new RegExp(word),
+    );
+    const download = page.waitForEvent("download", { timeout: 15000 });
+    await page.getByText("Searchable PDF", { exact: true }).click();
+    const { readFile } = await import("node:fs/promises");
+    const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+    const task = pdfjs.getDocument({
+      data: new Uint8Array(await readFile(await (await download).path())),
+    });
+    const content = await (
+      await (await task.promise).getPage(1)
+    ).getTextContent();
+    await task.destroy();
+    expect(
+      JSON.stringify(content.items.map((i) => ("str" in i ? i.str : ""))),
+    ).toContain(word);
+    await page.getByText("Rotate", { exact: true }).click();
+    await expect(page.getByLabel("Recognized text")).toHaveCount(0);
+    expect(external).toEqual([]);
+  });
+test("batch archive has both documents", async ({ page }) => {
+  await page.goto("./");
+  for (const f of ["ara", "fra"]) {
+    await page
+      .locator("input[multiple]")
+      .setInputFiles("../desktop/fixtures/" + f + ".png");
+    await expect(page.locator(".preview canvas")).toBeVisible();
+    await page.getByText("Library", { exact: true }).click();
+    await page.getByLabel("Select " + f + ".png").check();
+  }
+  const promise = page.waitForEvent("download");
+  await page.getByText("Export 2 selected as ZIP").click();
+  const { unzipSync } = await import("fflate");
+  const { readFile } = await import("node:fs/promises");
+  expect(
+    Object.keys(unzipSync(await readFile(await (await promise).path()))),
+  ).toHaveLength(2);
+});
+test("verified cache supports offline reload, recognition and PDF export", async ({
+  page,
+  context,
+}) => {
+  await page.goto("./#/settings");
+  await page.getByText("Prepare for offline use").click();
+  await expect(page.getByText("Offline resources verified")).toBeVisible({
+    timeout: 35000,
+  });
+  await context.setOffline(true);
+  await page.reload();
+  await page.getByText("Library", { exact: true }).click();
+  await page
+    .locator("input[multiple]")
+    .setInputFiles("../desktop/fixtures/ara.png");
+  await page.getByLabel("OCR language").selectOption("ara");
+  await page.getByText("Recognize page").click();
+  await expect(page.getByLabel("Recognized text")).toHaveValue(/فاتورة/, {
+    timeout: 15000,
+  });
+  const download = page.waitForEvent("download", { timeout: 12000 });
+  await page.getByText("Searchable PDF", { exact: true }).click();
+  expect(await (await download).failure()).toBeNull();
+});
+test("narrow viewport editor fits and malformed files are rejected", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 760 });
+  await page.goto("./");
+  const input = page.locator("input[multiple]");
+  await input.setInputFiles({
+    name: "fake.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.from("invalid"),
+  });
+  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page.getByText("Documents · 0")).toBeVisible();
+  await input.setInputFiles("../desktop/fixtures/eng.png");
+  await expect(page.locator(".preview canvas")).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(360);
+});
+test("temporary session does not replace saved documents", async ({ page }) => {
+  await page.goto("./");
+  await page
+    .locator("input[multiple]")
+    .setInputFiles("../desktop/fixtures/eng.png");
+  await expect(page.locator(".preview canvas")).toBeVisible();
+  await page.getByText("Settings", { exact: true }).click();
+  await page.getByLabel("Temporary session").check();
+  await page.getByText("Library", { exact: true }).click();
+  await expect(page.getByText("Documents · 0")).toBeVisible();
+  await page
+    .locator("input[multiple]")
+    .setInputFiles("../desktop/fixtures/ara.png");
+  await expect(page.locator(".preview canvas")).toBeVisible();
+  await page.goto("./#/library");
+  await page.reload();
+  await expect(page.getByText("eng.png", { exact: true })).toBeVisible();
+  await expect(page.getByText("ara.png", { exact: true })).toHaveCount(0);
+});
+test("saved source survives browser process restart", async ({
+  playwright,
+  browserName,
+  baseURL,
+}, info) => {
+  const launch = () =>
+    playwright[browserName].launchPersistentContext(
+      info.outputPath("profile"),
+      {
+        executablePath: process.env.CHROME_PATH,
+      },
+    );
+  const first = await launch();
+  try {
+    const page = await first.newPage();
+    await page.goto(baseURL!);
+    await page
+      .locator("input[multiple]")
+      .setInputFiles("../desktop/fixtures/eng.png");
+    await expect(page.locator(".preview canvas")).toBeVisible();
+  } finally {
+    await first.close();
+  }
+  const second = await launch();
+  try {
+    const page = await second.newPage();
+    await page.goto(baseURL!);
+    await page.getByText("eng.png", { exact: true }).click();
+    await expect(page.locator(".preview canvas")).toBeVisible();
+  } finally {
+    await second.close();
+  }
+});
+test("quota failure leaves original revision unchanged", async ({ page }) => {
+  await page.goto("./");
+  await page
+    .locator("input[multiple]")
+    .setInputFiles("../desktop/fixtures/eng.png");
+  await expect(page.locator(".preview canvas")).toBeVisible();
+  await page.evaluate(() => {
+    IDBObjectStore.prototype.put = () => {
+      throw new DOMException("Full", "QuotaExceededError");
+    };
+  });
+  await page.getByText("Duplicate", { exact: true }).click();
+  await expect(page.getByRole("alert")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Page 1", { exact: true })).toBeVisible();
+  await expect(page.getByText("Page 2", { exact: true })).toHaveCount(0);
+});
+test("fallback preserves shared sources when IndexedDB rejects Blob storage", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (value, key) {
+      if (value?.pages?.[0]?.source instanceof Blob)
+        throw new DOMException("Blob unavailable", "DataCloneError");
+      return key === undefined
+        ? put.call(this, value)
+        : put.call(this, value, key);
+    };
+  });
+  await page
+    .locator("input[multiple]")
+    .setInputFiles("../desktop/fixtures/ara.png");
+  await expect(page.locator(".preview canvas")).toBeVisible();
+  await page.getByText("Duplicate", { exact: true }).click();
+  await expect(page.getByText("Page 2")).toBeVisible();
+  await page.reload();
+  await page.getByText("Page 2").click();
+  await expect(page.locator(".preview canvas")).toBeVisible();
+});

@@ -17,6 +17,12 @@ SmartScan also supports [batch processing](docs/BATCH_PROCESSING.md), PDF mergin
 
 ![Optical Scan comparison on a synthetic page](docs/screenshots/vision-shadow.png)
 
+## Browser edition preview
+
+The independent [web application](web/) runs without a Python server. Import local files, drag the crop handles to review perspective, choose an enhancement and recognize text before exporting a searchable PDF. Select several documents in the library for ZIP export. Settings includes offline preparation and a temporary session for documents you do not want to save.
+
+This development alpha has been tested in Playwright Chromium, Firefox and WebKit. Use synthetic inputs while evaluating it. See [build instructions](docs/WEB_DEVELOPMENT.md), [browser privacy](docs/WEB_PRIVACY.md), [storage and backups](docs/WEB_STORAGE.md) and [limitations](docs/WEB_LIMITATIONS.md). The localhost editor described below remains the separate Python-powered application.
+
 ## Desktop builds
 
 The unsigned **1.0.0-rc.1** evaluation builds bundle the editor, processing engine, Tesseract and all three OCR languages plus orientation detection. They require no runtime model downloads. The Windows installer passed tests on Windows Server 2025. The Debian 13 x64 portable build passed with only loopback available. Clean offline Windows 11 installation and upgrades remain unverified.

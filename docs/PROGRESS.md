@@ -124,3 +124,15 @@ Linux passed 226 Python tests, 10 frontend tests, 25 Chromium scenarios, lint an
 Phase 8 is in validation on phase-8-desktop. The installer and portable builds are experimental. See the [offline report](OFFLINE_TEST_REPORT.md) for tested scope and outstanding release gates.
 
 Windows Server 2025 [installed smoke tests](https://github.com/HadiFadl/cam-scanner/actions/runs/51413037766) passed at 7867ec7 after switching Windows frozen jobs to isolated one-shot workers. Debian 13 extracted package tests passed with loopback only. Clean disconnected Windows 11 installation, full preservation and upgrade testing, and redistribution review remain open. No stable release or merge.
+
+## Phase 9 web edition
+
+9.1 audited the desktop boundary at 51be7f8. See [browser architecture](WEB_ARCHITECTURE.md). Production deployment and merge are pending approval.
+
+9.2–9.3 static shell, IndexedDB document editing and per-document backup passed three Chromium checks under the project subpath and one limit test. Desktop baseline passed 229 Python, 10 frontend, 25 browser tests and one backup test. Temporary storage mode, lazy thumbnails and quota recovery tests remain open.
+
+9.4–9.13 development alpha on phase-9-web-edition. Implemented reviewed OpenCV perspective correction, enhancement presets, PDF and ZIP exports, verified local OCR, invisible text export, search, cached offline operation, responsive layout, privacy checks and gated workflow files. GitHub [browser workflow](https://github.com/HadiFadl/cam-scanner/actions/runs/51453225410) passed using approved downloads. Subsequent local tests cover temporary sessions, real browser process restart and simulated quota failure. See [testing](WEB_TESTING.md), [performance](WEB_PERFORMANCE.md) and [open limitations](WEB_LIMITATIONS.md).
+
+Open work includes calibrated detection and deskew, expanded enhancement and PDF controls, OCR cancellation and corrections, batch resume, full translations, cross-engine, physical-device and PDF viewer testing, completed license review and the remaining planned regression matrix. This is an alpha review point, not production acceptance. Public deployment requires separate approval. No merge or desktop version change.
+
+Cross-browser follow-up at dac494f passed all 15 scenarios on each Playwright engine following the IndexedDB fallback. The additional forced-failure regression passed in local Chromium. Approval is still required before merging or publishing a preview.
