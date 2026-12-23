@@ -1,0 +1,25 @@
+name: Verify live SmartScan preview
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  live:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24.22.3
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Check public site using synthetic fixtures in fresh browser contexts
+        run: npm run e2e -- --reporter=github
+        env:
+          SMARTSCAN_LIVE: '1'

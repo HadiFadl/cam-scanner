@@ -1,4 +1,8 @@
 import { test, expect } from "@playwright/test";
+const appBase =
+  process.env.SMARTSCAN_LIVE === "1"
+    ? "https://hadifadl.github.io/cam-scanner/"
+    : "http://127.0.0.1:4189/cam-scanner/";
 test("static hash routes and preferences", async ({ page }) => {
   await page.goto("./#/settings");
   await page.getByLabel("Dark mode").check();
@@ -12,10 +16,7 @@ test("static hash routes and preferences", async ({ page }) => {
 test("import, edit, reload, delete with no uploads", async ({ page }) => {
   const requests: string[] = [];
   page.on("request", (r) => {
-    if (
-      r.method() !== "GET" ||
-      !r.url().startsWith("http://127.0.0.1:4189/cam-scanner/")
-    )
+    if (r.method() !== "GET" || !r.url().startsWith(appBase))
       requests.push(r.url());
   });
   await page.goto("./");
@@ -105,10 +106,7 @@ for (const [lang, word] of [
   test("local recognition " + lang, async ({ page }) => {
     const external: string[] = [];
     page.on("request", (r) => {
-      if (
-        r.url().startsWith("http") &&
-        !r.url().startsWith("http://127.0.0.1:4189/cam-scanner/")
-      )
+      if (r.url().startsWith("http") && !r.url().startsWith(appBase))
         external.push(r.url());
     });
     await page.goto("./");
