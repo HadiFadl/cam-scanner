@@ -1,3 +1,4 @@
+import { encode, exportPdf } from "./export";
 import { modes, type Mode } from "./tone";
 import { Crop } from "./Crop";
 import { download, backup, restore } from "./model";
@@ -317,6 +318,72 @@ export function Workspace({ route, title }: { route: string; title: string }) {
             Review fine text and signatures before export. Black & White
             discards color.
           </p>
+          <div className="row">
+            {["Export PDF", "Extract page", "Split ZIP", "PNG", "JPEG"].map(
+              (action) => (
+                <button
+                  key={action}
+                  className={action === "Export PDF" ? "primary" : ""}
+                  onClick={() =>
+                    run(async () => {
+                      const base = doc.name.replace(/\.[^.]+$/, "");
+                      if (action === "PNG" || action === "JPEG") {
+                        download(
+                          await encode(
+                            await raster(p, 4500),
+                            "image/" + action.toLowerCase(),
+                          ),
+                          base + "-" + (i + 1) + "." + action.toLowerCase(),
+                        );
+                        return;
+                      }
+                      const chosen =
+                        action === "Extract page" ? [p] : doc.pages;
+                      if (
+                        chosen.some(
+                          (v) =>
+                            v.source.type === "application/pdf" &&
+                            (v.corners || (v.mode && v.mode !== "Original")),
+                        ) &&
+                        !confirm(
+                          "Edited PDF pages become images and lose selectable text and vectors. Continue?",
+                        )
+                      )
+                        return;
+                      if (action === "Split ZIP") {
+                        const { zipSync } = await import("fflate");
+                        const files: Record<string, Uint8Array> = {};
+                        let total = 0;
+                        for (const [index, v] of chosen.entries()) {
+                          const blob = await exportPdf([v]);
+                          total += blob.size;
+                          if (total > 104857600)
+                            throw Error("ZIP too large. Export fewer pages.");
+                          files[index + 1 + ".pdf"] = new Uint8Array(
+                            await blob.arrayBuffer(),
+                          );
+                        }
+                        download(
+                          new Blob([
+                            new Uint8Array(zipSync(files, { level: 0 })),
+                          ]),
+                          base + ".zip",
+                        );
+                      } else
+                        download(
+                          await exportPdf(chosen),
+                          base +
+                            (action === "Extract page" ? "-" + (i + 1) : "") +
+                            ".pdf",
+                        );
+                    })
+                  }
+                >
+                  {action}
+                </button>
+              ),
+            )}
+          </div>
           <Preview page={p} />
           <button
             onClick={() => download(backup(doc), doc.name + ".smartscan")}

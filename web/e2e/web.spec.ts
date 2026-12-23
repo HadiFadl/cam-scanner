@@ -63,3 +63,36 @@ test("review then warp in a local worker", async ({ page }) => {
   await page.reload();
   await expect(page.locator("canvas")).toBeVisible({ timeout: 15000 });
 });
+test("enhance then merge while preserving native text", async ({ page }) => {
+  const { PDFDocument } = await import("pdf-lib");
+  const doc = await PDFDocument.create();
+  doc.addPage().drawText("SmartScan native text");
+  const { readFile } = await import("node:fs/promises");
+  await page.goto("./");
+  await page.locator("input[multiple]").setInputFiles([
+    {
+      name: "scan.png",
+      mimeType: "image/png",
+      buffer: await readFile("../desktop/fixtures/eng.png"),
+    },
+    {
+      name: "native.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from(await doc.save()),
+    },
+  ]);
+  await page.getByLabel("Enhancement").selectOption("Optical Scan");
+  await expect(page.locator("canvas")).toBeVisible();
+  const promise = page.waitForEvent("download", { timeout: 12000 });
+  await page.getByText("Export PDF", { exact: true }).click();
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const task = pdfjs.getDocument({
+    data: new Uint8Array(await readFile(await (await promise).path())),
+  });
+  const pdf = await task.promise;
+  expect(pdf.numPages).toBe(2);
+  expect(
+    JSON.stringify(await (await pdf.getPage(2)).getTextContent()),
+  ).toContain("SmartScan native text");
+  await task.destroy();
+});
