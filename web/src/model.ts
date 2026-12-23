@@ -1,0 +1,191 @@
+import Dexie, { type Table } from "dexie";
+import { imageSize } from "image-size";
+export type Page = {
+  id: string;
+  source: Blob;
+  index: number;
+  rotation: number;
+};
+export type Doc = { id: string; name: string; updated: number; pages: Page[] };
+const db = new Dexie("smartscan-web-v1") as Dexie & {
+  docs: Table<Doc, string>;
+};
+db.version(1).stores({ docs: "id,updated" });
+export const list = () => db.docs.orderBy("updated").reverse().toArray();
+export function save(doc: Doc, remove = false) {
+  return db.transaction("rw", db.docs, async () => {
+    const old = await db.docs.get(doc.id);
+    if ((old?.updated ?? 0) !== doc.updated)
+      throw Error("Document changed in another tab. Reload before editing.");
+    if (remove) {
+      await db.docs.delete(doc.id);
+      return;
+    }
+    const next = { ...doc, updated: Math.max(Date.now(), doc.updated + 1) };
+    await db.docs.put(next);
+    return next;
+  });
+}
+export const clear = () => db.docs.clear();
+export function limits(count: number, bytes: number) {
+  if (count > 50 || bytes > 100 * 1024 ** 2)
+    throw Error("Limit of 50 pages and 100 MB per document.");
+}
+export async function pdf(blob: Blob) {
+  const lib = await import("pdfjs-dist");
+  lib.GlobalWorkerOptions.workerSrc = (
+    await import("pdfjs-dist/build/pdf.worker.min.mjs?url")
+  ).default;
+  const task = lib.getDocument({
+    data: new Uint8Array(await blob.arrayBuffer()),
+    maxImageSize: 20000000,
+    enableXfa: false,
+    useWasm: false,
+  });
+  return task;
+}
+export async function read(files: File[], existing: Page[] = []) {
+  const pages = [...existing];
+  let bytes = Array.from(new Set(pages.map((p) => p.source))).reduce(
+    (n, b) => n + b.size,
+    0,
+  );
+  limits(files.length + pages.length, bytes);
+  for (const file of files) {
+    if (!file.size || file.size > 50 * 1024 ** 2)
+      throw Error("Choose a file between 1 byte and 50 MB.");
+    bytes += file.size;
+    limits(pages.length + 1, bytes);
+    const head = new Uint8Array(await file.slice(0, 512 * 1024).arrayBuffer());
+    const isPdf = String.fromCharCode(...head.slice(0, 5)) === "%PDF-";
+    let count = 1,
+      type = "application/pdf";
+    if (isPdf) {
+      const task = await pdf(file);
+      try {
+        count = (await task.promise).numPages;
+        if (!count) throw Error("Empty PDF");
+      } finally {
+        await task.destroy();
+      }
+    } else {
+      const dim = imageSize(head);
+      if (
+        !dim.type ||
+        !["jpg", "png", "webp"].includes(dim.type) ||
+        !dim.width ||
+        !dim.height ||
+        dim.width * dim.height > 20000000 ||
+        Math.max(dim.width, dim.height) > 16384
+      )
+        throw Error("Use JPEG, PNG or WebP up to 20 megapixels.");
+      type = "image/" + (dim.type === "jpg" ? "jpeg" : dim.type);
+      const check = await createImageBitmap(file);
+      check.close();
+    }
+    limits(pages.length + count, bytes);
+    const source = file.slice(0, file.size, type);
+    for (let index = 0; index < count; index++)
+      pages.push({ id: crypto.randomUUID(), source, index, rotation: 0 });
+  }
+  return pages;
+}
+export async function raster(p: Page, edge = 1500) {
+  const canvas = document.createElement("canvas");
+  if (p.source.type === "application/pdf") {
+    const task = await pdf(p.source);
+    try {
+      const page = await (await task.promise).getPage(p.index + 1);
+      const v = page.getViewport({ scale: 1 });
+      const viewport = page.getViewport({
+        scale: edge / Math.max(v.width, v.height),
+      });
+      canvas.width = Math.ceil(viewport.width);
+      canvas.height = Math.ceil(viewport.height);
+      await page.render({ canvas, viewport }).promise;
+    } finally {
+      await task.destroy();
+    }
+  } else {
+    const im = await createImageBitmap(p.source);
+    const k = Math.min(1, edge / Math.max(im.width, im.height));
+    canvas.width = Math.max(1, Math.round(im.width * k));
+    canvas.height = Math.max(1, Math.round(im.height * k));
+    canvas.getContext("2d")!.drawImage(im, 0, 0, canvas.width, canvas.height);
+    im.close();
+  }
+  if (!p.rotation) return canvas;
+  const out = document.createElement("canvas"),
+    swap = p.rotation % 180;
+  out.width = swap ? canvas.height : canvas.width;
+  out.height = swap ? canvas.width : canvas.height;
+  const ctx = out.getContext("2d")!;
+  ctx.translate(out.width / 2, out.height / 2);
+  ctx.rotate((p.rotation * Math.PI) / 180);
+  ctx.drawImage(canvas, -canvas.width / 2, -canvas.height / 2);
+  return out;
+}
+export function download(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob),
+    a = document.createElement("a");
+  a.href = url;
+  a.download = name.replace(/[\\/:*?"<>|]/g, "_");
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+export function backup(doc: Doc) {
+  const sources = Array.from(new Set(doc.pages.map((p) => p.source)));
+  const meta = {
+    version: 1,
+    name: doc.name,
+    sizes: sources.map((b) => b.size),
+    pages: doc.pages.map((p) => [
+      sources.indexOf(p.source),
+      p.index,
+      p.rotation,
+    ]),
+  };
+  return new Blob([JSON.stringify(meta) + "\n", ...sources]);
+}
+export async function restore(file: File): Promise<Doc> {
+  const header = new Uint8Array(await file.slice(0, 8192).arrayBuffer());
+  let offset = header.indexOf(10) + 1;
+  const invalid = Error("Invalid SmartScan backup.");
+  if (!offset) throw invalid;
+  const meta = JSON.parse(new TextDecoder().decode(header.slice(0, offset)));
+  if (
+    meta.version !== 1 ||
+    typeof meta.name !== "string" ||
+    !Array.isArray(meta.sizes) ||
+    !Array.isArray(meta.pages) ||
+    !meta.pages.length
+  )
+    throw invalid;
+  limits(Math.max(meta.pages.length, meta.sizes.length), file.size - offset);
+  const groups: Page[][] = [];
+  for (const size of meta.sizes) {
+    if (!Number.isSafeInteger(size) || size <= 0 || size > file.size - offset)
+      throw invalid;
+    groups.push(
+      await read([new File([file.slice(offset, offset + size)], "backup")]),
+    );
+    offset += size;
+  }
+  if (offset !== file.size) throw invalid;
+  const pages = meta.pages.map(([s, i, r]: number[]) => {
+    if (
+      !Number.isInteger(s) ||
+      !Number.isInteger(i) ||
+      !groups[s]?.[i] ||
+      ![0, 90, 180, 270].includes(r)
+    )
+      throw invalid;
+    return { ...groups[s][i], rotation: r, id: crypto.randomUUID() };
+  });
+  return {
+    pages,
+    name: meta.name.slice(0, 180),
+    id: crypto.randomUUID(),
+    updated: 0,
+  };
+}

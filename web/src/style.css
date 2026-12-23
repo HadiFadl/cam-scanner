@@ -122,3 +122,52 @@ h2,
 strong {
   overflow-wrap: anywhere;
 }
+fieldset {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.drop {
+  flex-direction: column;
+  justify-content: center;
+  min-height: 260px;
+  background: var(--tint);
+  border: 2px dashed var(--accent);
+  color: var(--accent);
+  text-align: center;
+}
+.drop h2 {
+  margin: 0;
+}
+.row {
+  margin: 16px 0;
+}
+.row h2,
+.item a {
+  margin-inline-end: auto;
+  overflow-wrap: anywhere;
+}
+.item {
+  margin: 10px 0;
+}
+.preview {
+  display: grid;
+  place-items: center;
+  background: var(--line);
+  padding: 16px;
+  border-radius: 14px;
+  min-height: 300px;
+}
+.preview canvas {
+  max-width: 100%;
+  max-height: 72vh;
+  box-shadow: 0 5px 24px #1232;
+}
+button[aria-pressed="true"] {
+  background: var(--tint);
+  border-color: var(--accent);
+}
+[role="alert"] {
+  color: #bc3939;
+}

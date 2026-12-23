@@ -128,3 +128,5 @@ Windows Server 2025 [installed smoke tests](https://github.com/HadiFadl/cam-scan
 ## Phase 9 web edition
 
 9.1 audited the desktop boundary at 51be7f8. See [browser architecture](WEB_ARCHITECTURE.md). Production deployment and merge are pending approval.
+
+9.2–9.3 static shell, IndexedDB document editing and per-document backup passed three Chromium checks under the project subpath and one limit test. Desktop baseline passed 229 Python, 10 frontend, 25 browser tests and one backup test. Temporary storage mode, lazy thumbnails and quota recovery tests remain open.

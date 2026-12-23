@@ -1,3 +1,4 @@
+import { Workspace } from "./Workspace";
 import { Component, useState, useEffect, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { ScanLine, Settings, Library, ShieldCheck } from "lucide-react";
@@ -84,7 +85,7 @@ function App() {
             Use a modern browser with storage enabled over HTTPS or localhost.
           </p>
         ) : (
-          <h1>{title}</h1>
+          <Workspace route={route} title={title} />
         )}
         <footer>
           <ShieldCheck size={17} /> Files stay in this browser. Keep your

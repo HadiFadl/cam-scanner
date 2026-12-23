@@ -9,3 +9,44 @@ test("static hash routes and preferences", async ({ page }) => {
   await page.getByText("المكتبة").click();
   await expect(page.getByRole("heading", { name: "المكتبة" })).toBeVisible();
 });
+test("import, edit, reload, delete with no uploads", async ({ page }) => {
+  const requests: string[] = [];
+  page.on("request", (r) => {
+    if (
+      r.method() !== "GET" ||
+      !r.url().startsWith("http://127.0.0.1:4189/cam-scanner/")
+    )
+      requests.push(r.url());
+  });
+  await page.goto("./");
+  await page
+    .locator("input[multiple]")
+    .setInputFiles("../desktop/fixtures/eng.png");
+  await expect(page.locator("canvas")).toBeVisible();
+  await page.getByText("Duplicate", { exact: true }).click();
+  await page.getByText("Move earlier").click();
+  await page.getByText("Rotate", { exact: true }).click();
+  await page.getByText("Undo").click();
+  await page.getByText("Redo").click();
+  await expect(page.locator("canvas")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Page 2")).toBeVisible();
+  await page.getByText("Library", { exact: true }).click();
+  page.on("dialog", (d) => d.accept());
+  await page.getByText("Delete", { exact: true }).click();
+  await expect(page.getByText("Documents · 0")).toBeVisible();
+  expect(requests).toEqual([]);
+});
+test("native PDF preview and restore as copy", async ({ page }) => {
+  await page.goto("./");
+  await page
+    .locator("input[multiple]")
+    .setInputFiles("../docs/samples/searchable/eng.pdf");
+  await expect(page.locator("canvas")).toBeVisible({ timeout: 12000 });
+  const file = page.waitForEvent("download");
+  await page.getByText("Back up document").click();
+  const path = await (await file).path();
+  await page.getByText("Library", { exact: true }).click();
+  await page.locator('[accept=".smartscan"]').setInputFiles(path);
+  await expect(page.getByText("Documents · 2")).toBeVisible();
+});

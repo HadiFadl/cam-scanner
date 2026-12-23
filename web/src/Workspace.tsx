@@ -1,0 +1,354 @@
+import { download, backup, restore } from "./model";
+import { useEffect, useRef, useState } from "react";
+import { FilePlus2, Camera, UploadCloud } from "lucide-react";
+import {
+  list,
+  save,
+  read,
+  raster,
+  clear,
+  limits,
+  type Doc,
+  type Page,
+} from "./model";
+function Preview({ page }: { page: Page }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let active = true;
+    const node = ref.current!;
+    node.textContent = "Rendering…";
+    raster(page)
+      .then((c) => {
+        if (active) node.replaceChildren(c);
+      })
+      .catch(() => {
+        if (active) node.textContent = "Cannot render this page.";
+      });
+    return () => {
+      active = false;
+    };
+  }, [page]);
+  return <div className="preview" ref={ref} />;
+}
+export function Workspace({ route, title }: { route: string; title: string }) {
+  const [items, set] = useState<Doc[]>([]),
+    [pos, select] = useState(0),
+    [busy, lock] = useState(false),
+    [error, report] = useState(""),
+    [query, search] = useState("");
+  const [past, undo] = useState<Doc[]>([]),
+    [future, redo] = useState<Doc[]>([]);
+  const input = useRef<HTMLInputElement>(null),
+    camera = useRef<HTMLInputElement>(null);
+  const doc = items.find((d) => route === "#/editor/" + d.id);
+  const i = Math.min(pos, (doc?.pages.length ?? 1) - 1),
+    p = doc?.pages[i];
+  async function run(fn: () => Promise<void>) {
+    if (busy) return;
+    lock(true);
+    report("");
+    try {
+      await fn();
+    } catch (e) {
+      report(
+        e instanceof Error && e.constructor === Error
+          ? e.message
+          : "Cannot complete operation. Check file format, PDF password and browser storage space.",
+      );
+    } finally {
+      lock(false);
+    }
+  }
+  const [usage, usageText] = useState("");
+  async function refresh() {
+    if (navigator.storage?.estimate) {
+      const { usage = 0, quota = 0 } = await navigator.storage.estimate();
+      usageText(
+        Math.ceil(usage / 1048576) +
+          " MB used of " +
+          Math.floor(quota / 1048576) +
+          " MB on this origin" +
+          (usage > quota * 0.8 ? " · Back up now, storage nearly full" : ""),
+      );
+    }
+    set(await list());
+  }
+  useEffect(() => {
+    void run(refresh);
+  }, []);
+  useEffect(() => {
+    select(0);
+    undo([]);
+    redo([]);
+  }, [route]);
+  async function edit(next: Doc, history = true) {
+    limits(
+      next.pages.length,
+      Array.from(new Set(next.pages.map((v) => v.source))).reduce(
+        (n, b) => n + b.size,
+        0,
+      ),
+    );
+    const saved = await save(next);
+    if (saved) set((old) => [saved, ...old.filter((d) => d.id !== saved.id)]);
+    if (doc && history) {
+      undo([...past.slice(-9), doc]);
+      redo([]);
+    }
+  }
+  function add(files: File[]) {
+    if (!files.length) return;
+    void run(async () => {
+      const pages = await read(files, doc?.pages);
+      const next = doc ?? {
+        id: crypto.randomUUID(),
+        name: files[0].name,
+        updated: 0,
+        pages,
+      };
+      await edit({ ...next, pages });
+      location.hash = "/editor/" + next.id;
+      select(doc?.pages.length ?? 0);
+    });
+  }
+  const upload = (
+    <>
+      <input
+        hidden
+        ref={input}
+        type="file"
+        multiple
+        accept="image/jpeg,image/png,image/webp,application/pdf"
+        onChange={(e) => {
+          add(Array.from(e.target.files ?? []));
+          e.target.value = "";
+        }}
+      />
+      <input
+        hidden
+        ref={camera}
+        type="file"
+        accept="image/*"
+        capture="environment"
+        onChange={(e) => {
+          add(Array.from(e.target.files ?? []));
+          e.target.value = "";
+        }}
+      />
+      <button className="primary" onClick={() => input.current?.click()}>
+        <FilePlus2 size={18} />
+        {doc ? "Add pages" : "Import files"}
+      </button>
+      <button onClick={() => camera.current?.click()}>
+        <Camera size={18} />
+        Camera
+      </button>
+    </>
+  );
+  function change(pages: Page[], at = i) {
+    if (doc)
+      void run(async () => {
+        await edit({ ...doc, pages });
+        select(at);
+      });
+  }
+  function move(to: number) {
+    if (!doc || !p) return;
+    const pages = [...doc.pages];
+    pages.splice(i, 1);
+    pages.splice(to, 0, p);
+    change(pages, to);
+  }
+  return (
+    <fieldset
+      disabled={busy}
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={(e) => {
+        e.preventDefault();
+        add(Array.from(e.dataTransfer.files));
+      }}
+    >
+      {busy && <p role="status">Working…</p>}
+      {error && <p role="alert">{error}</p>}
+      {doc && p ? (
+        <>
+          <div className="row">
+            <h1>{doc.name}</h1>
+            <button
+              onClick={() => {
+                const name = prompt("Document name", doc.name)?.trim();
+                if (name)
+                  void run(() => edit({ ...doc, name: name.slice(0, 180) }));
+              }}
+            >
+              Rename
+            </button>
+            {upload}
+          </div>
+          <section>
+            <button
+              disabled={!past.length}
+              onClick={() =>
+                run(async () => {
+                  await edit({ ...past.at(-1)!, updated: doc.updated }, false);
+                  undo(past.slice(0, -1));
+                  redo([...future, doc]);
+                })
+              }
+            >
+              Undo
+            </button>
+            <button
+              disabled={!future.length}
+              onClick={() =>
+                run(async () => {
+                  await edit(
+                    { ...future.at(-1)!, updated: doc.updated },
+                    false,
+                  );
+                  redo(future.slice(0, -1));
+                  undo([...past, doc]);
+                })
+              }
+            >
+              Redo
+            </button>
+            <button
+              onClick={() =>
+                change(
+                  doc.pages.map((v) =>
+                    v === p ? { ...p, rotation: (p.rotation + 90) % 360 } : v,
+                  ),
+                )
+              }
+            >
+              Rotate
+            </button>
+            <button disabled={i === 0} onClick={() => move(i - 1)}>
+              Move earlier
+            </button>
+            <button
+              disabled={i === doc.pages.length - 1}
+              onClick={() => move(i + 1)}
+            >
+              Move later
+            </button>
+            <button
+              onClick={() => {
+                const pages = [...doc.pages];
+                pages.splice(i + 1, 0, { ...p, id: crypto.randomUUID() });
+                change(pages, i + 1);
+              }}
+            >
+              Duplicate
+            </button>
+            <button
+              disabled={doc.pages.length === 1}
+              onClick={() => {
+                if (confirm("Remove this page?"))
+                  change(
+                    doc.pages.filter((v) => v !== p),
+                    Math.max(i - 1, 0),
+                  );
+              }}
+            >
+              Remove page
+            </button>
+          </section>
+          <div className="row pages">
+            {doc.pages.map((v, j) => (
+              <button
+                key={v.id}
+                aria-pressed={i === j}
+                onClick={() => select(j)}
+              >
+                Page {j + 1}
+              </button>
+            ))}
+          </div>
+          <Preview page={p} />
+          <button
+            onClick={() => download(backup(doc), doc.name + ".smartscan")}
+          >
+            Back up document
+          </button>
+        </>
+      ) : (
+        <>
+          <h1>{title}</h1>
+          <p>{usage}</p>
+          <label>
+            Restore backup as a new document{" "}
+            <input
+              type="file"
+              accept=".smartscan"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                e.target.value = "";
+                if (f)
+                  void run(async () => {
+                    await edit(await restore(f));
+                  });
+              }}
+            />
+          </label>
+          <section className="drop">
+            <UploadCloud size={38} />
+            <h2>Drop documents here</h2>
+            <span>JPEG, PNG, WebP or PDF · 50 MB per file</span>
+            <div className="row">{upload}</div>
+          </section>
+          <div className="row">
+            <h2>Documents · {items.length}</h2>
+            <input
+              type="search"
+              placeholder="Find a document"
+              aria-label="Search"
+              value={query}
+              onChange={(e) => search(e.target.value)}
+            />
+          </div>
+          {items
+            .filter((d) => d.name.toLowerCase().includes(query.toLowerCase()))
+            .map((d) => (
+              <section className="item" key={d.id}>
+                <a href={"#/editor/" + d.id}>{d.name}</a>
+                <small>
+                  {d.pages.length} pages ·{" "}
+                  {new Date(d.updated).toLocaleDateString()}
+                </small>
+                <button
+                  onClick={() => {
+                    if (confirm("Delete this document permanently?"))
+                      void run(async () => {
+                        await save(d, true);
+                        await refresh();
+                      });
+                  }}
+                >
+                  Delete
+                </button>
+              </section>
+            ))}
+          {items.length > 0 && (
+            <button
+              onClick={() => {
+                if (
+                  confirm(
+                    "Permanently erase ALL SmartScan documents in this browser?",
+                  )
+                )
+                  void run(async () => {
+                    await clear();
+                    await refresh();
+                  });
+              }}
+            >
+              Clear library
+            </button>
+          )}
+        </>
+      )}
+    </fieldset>
+  );
+}
