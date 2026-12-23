@@ -31,8 +31,9 @@ async function verify() {
     for (const [sample, extension] of [
       ["docs/samples/searchable/eng.pdf", "pdf"],
       ["desktop/fixtures/eng.png", "png"],
+      ["desktop/fixtures/eng.png", "jpg"],
     ]) {
-      const file = path.join(dir, "Sample document - Page2." + extension);
+      const file = path.join(dir, "Sample document مستند - Page2." + extension);
       const data = fs.readFileSync(sample);
       if (extension === "pdf") {
         // A valid PDF comment pads the synthetic upload to the reported size.
@@ -46,8 +47,19 @@ async function verify() {
             data.subarray(end),
           ]),
         );
+      } else if (extension === "jpg") {
+        const jpeg = await app.evaluate(
+          ({ nativeImage }, source) =>
+            nativeImage.createFromPath(source).toJPEG(90).toString("base64"),
+          path.resolve(sample),
+        );
+        fs.writeFileSync(file, Buffer.from(jpeg, "base64"));
       } else fs.copyFileSync(sample, file);
       await win.getByRole("heading", { name: "Document library" }).waitFor();
+      if (extension === "png" && process.env.GITHUB_ACTIONS === "true") {
+        const home = await app.evaluate(({ app }) => app.getPath("userData"));
+        fs.rmdirSync(path.join(home, "library", ".smartscan-tmp"));
+      }
       await win.locator('input[aria-label="Choose files"]').setInputFiles(file);
       await win
         .getByRole("button", { name: "Import files", exact: true })
