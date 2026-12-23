@@ -68,6 +68,7 @@ export function Workspace({ route, title }: { route: string; title: string }) {
       lock(false);
     }
   }
+  const [initialized, ready] = useState(false);
   const [usage, usageText] = useState("");
   async function refresh() {
     if (navigator.storage?.estimate) {
@@ -83,7 +84,7 @@ export function Workspace({ route, title }: { route: string; title: string }) {
     set(await list());
   }
   useEffect(() => {
-    void run(refresh);
+    void run(refresh).finally(() => ready(true));
   }, []);
   useEffect(() => {
     select(Math.max(0, Number.parseInt(route.split("/")[3]) || 0));
@@ -166,6 +167,7 @@ export function Workspace({ route, title }: { route: string; title: string }) {
         select(at);
       });
   }
+  if (!initialized) return <p role="status">Opening library…</p>;
   function move(to: number) {
     if (!doc || !p) return;
     const pages = [...doc.pages];
@@ -308,175 +310,196 @@ export function Workspace({ route, title }: { route: string; title: string }) {
               Restore original
             </button>
           </div>
-          <label>
-            Enhancement{" "}
-            <select
-              value={p.mode ?? "Original"}
-              onChange={(e) =>
-                change(
-                  doc.pages.map((v) =>
-                    v === p ? { ...v, mode: e.target.value as Mode } : v,
+          <div className="actions">
+            <aside>
+              <label>
+                Enhancement{" "}
+                <select
+                  value={p.mode ?? "Original"}
+                  onChange={(e) =>
+                    change(
+                      doc.pages.map((v) =>
+                        v === p ? { ...v, mode: e.target.value as Mode } : v,
+                      ),
+                    )
+                  }
+                >
+                  {modes.map((m) => (
+                    <option key={m}>{m}</option>
+                  ))}
+                </select>
+              </label>
+              <p>
+                Review fine text and signatures before export. Black & White
+                discards color.
+              </p>
+              <div className="row">
+                {["Export PDF", "Extract page", "Split ZIP", "PNG", "JPEG"].map(
+                  (action) => (
+                    <button
+                      key={action}
+                      className={action === "Export PDF" ? "primary" : ""}
+                      onClick={() =>
+                        run(async () => {
+                          const base = doc.name.replace(/\.[^.]+$/, "");
+                          if (action === "PNG" || action === "JPEG") {
+                            download(
+                              await encode(
+                                await raster(p, 4500),
+                                "image/" + action.toLowerCase(),
+                              ),
+                              base + "-" + (i + 1) + "." + action.toLowerCase(),
+                            );
+                            return;
+                          }
+                          const chosen =
+                            action === "Extract page" ? [p] : doc.pages;
+                          if (
+                            chosen.some(
+                              (v) =>
+                                v.source.type === "application/pdf" &&
+                                (v.corners ||
+                                  (v.mode && v.mode !== "Original")),
+                            ) &&
+                            !confirm(
+                              "Edited PDF pages become images and lose selectable text and vectors. Continue?",
+                            )
+                          )
+                            return;
+                          if (action === "Split ZIP") {
+                            const { zipSync } = await import("fflate");
+                            const files: Record<string, Uint8Array> = {};
+                            let total = 0;
+                            for (const [index, v] of chosen.entries()) {
+                              const blob = await exportPdf([v]);
+                              total += blob.size;
+                              if (total > 104857600)
+                                throw Error(
+                                  "ZIP too large. Export fewer pages.",
+                                );
+                              files[index + 1 + ".pdf"] = new Uint8Array(
+                                await blob.arrayBuffer(),
+                              );
+                            }
+                            download(
+                              new Blob([
+                                new Uint8Array(zipSync(files, { level: 0 })),
+                              ]),
+                              base + ".zip",
+                            );
+                          } else
+                            download(
+                              await exportPdf(chosen),
+                              base +
+                                (action === "Extract page"
+                                  ? "-" + (i + 1)
+                                  : "") +
+                                ".pdf",
+                            );
+                        })
+                      }
+                    >
+                      {action}
+                    </button>
                   ),
-                )
-              }
-            >
-              {modes.map((m) => (
-                <option key={m}>{m}</option>
-              ))}
-            </select>
-          </label>
-          <p>
-            Review fine text and signatures before export. Black & White
-            discards color.
-          </p>
-          <div className="row">
-            {["Export PDF", "Extract page", "Split ZIP", "PNG", "JPEG"].map(
-              (action) => (
+                )}
+              </div>
+              <section>
+                <label>
+                  OCR language{" "}
+                  <select
+                    value={lang}
+                    onChange={(e) => language(e.target.value)}
+                  >
+                    <option value="eng">English</option>
+                    <option value="ara">العربية</option>
+                    <option value="fra">Français</option>
+                    <option value="eng+ara+fra">
+                      English + العربية + Français
+                    </option>
+                  </select>
+                </label>
+                {["Recognize page", "Recognize all"].map((label, j) => (
+                  <button
+                    key={label}
+                    onClick={() =>
+                      run(async () => {
+                        try {
+                          const pages = [...doc.pages];
+                          for (let k = 0; k < pages.length; k++) {
+                            if (j === 0 && k !== i) continue;
+                            progress(0);
+                            const ocr = await recognize(
+                              pages[k],
+                              lang,
+                              progress,
+                            );
+                            pages[k] = { ...pages[k], ocr };
+                          }
+                          await edit({ ...doc, pages });
+                        } finally {
+                          progress(null);
+                        }
+                      })
+                    }
+                  >
+                    {label}
+                  </button>
+                ))}
+                {percent !== null && <progress value={percent} max={100} />}
+                {p.ocr && (
+                  <>
+                    <small>Confidence {p.ocr.confidence}%</small>
+                    <textarea
+                      dir="auto"
+                      readOnly
+                      aria-label="Recognized text"
+                      value={p.ocr.text}
+                    />
+                    <button
+                      onClick={() =>
+                        download(new Blob([p.ocr!.text]), "text.txt")
+                      }
+                    >
+                      Save TXT
+                    </button>
+                    <button
+                      onClick={() =>
+                        download(new Blob([JSON.stringify(p.ocr)]), "ocr.json")
+                      }
+                    >
+                      Save JSON
+                    </button>
+                  </>
+                )}
+              </section>
+              {doc.pages.every((v) => v.ocr?.words.length) && (
                 <button
-                  key={action}
-                  className={action === "Export PDF" ? "primary" : ""}
+                  className="primary"
                   onClick={() =>
                     run(async () => {
-                      const base = doc.name.replace(/\.[^.]+$/, "");
-                      if (action === "PNG" || action === "JPEG") {
-                        download(
-                          await encode(
-                            await raster(p, 4500),
-                            "image/" + action.toLowerCase(),
-                          ),
-                          base + "-" + (i + 1) + "." + action.toLowerCase(),
-                        );
-                        return;
-                      }
-                      const chosen =
-                        action === "Extract page" ? [p] : doc.pages;
                       if (
-                        chosen.some(
-                          (v) =>
-                            v.source.type === "application/pdf" &&
-                            (v.corners || (v.mode && v.mode !== "Original")),
+                        doc.pages.some(
+                          (v) => v.source.type === "application/pdf",
                         ) &&
                         !confirm(
-                          "Edited PDF pages become images and lose selectable text and vectors. Continue?",
+                          "Searchable export flattens PDF pages, replacing existing text and vectors. Use Export PDF to preserve native content. Continue?",
                         )
                       )
                         return;
-                      if (action === "Split ZIP") {
-                        const { zipSync } = await import("fflate");
-                        const files: Record<string, Uint8Array> = {};
-                        let total = 0;
-                        for (const [index, v] of chosen.entries()) {
-                          const blob = await exportPdf([v]);
-                          total += blob.size;
-                          if (total > 104857600)
-                            throw Error("ZIP too large. Export fewer pages.");
-                          files[index + 1 + ".pdf"] = new Uint8Array(
-                            await blob.arrayBuffer(),
-                          );
-                        }
-                        download(
-                          new Blob([
-                            new Uint8Array(zipSync(files, { level: 0 })),
-                          ]),
-                          base + ".zip",
-                        );
-                      } else
-                        download(
-                          await exportPdf(chosen),
-                          base +
-                            (action === "Extract page" ? "-" + (i + 1) : "") +
-                            ".pdf",
-                        );
+                      download(
+                        await exportPdf(doc.pages, true),
+                        "searchable.pdf",
+                      );
                     })
                   }
                 >
-                  {action}
+                  Searchable PDF
                 </button>
-              ),
-            )}
+              )}
+            </aside>
+            <Preview page={p} />
           </div>
-          <section>
-            <label>
-              OCR language{" "}
-              <select value={lang} onChange={(e) => language(e.target.value)}>
-                <option value="eng">English</option>
-                <option value="ara">العربية</option>
-                <option value="fra">Français</option>
-                <option value="eng+ara+fra">
-                  English + العربية + Français
-                </option>
-              </select>
-            </label>
-            {["Recognize page", "Recognize all"].map((label, j) => (
-              <button
-                key={label}
-                onClick={() =>
-                  run(async () => {
-                    try {
-                      const pages = [...doc.pages];
-                      for (let k = 0; k < pages.length; k++) {
-                        if (j === 0 && k !== i) continue;
-                        progress(0);
-                        const ocr = await recognize(pages[k], lang, progress);
-                        pages[k] = { ...pages[k], ocr };
-                      }
-                      await edit({ ...doc, pages });
-                    } finally {
-                      progress(null);
-                    }
-                  })
-                }
-              >
-                {label}
-              </button>
-            ))}
-            {percent !== null && <progress value={percent} max={100} />}
-            {p.ocr && (
-              <>
-                <small>Confidence {p.ocr.confidence}%</small>
-                <textarea
-                  dir="auto"
-                  readOnly
-                  aria-label="Recognized text"
-                  value={p.ocr.text}
-                />
-                <button
-                  onClick={() => download(new Blob([p.ocr!.text]), "text.txt")}
-                >
-                  Save TXT
-                </button>
-                <button
-                  onClick={() =>
-                    download(new Blob([JSON.stringify(p.ocr)]), "ocr.json")
-                  }
-                >
-                  Save JSON
-                </button>
-              </>
-            )}
-          </section>
-          {doc.pages.every((v) => v.ocr?.words.length) && (
-            <button
-              className="primary"
-              onClick={() =>
-                run(async () => {
-                  if (
-                    doc.pages.some(
-                      (v) => v.source.type === "application/pdf",
-                    ) &&
-                    !confirm(
-                      "Searchable export flattens PDF pages, replacing existing text and vectors. Use Export PDF to preserve native content. Continue?",
-                    )
-                  )
-                    return;
-                  download(await exportPdf(doc.pages, true), "searchable.pdf");
-                })
-              }
-            >
-              Searchable PDF
-            </button>
-          )}
-          <Preview page={p} />
           <button
             onClick={() => download(backup(doc), doc.name + ".smartscan")}
           >
@@ -486,22 +509,6 @@ export function Workspace({ route, title }: { route: string; title: string }) {
       ) : (
         <>
           <h1>{title}</h1>
-          <p>{usage}</p>
-          <label>
-            Restore backup as a new document{" "}
-            <input
-              type="file"
-              accept=".smartscan"
-              onChange={(e) => {
-                const f = e.target.files?.[0];
-                e.target.value = "";
-                if (f)
-                  void run(async () => {
-                    await edit(await restore(f));
-                  });
-              }}
-            />
-          </label>
           <section className="drop">
             <UploadCloud size={38} />
             <h2>Drop documents here</h2>
@@ -565,6 +572,24 @@ export function Workspace({ route, title }: { route: string; title: string }) {
                 </button>
               </section>
             ))}
+          <details>
+            <summary>Storage and restore</summary> <p>{usage}</p>
+            <label>
+              Restore backup as a new document{" "}
+              <input
+                type="file"
+                accept=".smartscan"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  e.target.value = "";
+                  if (f)
+                    void run(async () => {
+                      await edit(await restore(f));
+                    });
+                }}
+              />
+            </label>
+          </details>
           {items.length > 0 && (
             <button
               onClick={() => {

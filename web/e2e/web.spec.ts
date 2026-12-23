@@ -185,3 +185,22 @@ test("verified cache supports offline reload, recognition and PDF export", async
   await page.getByText("Searchable PDF", { exact: true }).click();
   expect(await (await download).failure()).toBeNull();
 });
+test("narrow viewport editor fits and malformed files are rejected", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 760 });
+  await page.goto("./");
+  const input = page.locator("input[multiple]");
+  await input.setInputFiles({
+    name: "fake.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.from("invalid"),
+  });
+  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page.getByText("Documents · 0")).toBeVisible();
+  await input.setInputFiles("../desktop/fixtures/eng.png");
+  await expect(page.locator("canvas")).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(360);
+});

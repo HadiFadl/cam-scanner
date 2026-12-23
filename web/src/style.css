@@ -213,3 +213,117 @@ textarea {
 section + .preview {
   margin: 16px 0;
 }
+section + section {
+  margin-top: 14px;
+}
+fieldset {
+  min-inline-size: 0;
+}
+.item a {
+  min-width: 0;
+}
+.row h1 {
+  margin: 0 auto 0 0;
+  font-size: clamp(1.3rem, 3vw, 2rem);
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 33%);
+  gap: 18px;
+  align-items: start;
+}
+.actions aside {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+}
+.actions .preview {
+  grid-row: 1;
+  position: sticky;
+  top: 12px;
+}
+.actions .row {
+  gap: 7px;
+}
+.actions .row button {
+  font-size: 14px;
+}
+.actions select {
+  width: 100%;
+}
+.actions label {
+  display: block;
+  width: 100%;
+}
+.actions label select {
+  margin-top: 7px;
+}
+.drop {
+  margin: 20px 0 30px;
+}
+details {
+  margin: 15px 0;
+  overflow-wrap: anywhere;
+}
+summary {
+  color: var(--accent);
+  cursor: pointer;
+}
+@media (max-width: 790px) {
+  .actions {
+    display: flex;
+    flex-direction: column;
+  }
+  .actions aside,
+  .actions .preview {
+    width: 100%;
+  }
+  .actions .preview {
+    position: static;
+    order: -1;
+    min-height: 150px;
+  }
+  .actions .preview canvas {
+    max-height: 42vh;
+  }
+  main {
+    margin: 15px auto;
+  }
+  header {
+    padding-block: 10px;
+    gap: 14px;
+  }
+  nav {
+    gap: 15px;
+  }
+  section {
+    gap: 9px;
+    padding: 12px;
+  }
+  button,
+  select,
+  nav a {
+    min-height: 44px;
+  }
+  button {
+    font-size: 14px;
+    padding: 8px;
+  }
+  .pages {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .pages button {
+    flex-shrink: 0;
+  }
+  .drop span {
+    font-size: 13px;
+  }
+}

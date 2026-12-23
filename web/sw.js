@@ -37,7 +37,9 @@ self.addEventListener("activate", (event) =>
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url =
-    event.request.mode === "navigate" ? scope + "index.html" : event.request.url;
+    event.request.mode === "navigate"
+      ? scope + "index.html"
+      : event.request.url;
   if (paths.has(url))
     event.respondWith(
       (async () => {
