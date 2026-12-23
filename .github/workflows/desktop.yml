@@ -1,0 +1,53 @@
+name: Full Offline candidate
+on:
+  push:
+    branches: [phase-8-desktop]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: 0.13.9
+      - run: uv sync --locked --python 3.12.14
+      - run: uv run --locked ruff check
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+      - name: NSIS and 7-Zip
+        shell: pwsh
+        run: |
+          choco install nsis --version=3.11 -y --no-progress --allow-downgrade
+          if ($LASTEXITCODE) {throw "NSIS installation failed"}
+          "${env:ProgramFiles(x86)}\NSIS" >> $env:GITHUB_PATH
+          7z i
+      - name: Freeze clean runtime and assemble full package
+        env:
+          UV_PROJECT_ENVIRONMENT: build/venv
+        run: |
+          uv sync --locked --python 3.12.14 --no-dev --group packaging
+          if ($LASTEXITCODE) {throw "Dependency sync failed"}
+          build/venv/Scripts/python.exe desktop/freeze.py
+          if ($LASTEXITCODE) {throw "Freeze failed"}
+          build/venv/Scripts/python.exe desktop/stage.py --fetch
+          if ($LASTEXITCODE) {throw "Staging failed"}
+          build/venv/Scripts/python.exe desktop/archive.py
+      - run: ./desktop/test-windows.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-offline-test-candidate
+          path: |
+            dist/
+            build/windows.png
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error

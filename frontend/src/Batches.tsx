@@ -395,6 +395,36 @@ export function Batches() {
               }}
             />
           </label>
+          <label className="fileBatch">
+            Import a folder of PDFs and images
+            <input
+              aria-label="Import folder"
+              disabled={busy}
+              type="file"
+              multiple
+              {...{ webkitdirectory: "" }}
+              onChange={(e) => {
+                const files = Array.from(e.target.files || []).filter((f) =>
+                  /\.(pdf|jpe?g|png)$/i.test(f.name),
+                );
+                e.target.value = "";
+                if (!files.length || files.length + selected.length > 100) {
+                  fail(
+                    "Choose a folder with supported documents. Select up to 100 files in total.",
+                  );
+                  return;
+                }
+                if (
+                  confirm(
+                    "Import " +
+                      files.length +
+                      " documents including subfolders?",
+                  )
+                )
+                  void task(() => add(files));
+              }}
+            />
+          </label>
           <div className="docList">
             {docs.map((d) => (
               <div className="row" key={d.id}>

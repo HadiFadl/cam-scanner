@@ -34,8 +34,23 @@ def init(root: Path) -> None:
         raise RuntimeError("Symbolic links are not supported in the document library")
     (root / ".smartscan-tmp").mkdir(mode=0o700, exist_ok=True)
     with db(root) as c:
-        c.execute("PRAGMA journal_mode=WAL")
         version = c.execute("PRAGMA user_version").fetchone()[0]
+        if version not in (0, 1, 2):
+            raise RuntimeError("Unsupported database version")
+        if version == 1:
+            backups = root.parent / "migration-backups"
+            if backups.is_symlink():
+                raise RuntimeError("Unsafe migration directory")
+            backups.mkdir(mode=0o700, exist_ok=True)
+            copy = backups / f"schema-1-{uid()}.sqlite"
+            target = sqlite3.connect(copy)
+            try:
+                c.backup(target)
+                if target.execute("PRAGMA integrity_check").fetchone() != ("ok",):
+                    raise RuntimeError("Database backup failed")
+            finally:
+                target.close()
+        c.execute("PRAGMA journal_mode=WAL")
         if not version:
             c.executescript("""
             BEGIN;
@@ -54,8 +69,6 @@ def init(root: Path) -> None:
             from .recognition import MIGRATION
 
             c.executescript(MIGRATION)
-        elif version != 2:
-            raise RuntimeError("Unsupported database version")
         c.execute(
             "UPDATE jobs SET state='interrupted',finished=? WHERE state IN ('running','queued')",
             (time(),),

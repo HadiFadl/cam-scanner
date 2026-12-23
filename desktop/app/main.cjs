@@ -1,0 +1,425 @@
+const {
+  app,
+  BrowserWindow,
+  Menu,
+  dialog,
+  session,
+  shell,
+} = require("electron");
+const fs = require("node:fs");
+const path = require("node:path");
+const os = require("node:os");
+const crypto = require("node:crypto");
+const { spawn } = require("node:child_process");
+const { once } = require("node:events");
+const { createInterface } = require("node:readline");
+const { setTimeout: delay } = require("node:timers/promises");
+const { backup, restore, hash } = require("./backup.cjs");
+const root = process.resourcesPath;
+const win32 = process.platform === "win32";
+const exe = path.join(root, "backend", win32 ? "backend.exe" : "backend");
+const smoke = process.env.SMARTSCAN_SMOKE === "1";
+const home = smoke
+  ? fs.mkdtempSync(path.join(os.tmpdir(), "SmartScan-smoke-"))
+  : app.getPath("userData");
+app.setPath("userData", home);
+const library = path.join(home, "library"),
+  prefs = path.join(home, "window.json");
+const token = crypto.randomBytes(32).toString("hex");
+let child,
+  win,
+  origin,
+  info,
+  closing = false,
+  maintenance = false;
+const started = Date.now();
+const log = (event) => {
+  try {
+    const file = path.join(home, "desktop.log");
+    if (fs.existsSync(file) && fs.statSync(file).size > 262144)
+      fs.renameSync(file, file + ".old");
+    fs.appendFileSync(file, new Date().toISOString() + " " + event + "\n", {
+      mode: 0o600,
+    });
+  } catch {}
+};
+function error(message) {
+  if (smoke) console.error(message);
+  else dialog.showErrorBox("SmartScan · Full Offline", message);
+}
+function fatal(message) {
+  log("startup or service failure");
+  error(message);
+  app.quit();
+}
+async function verify(full) {
+  const manifest = JSON.parse(
+    fs.readFileSync(path.join(root, "manifest.json"), "utf8"),
+  );
+  if (manifest.version !== app.getVersion() || manifest.schema !== 2)
+    throw Error("resource version");
+  for (const { file, sha256, size } of manifest.files) {
+    const target = path.join(root, file);
+    if (!target.startsWith(root + path.sep)) throw Error("resource path");
+    try {
+      if (
+        fs.lstatSync(target).size !== size ||
+        (full && (await hash(target)) !== sha256)
+      )
+        throw Error();
+    } catch {
+      throw Error(file);
+    }
+  }
+  return manifest.files.length;
+}
+async function launch() {
+  fs.mkdirSync(library, { mode: 0o700, recursive: true });
+  fs.accessSync(library, fs.constants.W_OK);
+  if (space() < 128) throw Error("storage");
+  const proc = spawn(exe, [], {
+    cwd: root,
+    stdio: ["pipe", "pipe", "ignore"],
+    windowsHide: true,
+  });
+  child = proc;
+  proc.stdin.on("error", () => {});
+  proc.once("exit", () => {
+    if (child === proc && origin && !closing && !maintenance)
+      fatal(
+        "The processing service stopped. Restart SmartScan to recover interrupted jobs.",
+      );
+  });
+  const lines = createInterface({ input: proc.stdout });
+  const line = once(lines, "line");
+  const failed = once(proc, "exit").then(() => {
+    throw Error("service stopped");
+  });
+  proc.stdin.write(JSON.stringify({ token, library }) + "\n");
+  const timeout = delay(45000, null, { ref: false }).then(() => {
+    throw Error("timeout");
+  });
+  const [first] = await Promise.race([line, failed, timeout]);
+  info = JSON.parse(first);
+  if (!Number.isInteger(info.port) || info.port < 1 || info.port > 65535)
+    throw Error("port");
+  const url = "http://127.0.0.1:" + info.port;
+  for (let i = 0; i < 200; i++) {
+    if (proc.exitCode !== null) break;
+    try {
+      const res = await fetch(url + "/api/v1/ready", {
+        headers: { "x-smartscan-session": token },
+        redirect: "error",
+        signal: AbortSignal.timeout(500),
+      });
+      if (res.ok && (await res.json()).status === "ready") {
+        origin = url;
+        log("ready");
+        return;
+      }
+    } catch {}
+    await delay(100);
+  }
+  throw Error("unavailable");
+}
+async function stop() {
+  const proc = child;
+  child = null;
+  origin = null;
+  if (!proc || proc.exitCode !== null || proc.signalCode !== null || !proc.pid)
+    return;
+  const closed = once(proc, "exit");
+  proc.stdin.end();
+  await closed;
+}
+function space() {
+  const stat = fs.statfsSync(home);
+  return Math.floor((stat.bavail * stat.bsize) / 1048576);
+}
+async function diagnostics() {
+  let status;
+  try {
+    status = "Verified " + (await verify(true)) + " files";
+  } catch (e) {
+    status = "Repair from offline installer · " + e.message;
+  }
+  const report = [
+    "SmartScan " + app.getVersion() + " · Full Offline",
+    process.platform + " " + os.release() + " " + process.arch,
+    "Electron " +
+      process.versions.electron +
+      " · Chromium " +
+      process.versions.chrome,
+    "Backend ready · SQLite schema 2 · Python " + info.python,
+    "OpenCV " + info.opencv + " · CPU · No AI weights",
+    info.ocr + " · " + info.languages.join(", "),
+    "Free space " + space() + " MiB",
+    status,
+  ].join("\n");
+  const result = await dialog.showMessageBox(win, {
+    title: "Diagnostics",
+    message: report,
+    detail: "Local data · " + home,
+    buttons: ["Close", "Export report"],
+  });
+  if (result.response === 1) {
+    const { filePath } = await dialog.showSaveDialog(win, {
+      defaultPath: "SmartScan-diagnostics.txt",
+    });
+    if (filePath) fs.writeFileSync(filePath, report, { flag: "wx" });
+  }
+}
+async function maintain(isRestore) {
+  if (maintenance) return;
+  const { filePaths } = await dialog.showOpenDialog(win, {
+    properties: ["openDirectory"],
+    title: isRestore
+      ? "Choose a trusted SmartScan backup"
+      : "Choose a private backup destination",
+  });
+  if (!filePaths.length) return;
+  const { response } = await dialog.showMessageBox(win, {
+    type: "warning",
+    message: isRestore
+      ? "Restore this trusted local backup?"
+      : "Back up the entire unencrypted library?",
+    detail:
+      "Wait for Saved and finish all jobs first. SmartScan will close. The previous library is kept on restore. Only use your own backups.",
+    buttons: ["Cancel", "Continue"],
+    defaultId: 0,
+    cancelId: 0,
+  });
+  if (response !== 1) return;
+  maintenance = true;
+  win.setEnabled(false);
+  try {
+    await stop();
+    const saved = await (isRestore ? restore : backup)(library, filePaths[0]);
+    await dialog.showMessageBox({
+      message: isRestore
+        ? "Restored. Previous library retained at"
+        : "Backup verified",
+      detail: saved,
+    });
+  } catch {
+    error(
+      "Operation failed. Check free space, permissions and backup integrity. Keep your original files.",
+    );
+  } finally {
+    maintenance = false;
+    app.quit();
+  }
+}
+function menu() {
+  const safe = (fn) => () =>
+    Promise.resolve()
+      .then(fn)
+      .catch(() =>
+        error(
+          "Could not complete the operation. Check the location and permissions.",
+        ),
+      );
+  Menu.setApplicationMenu(
+    Menu.buildFromTemplate([
+      {
+        label: "SmartScan",
+        submenu: [
+          { label: "Back up library…", click: safe(() => maintain(false)) },
+          { label: "Restore library…", click: safe(() => maintain(true)) },
+          { type: "separator" },
+          { role: "quit" },
+        ],
+      },
+      { role: "editMenu" },
+      {
+        role: "viewMenu",
+        submenu: [
+          { role: "resetZoom" },
+          { role: "zoomIn" },
+          { role: "zoomOut" },
+          { role: "togglefullscreen" },
+        ],
+      },
+      { role: "windowMenu" },
+      {
+        label: "Help",
+        submenu: [
+          {
+            label: "Offline guide",
+            accelerator: "F1",
+            click: safe(() =>
+              shell.openPath(path.join(root, "help", "Guide.txt")),
+            ),
+          },
+          {
+            label: "Diagnostics and file verification",
+            click: safe(diagnostics),
+          },
+          {
+            label: "About SmartScan",
+            click: () =>
+              dialog.showMessageBox(win, {
+                message: "SmartScan " + app.getVersion(),
+                detail:
+                  "Full Offline · Release candidate. Unsigned builds require independent checksum verification.",
+              }),
+          },
+        ],
+      },
+    ]),
+  );
+}
+async function start() {
+  const mark = path.join(home, "verified-" + app.getVersion());
+  try {
+    await verify(!fs.existsSync(mark));
+  } catch (e) {
+    fatal(
+      "Installation check failed · " +
+        e.message +
+        ". Reinstall from the complete offline package.",
+    );
+    return;
+  }
+  await launch();
+  fs.writeFileSync(mark, "ok");
+  const ses = session.fromPartition("smartscan");
+  const local = (url) =>
+    url.startsWith(origin + "/") && new URL(url).origin === origin;
+  ses.webRequest.onBeforeRequest((d, done) =>
+    done({
+      cancel:
+        !local(d.url) &&
+        !d.url.startsWith("data:image/") &&
+        !d.url.startsWith("blob:" + origin + "/"),
+    }),
+  );
+  ses.webRequest.onBeforeSendHeaders((d, done) => {
+    if (!local(d.url))
+      return done({ cancel: !d.url.startsWith("blob:" + origin + "/") });
+    done({
+      requestHeaders: { ...d.requestHeaders, "X-SmartScan-Session": token },
+    });
+  });
+  ses.setPermissionRequestHandler((_wc, _p, cb) => cb(false));
+  ses.setPermissionCheckHandler(() => false);
+  ses.on("will-download", (event, item, wc) => {
+    if (
+      wc !== win.webContents ||
+      !(
+        local(item.getURL()) || item.getURL().startsWith("blob:" + origin + "/")
+      ) ||
+      !/[.](pdf|png|jpe?g|txt|json|tsv|zip|csv)$/i.test(item.getFilename())
+    )
+      return event.preventDefault();
+    item.setSaveDialogOptions({
+      title: "Save local export",
+      properties: ["showOverwriteConfirmation", "createDirectory"],
+    });
+    item.once("done", async (_, state) => {
+      if (
+        state === "completed" &&
+        !closing &&
+        (
+          await dialog.showMessageBox(win, {
+            message: "Export saved",
+            buttons: ["Done", "Show in folder"],
+          })
+        ).response === 1
+      )
+        shell.showItemInFolder(item.getSavePath());
+    });
+  });
+  let state = {};
+  try {
+    state = JSON.parse(fs.readFileSync(prefs, "utf8"));
+  } catch {}
+  win = new BrowserWindow({
+    title: "SmartScan",
+    icon: path.join(root, "app", "icon.png"),
+    width: Number.isInteger(state.width) ? state.width : 1300,
+    height: Number.isInteger(state.height) ? state.height : 870,
+    minWidth: 700,
+    minHeight: 560,
+    backgroundColor: "#f5f8fa",
+    webPreferences: {
+      session: ses,
+      contextIsolation: true,
+      sandbox: true,
+      nodeIntegration: false,
+      webSecurity: true,
+      devTools: false,
+      webviewTag: false,
+      spellcheck: false,
+    },
+  });
+  win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  win.webContents.on("will-navigate", (e, url) => {
+    if (!local(url)) e.preventDefault();
+  });
+  win.webContents.on("will-attach-webview", (e) => e.preventDefault());
+  win.on("close", () => {
+    try {
+      const { width, height } = win.getNormalBounds();
+      fs.writeFileSync(
+        prefs,
+        JSON.stringify({ width, height, max: win.isMaximized() }),
+      );
+    } catch {}
+  });
+  if (state.max) win.maximize();
+  menu();
+  await win.loadURL(origin + "/");
+  if (smoke) {
+    await delay(1800);
+    if (
+      !(await win.webContents.executeJavaScript(
+        "document.body.innerText.includes('Document library')",
+      ))
+    )
+      throw Error("render failed");
+    console.log("SMARTSCAN_READY " + (Date.now() - started) + "ms");
+    await win.webContents
+      .capturePage()
+      .then((img) =>
+        fs.writeFileSync(path.join(home, "screen.png"), img.toPNG()),
+      );
+    console.log("SMARTSCAN_SCREEN " + home);
+    app.quit();
+  }
+}
+app.commandLine.appendSwitch("disable-background-networking");
+app.commandLine.appendSwitch("disable-component-update");
+app.commandLine.appendSwitch("disable-sync");
+if (!app.requestSingleInstanceLock()) app.quit();
+else {
+  app.on("second-instance", () => {
+    if (win && !win.isDestroyed()) {
+      win.restore();
+      win.focus();
+    }
+  });
+  app.on("before-quit", (e) => {
+    if (maintenance || closing) {
+      e.preventDefault();
+      return;
+    }
+    e.preventDefault();
+    closing = true;
+    if (win && !win.isDestroyed()) win.close();
+    stop()
+      .then(() => app.exit(smoke && !win ? 1 : 0))
+      .catch(() => app.exit(1));
+  });
+  app.on("window-all-closed", () => {
+    if (!closing) app.quit();
+  });
+  app
+    .whenReady()
+    .then(start)
+    .catch(() =>
+      fatal(
+        "Unable to start SmartScan. Check disk space, library permissions, database compatibility and bundled OCR resources. Reinstall offline if needed.",
+      ),
+    );
+}
