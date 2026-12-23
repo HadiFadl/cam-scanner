@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { writeFileSync, readFileSync, copyFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
@@ -32,3 +33,25 @@ copyFileSync(
   "node_modules/tesseract.js-core/tesseract-core-lstm.wasm.js",
   dest + "/tesseract-core-lstm.wasm.js",
 );
+const lock = JSON.parse(readFileSync("package-lock.json", "utf8"));
+const notices = [
+  "SmartScan",
+  readFileSync("../LICENSE", "utf8"),
+  "Official tessdata_fast packs (Apache-2.0)",
+  readFileSync("../desktop/Apache-2.0.txt", "utf8"),
+];
+for (const [path, entry] of Object.entries(lock.packages)) {
+  if (!path || entry.dev || entry.optional) continue;
+  notices.push(path + " " + entry.version + " " + entry.license);
+  for (const file of [
+    "LICENSE",
+    "LICENSE.md",
+    "LICENSE.txt",
+    "NOTICE",
+    "COPYING",
+  ]) {
+    const name = join(path, file);
+    if (existsSync(name)) notices.push(readFileSync(name, "utf8"));
+  }
+}
+writeFileSync("public/ocr/notices.txt", notices.join("\n\n"));
