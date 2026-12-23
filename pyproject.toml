@@ -21,6 +21,13 @@ dependencies = [
 [project.scripts]
 cam-scanner = "cam_scanner.cli:main"
 
+[project.optional-dependencies]
+arabic-ocr = [
+    "arabicocr==1.1.6",
+    "torch",
+    "torchvision",
+]
+
 [dependency-groups]
 dev = [
     "httpx>=0.28,<1",
@@ -30,3 +37,13 @@ dev = [
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+# ArabicOcr uses CPU inference. Avoid downloading CUDA for Linux x86-64.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux' and platform_machine == 'x86_64'" }]
+torchvision = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux' and platform_machine == 'x86_64'" }]

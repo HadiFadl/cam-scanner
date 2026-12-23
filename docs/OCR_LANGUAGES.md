@@ -39,3 +39,16 @@ uv run --locked cam-scanner ocr-languages
 eng recognizes English, ara Arabic and fra French. osd supplies script and orientation evidence. Choose installed language codes joined with +, for example eng+ara+fra. The API accepts up to five model identifiers. The preferences screen stores defaults, and the editor can request a different set for individual pages. Script evidence is advisory. Latin letters alone cannot distinguish French from English.
 
 On the development Cloud machine the complete local data directory is /workspace/tessdata. Set `export TESSDATA_PREFIX=/workspace/tessdata` in the launching shell. This directory is outside Git. Only the Linux setup was exercised. The installed English and OSD packs were reused. The authorized Arabic and French test packs came from the official tessdata_fast repository. Tesseract and tessdata_fast declare Apache-2.0. Check each distribution's notices, model licenses, fonts and binary dependencies before shipping. No executable or model is bundled.
+
+## Optional ArabicOCR library
+
+Install ArabicOcr 1.1.6 with EasyOCR and verify the Python import without loading models.
+
+```bash
+uv sync --locked --extra arabic-ocr
+uv run --locked --extra arabic-ocr python -c "from ArabicOcr.arabicocr import arabic_ocr; assert callable(arabic_ocr)"
+```
+
+This extra is for standalone Python use. The scanner, CLI and searchable PDF exports continue to use Tesseract. A plain `uv sync` (including the development startup script) can remove extras. Use the extra flag again when running Python experiments.
+
+The upstream function uses Arabic and English on CPU. Calling it can download separate EasyOCR models, print recognized text and write an annotated image. Use only approved models and synthetic test inputs, with a separate output path. The Tesseract language packs are independent.

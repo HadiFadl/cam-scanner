@@ -8,6 +8,8 @@ SmartScan supports local English, Arabic and French OCR, multilingual text inspe
 
 [Recognition and CLI](docs/OCR.md) · [Sample PDFs](docs/SEARCHABLE_PDF.md) · [Library search](docs/SEARCH.md) · [Batch processing](docs/BATCH_PROCESSING.md) · [Benchmarks](docs/OCR_BENCHMARKS.md)
 
+The optional [ArabicOCR Python library](docs/OCR_LANGUAGES.md#optional-arabicocr-library) is available with `uv sync --locked --extra arabic-ocr`.
+
 ![Arabic OCR on synthetic text](docs/screenshots/ocr-arabic.png)
 
 ## Start the editor

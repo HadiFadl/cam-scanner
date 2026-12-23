@@ -108,3 +108,7 @@ Implemented on `phase-6-ocr` after Phase 5 reached main at 9934863. Pending revi
 - SQLite schema 2 adds OCR state, FTS5 indexing, profiles and batch records. The API, CLI and React client support local workflows with progress, cancellation, per-item errors and retry.
 - Linux validation passed 214 Python tests, 10 frontend tests and 16 Chromium scenarios. Ruff, frontend lint and the production build passed. Verified startup and CLI exports with Tesseract 5.5.0. See [benchmarks](OCR_BENCHMARKS.md), [screenshots](UI_DESIGN.md#phase-6-captures) and [sample PDFs](samples/searchable/).
 - Mixed-language transcription, column reading order and Arabic extraction across PDF readers remain imperfect. Synthetic tests do not establish accuracy on real scans. Windows, macOS and hosted CI remain unverified. Prioritize layout and multilingual regression tests, worker isolation, resource limits and crash recovery in Phase 7.
+
+### Optional ArabicOCR package
+
+Verified locked installation of ArabicOcr 1.1.6, callable import and dependency compatibility on Linux. Ruff checks and 214 Python tests passed. No EasyOCR models were downloaded or tested. See [installation](OCR_LANGUAGES.md#optional-arabicocr-library).
