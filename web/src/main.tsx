@@ -1,3 +1,4 @@
+import { Offline } from "./Offline";
 import { Workspace } from "./Workspace";
 import { Component, useState, useEffect, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
@@ -61,6 +62,7 @@ function App() {
         {route === "#/settings" ? (
           <>
             <h1>{settings}</h1>
+            <Offline />
             <section>
               <label>
                 Language{" "}

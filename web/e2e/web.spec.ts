@@ -161,3 +161,27 @@ test("batch archive has both documents", async ({ page }) => {
     Object.keys(unzipSync(await readFile(await (await promise).path()))),
   ).toHaveLength(2);
 });
+test("verified cache supports offline reload, recognition and PDF export", async ({
+  page,
+  context,
+}) => {
+  await page.goto("./#/settings");
+  await page.getByText("Prepare for offline use").click();
+  await expect(page.getByText("Offline resources verified")).toBeVisible({
+    timeout: 35000,
+  });
+  await context.setOffline(true);
+  await page.reload();
+  await page.getByText("Library", { exact: true }).click();
+  await page
+    .locator("input[multiple]")
+    .setInputFiles("../desktop/fixtures/ara.png");
+  await page.getByLabel("OCR language").selectOption("ara");
+  await page.getByText("Recognize page").click();
+  await expect(page.getByLabel("Recognized text")).toHaveValue(/فاتورة/, {
+    timeout: 15000,
+  });
+  const download = page.waitForEvent("download", { timeout: 12000 });
+  await page.getByText("Searchable PDF", { exact: true }).click();
+  expect(await (await download).failure()).toBeNull();
+});
