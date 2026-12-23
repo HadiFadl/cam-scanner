@@ -11,3 +11,7 @@ For web changes, use Node 24 in frontend, run npm ci, npm run lint, npm test, np
 For recognition work, verify Tesseract availability and eng, ara, fra and osd before claiming coverage. Do not download models without explicit authorization. Keep raw, normalized and rendered text separate. Never reverse Arabic manually. Use real recognition and synthetic fixtures for acceptance tests. Check word alignment, digital preservation, deletion, cache invalidation and recovery after interruptions. Keep OCR artifacts and search terms out of logs.
 
 For Phase 7 changes run tests/test_vision.py alongside the existing suite. Keep uncertain boundaries review-only. Compare retained color and ink on aligned fixtures. Do not enable vision weights without provenance, redistribution review, pinned checksums and representative evidence. See docs/QUALITY_ASSURANCE.md and docs/DEVELOPMENT.md.
+
+## Phase 8 desktop candidate
+
+Use docs/PACKAGING.md with a clean packaging environment. Run node --test desktop/backup.test.cjs and exercise extracted artifacts with synthetic data. Follow docs/INSTALLER_TESTING.md before any offline certification. Never commit binaries, signing keys or user data.

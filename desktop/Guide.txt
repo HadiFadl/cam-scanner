@@ -1,0 +1,6 @@
+SmartScan Full Offline · release candidate
+Launch from Start or the extracted application folder. No account or Internet connection is required. F1 opens this guide. Help > Diagnostics verifies the installed files, identifies storage and exports a local report.
+Files, thumbnails and recognized text are stored unencrypted in your user profile. Finish processing and wait for Saved before quitting. Back up the entire library to a private folder from the SmartScan menu. Restore only your own trusted backups. Both actions close the app. Restart after completion.
+For an update, close SmartScan and run the next complete installer. Keep your backup and the old installer. Never install into your library. Uninstall removes the program and retains personal data. Use a fresh empty folder to repair from the original package.
+If startup fails check free space, permissions and Diagnostics. Restore missing OCR data by reinstalling. English, Arabic, French and orientation detection are bundled. No AI vision model is active. Book Scan adjusts lighting but does not straighten curved lines.
+See the adjacent local help files for detailed instructions, limitations and third-party notices.

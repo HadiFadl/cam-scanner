@@ -37,3 +37,7 @@ Gate recognition on model discovery and real multilingual fixtures. Verify invis
 ## Phase 7 checkpoint
 
 Measured the Phase 6 baseline, prioritized weak boundaries and uneven lighting, added conservative presets, validated PDF and OCR workflows, then profiled and visually reviewed [results](BENCHMARKS.md). Real reference pairs, calibrated curvature correction and model qualification remain open.
+
+## Phase 8 desktop candidate
+
+Phase 8 packages the existing application. Validate the Windows installer, portable archive and preserved libraries using [installer testing](INSTALLER_TESTING.md) before advancing to publication.

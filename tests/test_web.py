@@ -413,6 +413,13 @@ def test_v1_upgrade_and_batch_restart(tmp_path):
         PRAGMA user_version=1;
         """)
     with client(tmp_path) as api:
+        import sqlite3
+
+        with sqlite3.connect(
+            next((tmp_path.parent / "migration-backups").glob("schema-1-*.sqlite"))
+        ) as copy:
+            assert copy.execute("PRAGMA user_version").fetchone()[0] == 1
+            assert copy.execute("SELECT id FROM documents").fetchone()[0] == d[10:]
         assert api.get(p + "/original").is_success
         key = api.post(
             "batches", json={"documents": [d[10:]], "profile": {"name": "Test"}}

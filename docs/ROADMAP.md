@@ -12,3 +12,7 @@
 ## Phase 8 readiness
 
 The Phase 7 branch is ready for review. Before installer distribution validate real scanner pairs and physical books, address multilingual reading order, isolate native parsers, bound disk and worker memory, resolve binary license notices and run clean Windows and macOS installs with signed packages and rollback checks.
+
+## Phase 8 desktop candidate
+
+Complete clean Windows 11 testing and upgrade recovery first. Review native licenses, signing and platform support before offering additional operating systems.

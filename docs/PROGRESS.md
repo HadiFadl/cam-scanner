@@ -118,3 +118,9 @@ Verified locked installation of ArabicOcr 1.1.6, callable import and dependency 
 Phase 6 including ArabicOCR reached main at e05acaa. The phase-7-vision branch adds Optical Scan, Official Document, Receipt Scan, Book Scan, High Contrast Text, reviewable boundaries, quality reports, bounded recoloring, symlink checks and a disabled-by-default segmentation interface.
 
 Linux passed 226 Python tests, 10 frontend tests, 25 Chromium scenarios, lint and production build. [520 synthetic measurements](BENCHMARKS.md) and [visual review](QUALITY_ASSURANCE.md) are recorded. Physical scanner comparison and trained dewarping remain unverified. Packaging is pending [release checks](KNOWN_LIMITATIONS.md).
+
+## Phase 8 desktop candidate
+
+Phase 8 is in validation on phase-8-desktop. The installer and portable builds are experimental. See the [offline report](OFFLINE_TEST_REPORT.md) for tested scope and outstanding release gates.
+
+Windows Server 2025 [installed smoke tests](https://github.com/HadiFadl/cam-scanner/actions/runs/51413037766) passed at 7867ec7 after switching Windows frozen jobs to isolated one-shot workers. Debian 13 extracted package tests passed with loopback only. Clean disconnected Windows 11 installation, full preservation and upgrade testing, and redistribution review remain open. No stable release or merge.

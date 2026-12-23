@@ -1,0 +1,7 @@
+# Back up or restore offline
+
+Wait until edits show Saved and all jobs finish. Select SmartScan → Back up library and choose a private local folder outside the library. The app shuts down its worker service, copies the managed library and rehashes the copy. Keep the entire resulting SmartScan-backup directory, including backup.json and library. Backups are unencrypted.
+
+Format 1 contains ordered relative file paths and SHA-256 digests. It includes SQLite documents, preferences, recognition and search state, profiles, managed sources, processed artifacts and caches. External exports, window geometry and the original files elsewhere on disk are outside this backup. Pre-migration SQLite snapshots are separate from complete backups.
+
+Restore only your own trusted snapshots. Hashes cannot authenticate a maliciously replaced database. Select Restore library and choose the backup root. The app rejects links, modified copies, overlapping directories and unsupported schema headers. It verifies a staging copy, moves the current library to a recovery folder and swaps the staged directory into place. A failed rename attempts to reinstate the old data. After a successful restore the previous folder location is shown. Reopen and verify the library before removing any older copy. In case of power loss preserve all restore-* folders and recover from a verified backup. No automatic downgrade or crash-proof rollback is promised.

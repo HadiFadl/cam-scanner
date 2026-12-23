@@ -2,9 +2,9 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
   "version": 1,
-  "serialNumber": "urn:uuid:f69e4ec6-f007-4733-ab13-4c94661ee597",
+  "serialNumber": "urn:uuid:5e1fa7d3-594f-4142-a5c4-1a69e8144f30",
   "metadata": {
-    "timestamp": "2026-12-23T14:08:24.834546191Z",
+    "timestamp": "2026-12-23T14:31:49.681138978Z",
     "tools": [
       {
         "vendor": "Astral Software Inc.",
@@ -14,9 +14,9 @@
     ],
     "component": {
       "type": "library",
-      "bom-ref": "cam-scanner-1@0.1.0",
+      "bom-ref": "cam-scanner-1@1.0.0rc1",
       "name": "cam-scanner",
-      "version": "0.1.0",
+      "version": "1.0.0rc1",
       "properties": [
         {
           "name": "uv:package:is_project_root",

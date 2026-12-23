@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "cam-scanner"
-version = "0.1.0"
+version = "1.0.0rc1"
 requires-python = ">=3.12"
 dependencies = [
     "Pillow>=12.2,<13",
@@ -29,6 +29,7 @@ arabic-ocr = [
 ]
 
 [dependency-groups]
+packaging = ["pyinstaller==6.22.3"]
 dev = [
     "httpx>=0.28,<1",
     "pytest>=9,<10",

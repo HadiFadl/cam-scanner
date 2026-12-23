@@ -84,6 +84,7 @@ class Tesseract:
             return subprocess.run(
                 [exe, *args],
                 capture_output=True,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
                 timeout=timeout,
                 check=True,
                 env={**os.environ, "OMP_THREAD_LIMIT": "1"},

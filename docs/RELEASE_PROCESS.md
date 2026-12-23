@@ -1,0 +1,7 @@
+# Releasing SmartScan
+
+1. Review the [inventory](PACKAGING_INVENTORY.md), native binary redistribution, application license, trademarks and model permissions. Record upstream versions and hashes. Use a new semantic version for every distribution. Keep the app version, NSIS display name and output names consistent.
+2. Follow [Packaging](PACKAGING.md) on a clean builder. The Full Offline candidate workflow runs on packaging changes on phase-8-desktop. Its seven-day artifacts are unsigned test inputs. A failed test can still leave an artifact. Check the result for the exact commit.
+3. For a signed build use the Windows signing helper on a protected signing host. Verify Authenticode chains and timestamps independently. Sign before generating final hashes. Keep keys out of workflows and archives. Compare SHA256SUMS.txt with independently authenticated digests.
+4. Test those exact bytes using [Installer testing](INSTALLER_TESTING.md). Record failures, timings and evidence in the [report](OFFLINE_TEST_REPORT.md). Retest after any rebuild. Retain previous working installers and backups for recovery.
+5. Hold publication until licensing, security, preservation, offline installation, upgrade and acceptance reviews pass. Obtain merge and release approval. Attach verified installers, checksums, notices, SBOM, supported systems, installation and recovery instructions to a reviewed release. No automatic publication or network updater is configured.

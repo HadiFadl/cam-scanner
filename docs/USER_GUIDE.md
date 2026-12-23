@@ -28,3 +28,7 @@ Choose **Searchable PDF** in Export to create a selectable copy. Enable the TXT 
 4. Check marginal writing, export and reopen. Choose searchable PDF only with the required local language packs. Leave native digital pages intact.
 
 [Examples](QUALITY_ASSURANCE.md)
+
+## Phase 8 desktop candidate
+
+Follow [installation](OFFLINE_INSTALLATION.md). Open F1 for local help and Help → Diagnostics to check languages and files. Use [backup and restore](BACKUP_RESTORE.md) before changing versions. See [troubleshooting](TROUBLESHOOTING.md) for recovery.

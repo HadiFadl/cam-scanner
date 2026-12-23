@@ -5,8 +5,10 @@ import json
 import logging
 import multiprocessing
 import os
+import secrets
 import shutil
 import sqlite3
+import sys
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -134,7 +136,13 @@ def save_settings(c, row: dict, settings: Controls) -> None:
     touch(c, row["doc"])
 
 
-def create_app(directory: Path | None = None) -> FastAPI:
+def create_app(
+    directory: Path | None = None,
+    *,
+    session: str | None = None,
+    authority: str | None = None,
+    frontend: Path | None = None,
+) -> FastAPI:
     root = (directory or Path(os.getenv("SMARTSCAN_DATA", "data"))).absolute()
     limit = int(os.getenv("SMARTSCAN_STORAGE_MB", "4096")) * 1024**2
 
@@ -144,16 +152,22 @@ def create_app(directory: Path | None = None) -> FastAPI:
         collect(root, True)
         with db(root) as c:
             workers = prefs(c).concurrency
-        with ProcessPoolExecutor(
-            max_workers=workers, mp_context=multiprocessing.get_context("spawn")
-        ) as pool:
+        if sys.platform == "win32" and getattr(sys, "frozen", False):
+            from .frozen_pool import FrozenPool
+
+            executor = FrozenPool(max_workers=workers)
+        else:
+            executor = ProcessPoolExecutor(
+                max_workers=workers, mp_context=multiprocessing.get_context("spawn")
+            )
+        with executor as pool:
             app.state.pool = pool
             LOG.info(json.dumps({"event": "ready", "workers": workers}))
             yield
 
     app = FastAPI(
         title="SmartScan",
-        version="1.0",
+        version="1.0.0-rc.1",
         lifespan=lifespan,
         docs_url=None,
         redoc_url=None,
@@ -162,6 +176,14 @@ def create_app(directory: Path | None = None) -> FastAPI:
 
     @app.middleware("http")
     async def local(request: Request, call_next):
+        if session is not None and (
+            request.headers.get("host") != authority
+            or not secrets.compare_digest(
+                request.headers.get("x-smartscan-session", "").encode(),
+                session.encode(),
+            )
+        ):
+            return error("Desktop session required", 403)
         origin = request.headers.get("origin")
         if (
             request.url.hostname not in ("127.0.0.1", "localhost", "::1")
@@ -606,7 +628,7 @@ def create_app(directory: Path | None = None) -> FastAPI:
         return FileResponse(file, filename=info["filename"], media_type=info["mime"])
 
     app.include_router(router)
-    dist = Path(__file__).resolve().parents[3] / "frontend" / "dist"
+    dist = frontend or Path(__file__).resolve().parents[3] / "frontend" / "dist"
     if dist.is_dir():
         app.mount("/", StaticFiles(directory=dist, html=True))
     return app

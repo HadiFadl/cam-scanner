@@ -24,3 +24,7 @@ Configure only a trusted local Tesseract binary and trusted tessdata. The execut
 The review covered the HTTP upload and download paths, bounded decoders, PDF routing, preview cache, parameterized SQLite calls, ZIP assembly, OCR subprocesses, batch limits and model loading. Startup now refuses symbolic links in the library before SQLite initialization or cleanup. Temporary directories request mode 0700. File responses for preview and export reject final symlinks. Oversized Content-Length strings are rejected before integer conversion. The CPU mask interface accepts only pinned bytes, no untrusted Python checkpoints or user-chosen executables. No weights are enabled.
 
 Use a dedicated private directory on a trusted disk. Startup checks cannot prevent a concurrent local process replacing a parent directory later. Large library traversal adds startup work. Neither inference deadlines nor queue limits sandbox native decoders or cap all process-tree memory. No public deployment, shared library, forensic deletion or unrestricted untrusted input guarantee. See [dependency review](DEPENDENCY_LICENSES.md).
+
+## Phase 8 desktop candidate
+
+The [desktop shell](DESKTOP_ARCHITECTURE.md) authenticates same-origin loopback traffic and restricts navigation. Protect the unencrypted profile and backups using OS permissions and disk encryption. A local process running as the user can alter unsigned files. Resource hashes alone cannot establish publisher identity.
