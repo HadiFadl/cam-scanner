@@ -1,0 +1,124 @@
+import { useState } from "react";
+import { raster, type Page } from "./model";
+import { vision, valid, type Corners } from "./vision";
+export function Crop({
+  page,
+  apply,
+  run,
+}: {
+  page: Page;
+  apply: (p: Page) => void;
+  run: (fn: () => Promise<void>) => Promise<void>;
+}) {
+  const [points, set] = useState<Corners | null>(null),
+    [message, say] = useState("");
+  const [src, show] = useState("");
+  return !points ? (
+    <button
+      onClick={() =>
+        run(async () => {
+          const c = await raster(
+            { ...page, corners: undefined, rotation: 0 },
+            1100,
+          );
+          const found = await vision(c);
+          const detected = Array.isArray(found) && valid(found);
+          say(
+            detected
+              ? "Review the detected edges."
+              : "No reliable boundary. Set the four corners manually.",
+          );
+          set(
+            detected
+              ? found
+              : (page.corners ?? [
+                  [0, 0],
+                  [1, 0],
+                  [1, 1],
+                  [0, 1],
+                ]),
+          );
+          show(c.toDataURL());
+        })
+      }
+    >
+      Detect & crop
+    </button>
+  ) : (
+    <div className="crop">
+      <p>
+        {message} Drag handles or use arrow keys. Rotation follows cropping.
+      </p>
+      <div className="bounds">
+        <img src={src} alt="Source before rotation" />
+        <svg viewBox="0 0 1 1" preserveAspectRatio="none">
+          <polygon
+            points={points.join(" ")}
+            fill="#00766833"
+            stroke="#00cba9"
+            strokeWidth=".005"
+          />
+        </svg>
+        {points.map(([x, y], j) => {
+          function update(a: number, b: number) {
+            const clip = (n: number) => Math.min(1, Math.max(0, n));
+            set(points!.map((v, k) => (k === j ? [clip(a), clip(b)] : v)));
+          }
+          return (
+            <button
+              key={j}
+              aria-label={"Corner " + (j + 1)}
+              style={{ left: x * 100 + "%", top: y * 100 + "%" }}
+              onPointerDown={(e) =>
+                e.currentTarget.setPointerCapture(e.pointerId)
+              }
+              onPointerMove={(e) => {
+                if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+                  const box =
+                    e.currentTarget.parentElement!.getBoundingClientRect();
+                  update(
+                    (e.clientX - box.left) / box.width,
+                    (e.clientY - box.top) / box.height,
+                  );
+                }
+              }}
+              onKeyDown={(e) => {
+                if (e.key.startsWith("Arrow")) {
+                  e.preventDefault();
+                  update(
+                    x +
+                      (e.key === "ArrowRight"
+                        ? 0.005
+                        : e.key === "ArrowLeft"
+                          ? -0.005
+                          : 0),
+                    y +
+                      (e.key === "ArrowDown"
+                        ? 0.005
+                        : e.key === "ArrowUp"
+                          ? -0.005
+                          : 0),
+                  );
+                }
+              }}
+            >
+              {j + 1}
+            </button>
+          );
+        })}
+      </div>
+      <div className="row">
+        <button
+          disabled={!valid(points)}
+          onClick={() => {
+            apply({ ...page, corners: points });
+            set(null);
+          }}
+        >
+          Apply crop
+        </button>
+        <button onClick={() => set(null)}>Cancel</button>
+      </div>
+    </div>
+  );
+}

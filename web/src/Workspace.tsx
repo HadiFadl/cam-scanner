@@ -1,3 +1,4 @@
+import { Crop } from "./Crop";
 import { download, backup, restore } from "./model";
 import { useEffect, useRef, useState } from "react";
 import { FilePlus2, Camera, UploadCloud } from "lucide-react";
@@ -265,6 +266,34 @@ export function Workspace({ route, title }: { route: string; title: string }) {
                 Page {j + 1}
               </button>
             ))}
+          </div>
+          <div className="row">
+            <Crop
+              key={p.id + doc.updated}
+              run={run}
+              page={p}
+              apply={(next) =>
+                change(doc.pages.map((v) => (v === p ? next : v)))
+              }
+            />
+            <button
+              onClick={() =>
+                change(
+                  doc.pages.map((v) =>
+                    v === p
+                      ? {
+                          id: p.id,
+                          source: p.source,
+                          index: p.index,
+                          rotation: 0,
+                        }
+                      : v,
+                  ),
+                )
+              }
+            >
+              Restore original
+            </button>
           </div>
           <Preview page={p} />
           <button

@@ -50,3 +50,16 @@ test("native PDF preview and restore as copy", async ({ page }) => {
   await page.locator('[accept=".smartscan"]').setInputFiles(path);
   await expect(page.getByText("Documents · 2")).toBeVisible();
 });
+test("review then warp in a local worker", async ({ page }) => {
+  await page.goto("./");
+  await page
+    .locator("input[multiple]")
+    .setInputFiles("../desktop/fixtures/eng.png");
+  await page.getByText("Detect & crop").click();
+  await page.getByLabel("Corner 1").press("ArrowRight", { timeout: 18000 });
+  await page.getByText("Apply crop").click();
+  await expect(page.locator(".bounds")).toHaveCount(0);
+  await expect(page.locator("canvas")).toBeVisible({ timeout: 15000 });
+  await page.reload();
+  await expect(page.locator("canvas")).toBeVisible({ timeout: 15000 });
+});

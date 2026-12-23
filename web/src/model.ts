@@ -1,3 +1,4 @@
+import { vision, valid, type Corners } from "./vision";
 import Dexie, { type Table } from "dexie";
 import { imageSize } from "image-size";
 export type Page = {
@@ -5,6 +6,7 @@ export type Page = {
   source: Blob;
   index: number;
   rotation: number;
+  corners?: Corners;
 };
 export type Doc = { id: string; name: string; updated: number; pages: Page[] };
 const db = new Dexie("smartscan-web-v1") as Dexie & {
@@ -114,6 +116,13 @@ export async function raster(p: Page, edge = 1500) {
     canvas.getContext("2d")!.drawImage(im, 0, 0, canvas.width, canvas.height);
     im.close();
   }
+  if (p.corners) {
+    const warped = await vision(canvas, p.corners);
+    if (!(warped instanceof ImageData)) throw Error("Invalid crop");
+    canvas.width = warped.width;
+    canvas.height = warped.height;
+    canvas.getContext("2d")!.putImageData(warped, 0, 0);
+  }
   if (!p.rotation) return canvas;
   const out = document.createElement("canvas"),
     swap = p.rotation % 180;
@@ -143,6 +152,7 @@ export function backup(doc: Doc) {
       sources.indexOf(p.source),
       p.index,
       p.rotation,
+      p.corners,
     ]),
   };
   return new Blob([JSON.stringify(meta) + "\n", ...sources]);
@@ -172,16 +182,24 @@ export async function restore(file: File): Promise<Doc> {
     offset += size;
   }
   if (offset !== file.size) throw invalid;
-  const pages = meta.pages.map(([s, i, r]: number[]) => {
-    if (
-      !Number.isInteger(s) ||
-      !Number.isInteger(i) ||
-      !groups[s]?.[i] ||
-      ![0, 90, 180, 270].includes(r)
-    )
-      throw invalid;
-    return { ...groups[s][i], rotation: r, id: crypto.randomUUID() };
-  });
+  const pages = meta.pages.map(
+    ([s, i, r, corners]: [number, number, number, Corners?]) => {
+      if (
+        !Number.isInteger(s) ||
+        !Number.isInteger(i) ||
+        !groups[s]?.[i] ||
+        ![0, 90, 180, 270].includes(r)
+      )
+        throw invalid;
+      if (corners != null && !valid(corners)) throw invalid;
+      return {
+        ...groups[s][i],
+        corners: corners ?? undefined,
+        rotation: r,
+        id: crypto.randomUUID(),
+      };
+    },
+  );
   return {
     pages,
     name: meta.name.slice(0, 180),
