@@ -1,6 +1,7 @@
 import argparse
 import json
 import logging
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -14,8 +15,14 @@ from .scanner import scan
 
 
 def main() -> int:
+    from .pdf.cli import COMMANDS
+    from .pdf.cli import main as document_main
+
+    if sys.argv[1:2] and sys.argv[1] in COMMANDS:
+        return document_main()
     parser = argparse.ArgumentParser(
-        description="Create previews or scan pages into a new directory"
+        description="Create previews or scan pages into a new directory",
+        epilog="Document commands: cam-scanner {inspect,export,merge,extract,split} --help",
     )
     parser.add_argument("source", type=Path)
     parser.add_argument("output", type=Path)

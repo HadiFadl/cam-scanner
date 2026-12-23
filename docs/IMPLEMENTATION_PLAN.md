@@ -17,3 +17,9 @@ Before tuning automatic thresholds, evaluate a consented, diverse local dataset 
 The enhancement stage reuses the page report and debug callback. Validate both aligned synthetic pairs and projected pages with known geometry using benchmarks.enhancement. Inspect trim overlays, fallback, colored marks and faint annotations before adjusting safeguards. Extend future evaluation with consented photographs, mixed graphics, security paper and varied lighting.
 
 Phase 4 should inventory PDF page types and preserve native digital pages first. Map crop and rotation metadata into PDF coordinates, handle mixed raster and vector pages, then add explicit export choices and round-trip checks for text, graphics, page order, DPI and size.
+
+## Phase 4 verification and Phase 5 handoff
+
+The PDF engine uses pypdf for native objects and assembly, PDFium for inspection and rendering, and Pillow for encoding. The page planner precedes raster work. Test synthetic text, vectors, invisible OCR, mixed page sizes, annotations, rotated crops and encrypted inputs through independent readers. Reproduce the [profile and throughput measurements](PDF_BENCHMARK.md) before tuning compression or budgets.
+
+Phase 5 should expose inventory, ordered stable page IDs, edit policies, previews and validation reports to a local review UI. Require informed choices for signatures, OCR, interactivity and lossy settings. Keep job workspaces isolated, omit credentials and document content from telemetry, and implement cancellation and resource monitoring before processing untrusted uploads.

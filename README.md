@@ -74,3 +74,36 @@ Use **--document-type scan** for an already rectangular image or rendered PDF pa
 | photo | Mild photographic adjustments without paper whitening or trimming. |
 
 Use `--no-remove-shadows` to disable normalization. `--margins LEFT TOP RIGHT BOTTOM` supplies four fractional paddings with `--trim-whitespace`. `--manual-trim LEFT TOP RIGHT BOTTOM` requests a specific rectangle in corrected pixel coordinates with exclusive right and bottom edges. It still checks for protected marks. See [settings, ordering and limits](docs/ARCHITECTURE.md).
+
+## Phase 4 · PDF and image export
+
+Install with `uv sync --locked --python 3.12`. Original preview and scan commands remain available. Use a fresh destination under an existing writable directory.
+
+### End-to-end example
+
+```sh
+uv run --locked cam-scanner inspect input.pdf -o inventory.json
+uv run --locked cam-scanner export input.pdf -o enhanced.pdf --preset auto --trim-whitespace
+uv run --locked cam-scanner export camera.jpg -o sheet.pdf --auto-crop --deskew --preset magic_color --paper-size A4 --margin 8
+uv run --locked cam-scanner merge enhanced.pdf sheet.pdf extra.png -o combined.pdf
+uv run --locked cam-scanner extract combined.pdf --pages 3,1-2,1 --rotate 90 -o selected.pdf
+uv run --locked cam-scanner split selected.pdf -o single-pages
+uv run --locked cam-scanner split selected.pdf --groups 1-2 3-4 -o chapters
+uv run --locked cam-scanner export selected.pdf --format png --dpi 200 -o images
+uv run --locked cam-scanner export extra.png --export-profile compact --paper-size custom --custom 6 9 --unit in --margin .2 -o compact.pdf
+```
+
+Inspect first. Reports contain IDs, structure and warnings without document text. Page ranges are one-based across concatenated inputs. Omit a page to delete it and repeat a number to duplicate it. Ranges must ascend. Use paths such as ./export if a local input is named like a command.
+
+PDF export writes one file. Split, image export and --debug take a **new directory**, writing numbered pages or batches plus report.json. Debug also saves enabled scan intermediates. Protect these files like the source. Commands print JSON on stdout. Use --overwrite only to replace a non-input file. Validation runs before publication.
+
+- Digital, mixed, blank, OCR and uncertain PDF pages stay native by default. --preserve forces native PDF handling. --preset auto processes images and likely scans. Add --auto-crop for camera geometry. Use --document-type portrait --preset photo for portraits.
+- Use --crop LEFT BOTTOM RIGHT TOP in original unrotated PDF user coordinates for native cropping. Automatic --trim-whitespace is off by default. **CropBox hides content and does not redact it.**
+- --rasterize explicitly replaces native pages with pixels. Text, links and vectors can be lost. Replacing detected hidden text in a PDF also requires --allow-ocr-loss. Image exports always produce pixels. No OCR is generated.
+- Rewriting a signed file can invalidate its signature. This is blocked unless --allow-signed is supplied. --allow-feature-loss separately acknowledges possible losses when rebuilding interactive documents. Inspect warnings before using either flag.
+- --ask-password uses an interactive prompt for authorized PDFs. Outputs are **unencrypted**. Do not supply passwords in arguments or logs.
+- Image formats are jpeg, png and tiff. Raster PDF encodings are auto, jpeg and flate. Use --color auto|rgb|gray|binary and --jpeg-quality 1–100. Binary mode discards tones. --dpi source or 36–600 selects output resolution. --source-dpi specifies the fallback for missing image DPI.
+- --paper-size accepts original, auto, fit, A3, A4, A5, letter, legal or custom. --unit accepts mm, in or pt. Use --margin or --margins LEFT TOP RIGHT BOTTOM, --orientation auto|portrait|landscape, --horizontal left|center|right, --vertical top|center|bottom and --actual-size.
+- --title, --author, --subject, --keywords, --creator, --created and --modified set PDF Info fields. Use PDF dates like D:20260101000000Z. Original Info and document XMP are removed by default. --keep-metadata requests retention where supported. This is not sanitization.
+
+[PDF architecture, profiles and safety](docs/ARCHITECTURE.md#pdf-export) · [Measured workloads](docs/PDF_BENCHMARK.md). Reproduce on Linux with `uv run --locked python -m benchmarks.pdf_export`.

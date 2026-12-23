@@ -12,6 +12,7 @@ dependencies = [
     "pydantic>=2.12,<3",
     "opencv-python-headless>=4.12,<5",
     "numpy>=2,<3",
+    "pypdf[crypto]>=6.9,<8",
 ]
 
 [project.scripts]

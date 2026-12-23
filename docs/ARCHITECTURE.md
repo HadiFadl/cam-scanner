@@ -73,3 +73,62 @@ The aligned quality check precedes trimming. It measures local foreground retent
 Trimming uses the unenhanced corrected RGB page. Full-resolution morphological differences, local gradients, chroma and Canny edges form a dilated protection mask. Its outer bounds include disconnected regions. Padding defaults to 3% per side and automatic cuts stop at 25% per side. Padding and maximum trim accept 0–0.45. Manual bounds supersede padding and automatic caps. Both paths require sufficient mask density and pixel count, confidence ≥0.8 by default, no discarded mask pixels and retained sides of at least 64 pixels by default. Empty and uncertain pages remain whole. Coordinates use half-open corrected pixels. Cumulative matrices left-multiply the Phase 2 chain by translation (−left, −top). No internal gaps move.
 
 The 25 MP limit still applies. Sauvola uses additional full-resolution float buffers. Noise, borders and abrupt shadows can prevent trimming. Broad low-contrast graphics can resemble paper or lighting. Very faint marks may evade detection. Keep originals, inspect outputs and avoid automatic trimming for sensitive forms.
+
+## PDF export
+
+### Components and preservation
+
+The original rendering-only path remains available. Export opens bounded snapshots with pypdf and PDFium under the existing renderer lock. Inspection enumerates native objects without rasterizing entire pages. Each page gets an ID such as s2p4. Duplicates get suffixes. A plan supports reordering, inserting references, deleting and attaching a replacement Edit to any occurrence before processing.
+
+```python
+from pathlib import Path
+from cam_scanner.pdf.export import export
+from cam_scanner.pdf.pages import Plan
+from cam_scanner.pdf.settings import Edit, Export
+
+
+def arrange(plan: Plan) -> None:
+    plan.change("s1p1", Edit(rotation=90))
+    plan.insert(1, plan.pages[0])
+
+
+report = export([Path("input.pdf")], Path("result.pdf"), Export(), configure=arrange)
+```
+
+PDFium supplies image sizes, bounds, filters, text modes and vector evidence. Pypdf supplies boxes, rotation, font resources, permissions and catalog features. Only standard metadata field names enter reports. Classification confidence is heuristic. A single aligned image at least 64 pixels per side covering ≥88% without detected text, drawing, annotations or nested structures suggests a scan. A photograph can meet these criteria. A large image with invisible mode-3 text suggests OCR. Image plus other marks suggests mixed content. Text or paths without images indicate digital content. Nested forms and uncertain cases stay native. No visible objects suggests blank. Hidden layers can evade detection.
+
+Default export retains streams unless scan processing, raster resolution or encoding changes are requested. Compact and minimum opt into recompression of likely scans. Native pages skip raster adjustments with warnings. Explicit raster replacement or image export renders one page at a time on white. Detected hidden text cannot be replaced in PDF without consent. No stale layer is reattached. Selective enhancement inside mixed pages is deferred. A per-page Edit replaces the shared Edit. Layout, compression and safety settings remain document-wide.
+
+Complete native page sequences use a catalog clone. Ordinary outlines, URI links, forms and attachments can survive. Reconstruction uses individual page dictionaries and resources. Annotations may survive, but destinations, duplicate field names, outlines, tags, attachments and cross-document links may break or disappear. Known complex features require loss approval when rebuilding. Signature indicators, permissions dictionaries and signature flags trigger separate approval. No signature validity verification or preservation is promised.
+
+### Coordinates and layout
+
+Native cropping unions top-level object and annotation bounds with a 1000-pixel preview mask from Phase 3. It inverts viewer rotation, accounts for CropBox origin and scales physical sizes by UserUnit. Nested forms and ambiguous or blank pages skip automatic cropping. The confidence gate is categorical. Defaults are 3% padding, 25% trim cap per side and 36-point minimum dimension. Use --side-padding LEFT TOP RIGHT BOTTOM in unrotated coordinates or --padding, --max-trim and --min-points. Explicit rectangles must lie inside CropBox. Crop-only edits leave MediaBox and content streams alone. Hidden data remains recoverable.
+
+Native layout wraps existing streams in a uniform transform and clip to the old visible area, accounting for rotation. Explicit layout replaces sheet boxes, resets UserUnit and drops stale print boxes. Complex native pages with interactive destinations skip layout with a warning. PDF uses 72 points per inch. Fit adds space around content. Original retains the PDF sheet dimensions. Auto derives raster page size from pixels and source or render DPI. Standard sheets match source orientation by default. Custom sizes retain supplied order unless overridden. Actual-size placement shrinks when necessary. Proportional fitting does not create source pixels.
+
+### Resolution and encoding
+
+| Profile | Target DPI | JPEG quality |
+| --- | --- | --- |
+| maximum | 600 | 98 |
+| high | 300 | 95 |
+| balanced (default) | 300 | 85 |
+| compact | 200 | 75 |
+| minimum | 150 | 60 |
+| lossless | source | Flate |
+| custom | 300 unless supplied | 85 unless supplied |
+
+Explicit DPI, encoding and quality override defaults. Target DPI caps raster sampling. Plausible image DPI metadata takes precedence over the 300 DPI fallback or --source-dpi. Source-mode vector rendering uses the fallback. Scan rendering is capped at estimated source density and 600 DPI in source mode. Reports distinguish source pixels, render DPI, final pixels, placement and effective DPI. Increasing DPI cannot restore missing detail.
+
+Pillow normalizes EXIF and alpha, resamples with Lanczos and writes image files. Direct pypdf DCT and Flate streams avoid an additional conversion dependency. Compatible untouched RGB JPEGs without EXIF, comment or IPTC markers can reuse bytes. Single-bit images use packed lossless rows. Minimum may lose readability. Flate preserves resulting pixels but cannot undo rendering or prior JPEG damage. Output may grow. Images are separate files. No ZIP, multipage TIFF or output encryption.
+
+### Validation and safety
+
+Files stage on the destination filesystem. Exclusive hard-link creation prevents replacement or authorized overwrite uses atomic replacement. Directory jobs stage before rename into a trusted parent. PDF validation reopens each product, compares expected page object order, counts, physical dimensions (0.01 pt tolerance), rotation, annotation counts and generated image resources, checks native text digests in memory, checks expected outline presence and renders every page at up to 384 pixels. This does not certify conformance or appearance. Pillow checks image decoding, orientation, mode and size.
+
+Limits remain 50 MiB per file, 100 pages, 25 MP per raster and 250 MP per raster job. Additional limits include 100 MiB combined input snapshots, axes below 32767 pixels, 50,000 inspected objects per page and 256 MiB for newly embedded compressed streams. Structures and compressed resources remain resident during assembly. Native parsers lack hard process-level memory or time isolation. Avoid adversarial documents outside a sandbox. Strict parsing can reject recoverable files. Processing never intentionally executes actions, opens attachments or fetches resources. Native outputs can retain active actions, hidden content, personal data and attachments. Stripping Info/XMP or EXIF is not complete sanitization.
+
+Pypdf handles authorized passwords including AES through its crypto extra. User access must grant extraction, modification and assembly. Owner access is handled by the library. One password applies across a job. Locked inspection is possible without a password. Reports exclude passwords. Exported files are unencrypted.
+
+Reviewed locked package metadata for pypdf 7.4.2 (BSD-3-Clause), cryptography 51.0.1 (Apache-2.0 OR BSD-3-Clause), cffi 2.1.1 (MIT-0) and pycparser 3.12 (BSD-3-Clause). Review binary notices before distribution. The stream writer uses pypdf internals for encoded data and indirect object registration. Rerun round trips on dependency updates.
