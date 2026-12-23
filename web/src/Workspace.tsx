@@ -452,6 +452,27 @@ export function Workspace({ route, title }: { route: string; title: string }) {
               </>
             )}
           </section>
+          {doc.pages.every((v) => v.ocr?.words.length) && (
+            <button
+              className="primary"
+              onClick={() =>
+                run(async () => {
+                  if (
+                    doc.pages.some(
+                      (v) => v.source.type === "application/pdf",
+                    ) &&
+                    !confirm(
+                      "Searchable export flattens PDF pages, replacing existing text and vectors. Use Export PDF to preserve native content. Continue?",
+                    )
+                  )
+                    return;
+                  download(await exportPdf(doc.pages, true), "searchable.pdf");
+                })
+              }
+            >
+              Searchable PDF
+            </button>
+          )}
           <Preview page={p} />
           <button
             onClick={() => download(backup(doc), doc.name + ".smartscan")}

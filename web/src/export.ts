@@ -8,10 +8,18 @@ export function encode(canvas: HTMLCanvasElement, type = "image/png") {
     ),
   );
 }
-export async function exportPdf(pages: Page[]) {
+export async function exportPdf(pages: Page[], searchable = false) {
   const { PDFDocument, degrees, PDFName } = await import("pdf-lib");
   const out = await PDFDocument.create(),
     sources = new Map<Blob, typeof out>();
+  let font: import("pdf-lib").PDFFont | undefined;
+  if (searchable) {
+    const fontkit = await import("@pdf-lib/fontkit");
+    out.registerFontkit(fontkit.default);
+    const url = (await import("dejavu-fonts-ttf/ttf/DejaVuSans.ttf?url"))
+      .default;
+    font = await out.embedFont(await (await fetch(url)).arrayBuffer());
+  }
   let bytes = 0;
   for (const p of pages) {
     if (p.source.type === "application/pdf") {
@@ -39,7 +47,7 @@ export async function exportPdf(pages: Page[]) {
         throw Error(
           "Annotated or interactive pages require the desktop editor.",
         );
-      if (!p.corners && (!p.mode || p.mode === "Original")) {
+      if (!searchable && !p.corners && (!p.mode || p.mode === "Original")) {
         const [copy] = await out.copyPages(src, [p.index]);
         copy.setRotation(
           degrees((copy.getRotation().angle + p.rotation) % 360),
@@ -55,7 +63,47 @@ export async function exportPdf(pages: Page[]) {
       throw Error("Export exceeds 100 MB. Try fewer pages.");
     const image = await out.embedPng(await png.arrayBuffer());
     const size = image.scale(72 / 200);
-    out.addPage([size.width, size.height]).drawImage(image, size);
+    const target = out.addPage([size.width, size.height]);
+    target.drawImage(image, size);
+    if (font) {
+      if (!p.ocr?.words.length)
+        throw Error("Recognize every page before searchable export.");
+      const {
+        beginText,
+        endText,
+        setTextRenderingMode,
+        setTextMatrix,
+        setFontAndSize,
+        showText,
+      } = await import("pdf-lib");
+      const ref = target.node.newFontDictionary(font.name, font.ref);
+      const sx = size.width / p.ocr.width,
+        sy = size.height / p.ocr.height;
+      target.pushOperators(
+        beginText(),
+        setTextRenderingMode(3),
+        setFontAndSize(ref, 1),
+      );
+      for (const {
+        text,
+        bbox: { x0, y0, x1, y1 },
+      } of p.ocr.words) {
+        const width = font.widthOfTextAtSize(text, 1);
+        if (width <= 0 || x1 <= x0 || y1 <= y0) continue;
+        target.pushOperators(
+          setTextMatrix(
+            ((x1 - x0) * sx) / width,
+            0,
+            0,
+            (y1 - y0) * sy,
+            x0 * sx,
+            size.height - y1 * sy,
+          ),
+          showText(font.encodeText(text)),
+        );
+      }
+      target.pushOperators(endText());
+    }
   }
   const result = await out.save();
   if ((await PDFDocument.load(result)).getPageCount() !== pages.length)

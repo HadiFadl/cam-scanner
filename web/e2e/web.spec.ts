@@ -125,6 +125,20 @@ for (const [lang, word] of [
     await expect(page.getByLabel("Recognized text")).toHaveValue(
       new RegExp(word),
     );
+    const download = page.waitForEvent("download", { timeout: 15000 });
+    await page.getByText("Searchable PDF", { exact: true }).click();
+    const { readFile } = await import("node:fs/promises");
+    const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+    const task = pdfjs.getDocument({
+      data: new Uint8Array(await readFile(await (await download).path())),
+    });
+    const content = await (
+      await (await task.promise).getPage(1)
+    ).getTextContent();
+    await task.destroy();
+    expect(
+      JSON.stringify(content.items.map((i) => ("str" in i ? i.str : ""))),
+    ).toContain(word);
     await page.getByText("Rotate", { exact: true }).click();
     await expect(page.getByLabel("Recognized text")).toHaveCount(0);
     expect(external).toEqual([]);
