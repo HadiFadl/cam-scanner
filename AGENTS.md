@@ -5,3 +5,5 @@ Use the existing checkout on a development branch. Cloud tasks are isolated. Do 
 Keep engine code independent of presentation, persistence and networking. Use typed interfaces and validated immutable settings. Treat sources as read-only. Bound input bytes, pages and pixels before expensive work. Never log document content or commit private examples. Use synthetic fixtures and test failure paths.
 
 Keep inference local and CPU-compatible. Never synthesize missing content. Preserve color, text and vector originals. Future crop decisions require confidence, a safe unchanged fallback and manual review. Separate portrait and document policies. Implement only the requested phase and document tradeoffs and license review needs.
+
+For web changes, use Node 24 in frontend, run npm ci, npm run lint, npm test, npm run build and npm run e2e. Install Playwright Chromium or set CHROME_PATH. Build before browser tests so the backend serves current assets. Use isolated SMARTSCAN_DATA for experiments. Never bind a real library to a public interface.

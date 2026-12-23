@@ -30,6 +30,16 @@ def enhance(rgb: np.ndarray, r: Report, debug: Debug = None) -> np.ndarray:
         or min(rgb.shape[:2]) < 24
     )
     cfg = resolve(req, before, protected, unsafe)
+    if cfg.relative_trim and cfg.trim_whitespace:
+        h, w = rgb.shape[:2]
+        cfg = cfg.model_copy(
+            update={
+                "manual_trim": tuple(
+                    round(v * d)
+                    for v, d in zip(cfg.relative_trim, (w, h, w, h), strict=True)
+                )
+            }
+        )
     a = Assessment(effective=cfg, before=before)
     r.enhancement = a
     a.timings_ms["analysis"] = (perf_counter() - start) * 1000

@@ -36,7 +36,10 @@ class Edit(Frozen):
     rotation: Rotation = 0
     crop: Box | None = None
     trim: bool = False
+    trim_padding: Fraction | None = None
+    trim_limit: Fraction | None = None
     processing: Options | None = None
+    corners: list[tuple[float, float]] | None = None
 
 
 class Export(Frozen):

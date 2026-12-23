@@ -38,6 +38,7 @@ class Enhancement(BaseModel):
     min_dimension: int = Field(64, ge=2, le=32766)
     trim_confidence: Strength = 0.8
     manual_trim: Rect | None = None
+    relative_trim: tuple[Strength, Strength, Strength, Strength] | None = None
     quality_validation: bool = True
 
     @field_validator("window")
@@ -85,7 +86,11 @@ def resolve(
     values["preset"] = preset
     if photo or unsafe:
         values.update(
-            shadow_strength=0, whitening=0, trim_whitespace=False, manual_trim=None
+            shadow_strength=0,
+            whitening=0,
+            trim_whitespace=False,
+            manual_trim=None,
+            relative_trim=None,
         )
         if not photo:
             values["white_balance"] = 0

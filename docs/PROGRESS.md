@@ -65,3 +65,37 @@ Implemented on phase-4-pdf-export from main c21c7d6. The legacy scanner and prev
 Remaining limitations include strict parsing, incomplete signature and hidden text detection, reconstruction risks for interactive PDFs, retention of hidden content, no output encryption and no parser sandbox. Remote CI results are unverified. Prioritize explicit review and isolated processing jobs in Phase 5.
 
 Final verification passed 183 tests (124 regressions and 59 PDF cases), Ruff lint and formatting. An independent pdfinfo smoke check confirmed two pages and A4 first-page geometry after merging a camera scan with PNG input. CLI split and JPEG export each produced two files.
+
+## Phase 5 · Local graphical application
+
+Implemented on phase-5-smartscan based on Phase 4 commit e6e62dd. The HTTP service, versioned SQLite library, process workers and React editor are integrated. The CLI remains available. See [architecture](ARCHITECTURE.md), [API](API.md), [guide](USER_GUIDE.md), [security](SECURITY.md), [development](DEVELOPMENT.md) and [twelve screenshots](UI_DESIGN.md).
+
+### Local verification
+
+* Baseline 183 Python tests passed. Final locked pytest run 190 passed in 36.82 seconds, including seven web integration tests. Ruff lint and format passed. Starlette warns that TestClient's httpx adapter is deprecated.
+* Clean npm ci, ESLint, TypeScript and Vite production build passed. Vitest and Testing Library passed seven tests in 4.59 seconds. The installer warns about ESLint 9 support and esbuild's optional install script approval on this npm version.
+* Nine real Chromium tests passed in 1.1 minutes. Covered synthetic photo correction and PDF validation, scanned PDF order and deletion, native text extraction, four-corner editing, portrait protection, process restart, invalid upload and failed export retry, rapid edits with export revision check and 100-page import/export. The API tests additionally check PNG dimensions, JPEG ZIP integrity, password handling, source bytes, cancellation, interrupted jobs, invalid requests and cleanup. Browser testing found a SQLite dependency thread-affinity fault, fixed by allowing request-owned connections to move between FastAPI threads. A duplicate geometry pass was removed from comparison preview creation.
+* Reviewed browser captures at 1280×800, 1920×1080 and 720×680. Adjusted narrow-screen panels and verified the saved dark theme. Verified the Linux single-command launcher on port 8000 and the Vite proxy on 5173, including a write. Windows scripts and remote CI remain unverified.
+
+### Measurements
+
+One instrumented local Chromium suite on Linux x86-64, AMD EPYC 9V74, four-CPU quota, Python 3.12, Node 24, two workers. Some Python tests ran concurrently. These are sample timings with polling overhead, not percentiles or guarantees.
+
+| Operation | Observed |
+|---|---:|
+| Spawn to successful readiness poll, then restart | 2058 ms, 2215 ms |
+| Original preview, synthetic Field Notes | 340 ms |
+| Auto Scan including detection | 293 ms |
+| Magic Color and contrast | 434 ms |
+| Cached thumbnail reuse through browser decode | 0.7 ms |
+| Cached page switch through decode and next animation frame | 25.3 ms |
+| Open library, import 100 digital pages and reach ready editor | 9518 ms |
+| Whole 100-page scenario including validated download and count check | 13.3 s |
+
+Preview intervals run from process POST to preview image response headers. Add 320 ms of edit debounce, settings writes and browser decoding for perceived latency. The enhancement sample met the 500 ms processing target but end-to-end slider latency exceeds 500 ms. A cached thumbnail measurement is a memory-cache hit. A book of digital text pages does not establish performance for 100 high-resolution photographs.
+
+### Remaining work
+
+Use a single local user and backend process. No worker sandbox, hard per-page deadline, persistent undo, secure deletion or guaranteed exact preview-to-export match. The HTTP schema is at /openapi.json. File and database commits can leave orphaned data after abrupt shutdown. Existing engine limitations, including heuristic classification and PDF feature preservation, still apply. Native, photo and uncertain pages require inspection. Browser automation currently assumes a POSIX checkout. No new OCR, multi-document automation, packaging or public hosting in this phase.
+
+Phase 6 priorities are opt-in local OCR, text alignment through page transforms, preserving existing digital and hidden text, then resumable batch queues with per-document failures and bounded resources.

@@ -23,3 +23,9 @@ Phase 4 should inventory PDF page types and preserve native digital pages first.
 The PDF engine uses pypdf for native objects and assembly, PDFium for inspection and rendering, and Pillow for encoding. The page planner precedes raster work. Test synthetic text, vectors, invisible OCR, mixed page sizes, annotations, rotated crops and encrypted inputs through independent readers. Reproduce the [profile and throughput measurements](PDF_BENCHMARK.md) before tuning compression or budgets.
 
 Phase 5 should expose inventory, ordered stable page IDs, edit policies, previews and validation reports to a local review UI. Require informed choices for signatures, OCR, interactivity and lossy settings. Keep job workspaces isolated, omit credentials and document content from telemetry, and implement cancellation and resource monitoring before processing untrusted uploads.
+
+## Phase 5
+
+Review the baseline on the Phase 4 branch, introduce versioned local storage and jobs, expose the existing engine over HTTP, then connect the library, editor and export controls. Test the contracts against temporary databases, test coordinate and history behavior separately and run Chromium against real workers and downloaded files. Record timings and review screenshots from synthetic inputs. Results are in [Progress](PROGRESS.md).
+
+Before Phase 6, extend fixtures to cover larger mixed-content books and low-contrast scans. Preserve immutable sources and page coordinates when integrating optional local OCR. Keep detection and recognition jobs independently cancellable.

@@ -13,13 +13,20 @@ dependencies = [
     "opencv-python-headless>=4.12,<5",
     "numpy>=2,<3",
     "pypdf[crypto]>=6.9,<8",
+    "fastapi>=0.125,<1",
+    "uvicorn>=0.38,<1",
+    "python-multipart>=0.0.22,<1",
 ]
 
 [project.scripts]
 cam-scanner = "cam_scanner.cli:main"
 
 [dependency-groups]
-dev = ["pytest>=9,<10", "ruff>=0.14"]
+dev = [
+    "httpx>=0.28,<1",
+    "pytest>=9,<10",
+    "ruff>=0.14",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

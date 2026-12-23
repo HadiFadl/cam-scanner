@@ -1,0 +1,33 @@
+{
+  "name": "smartscan-ui",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "lint": "eslint src",
+    "test": "vitest run",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "lucide-react": "^0.562.0",
+    "@fontsource-variable/inter": "^5.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/node": "^24",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.8",
+    "@vitejs/plugin-react": "^5",
+    "vitest": "^4",
+    "@testing-library/react": "^16",
+    "jsdom": "^27",
+    "@playwright/test": "^1.57",
+    "eslint": "^9",
+    "typescript-eslint": "^8",
+    "prettier": "^3"
+  }
+}

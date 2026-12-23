@@ -1,7 +1,10 @@
 """Preserve native streams. Crop in unrotated default user coordinates."""
 
+from copy import copy
+
 import cv2
 import numpy as np
+from PIL import Image
 from pypdf import PageObject
 from pypdf.generic import RectangleObject
 
@@ -61,8 +64,10 @@ def crop(
             ]
             xs.append(l + fx * w)
             ys.append(b + fy * h)
-        left, top, right, bottom = cfg.padding
-        limit = cfg.max_trim
+        left, top, right, bottom = (
+            (edit.trim_padding,) * 4 if edit.trim_padding is not None else cfg.padding
+        )
+        limit = edit.trim_limit if edit.trim_limit is not None else cfg.max_trim
         x = max(l, min(min(xs), bounds[0]) - left * w)
         y = max(b, min(min(ys), bounds[1]) - bottom * h)
         u = min(r, max(max(xs), bounds[2]) + right * w)
@@ -146,3 +151,39 @@ def place_native(
     )
     page.cropbox = RectangleObject(page.mediabox)
     log["placement"] = [x, y, w, h]
+
+
+def visible_image(
+    image: Image.Image,
+    source: Source,
+    index: int,
+    edit: Edit,
+    cfg: Export,
+    limits: Settings,
+    log: dict,
+) -> Image.Image:
+    """Use the same visible rectangle for native previews and image downloads."""
+    info = source.info["pages"][index]
+    crop(copy(source.reader.pages[index]), source, index, edit, cfg, limits, log)
+    if "cropbox" in log:
+        l, b, r, t = info["boxes"]["cropbox"]
+        x, y, u, v = log["cropbox"]
+        a, c, d, f = (
+            (x - l) / (r - l),
+            (y - b) / (t - b),
+            (u - l) / (r - l),
+            (v - b) / (t - b),
+        )
+        rect = {
+            0: (a, 1 - f, d, 1 - c),
+            90: (c, a, f, d),
+            180: (1 - d, c, 1 - a, f),
+            270: (1 - f, 1 - d, 1 - c),
+        }[info["rotation"]]
+        image = image.crop(
+            tuple(
+                round(value * dim)
+                for value, dim in zip(rect, image.size * 2, strict=True)
+            )
+        )
+    return image

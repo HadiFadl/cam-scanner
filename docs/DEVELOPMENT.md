@@ -1,0 +1,49 @@
+# Development and local build
+
+Use Python 3.12 via uv and Node.js 24 with npm. From the checkout root on Linux or macOS run these commands.
+
+```sh
+uv sync --locked --python 3.12
+cd frontend
+npm ci
+npm run build
+cd ..
+uv run --locked uvicorn cam_scanner.web.app:app --host 127.0.0.1 --port 8000 --no-access-log
+```
+
+Open http://127.0.0.1:8000/. FastAPI mounts frontend/dist if present at startup. Rebuild after frontend changes. The [launch scripts](../scripts) combine these steps. For a development server use the same backend command with `--reload` and run the following in a second terminal from the checkout root.
+
+```sh
+cd frontend
+npm run dev
+```
+
+Open http://127.0.0.1:5173/. Vite proxies /api to port 8000. Keep both servers on loopback. Avoid reloading Python while work is running. Use one backend per data directory.
+
+| Environment variable | Default | Meaning |
+|---|---|---|
+| SMARTSCAN_DATA | data | Dedicated private directory relative to launch directory or absolute path |
+| SMARTSCAN_STORAGE_MB | 4096 | Soft storage ceiling in MiB |
+| SMARTSCAN_NAME | SmartScan | Browser title and library brand |
+| CHROME_PATH | unset | Optional local Chromium executable for tests |
+| CAPTURE | unset | Set to 1 to update synthetic screenshots during browser tests |
+
+## Local checks
+
+```sh
+uv run --locked ruff check
+uv run --locked ruff format --check
+uv run --locked pytest -q
+cd frontend
+npm run lint
+npm test
+npm run build
+npx playwright install chromium
+npm run e2e
+```
+
+The Linux browser suite launches the checkout's .venv/bin/python on 127.0.0.1 port 8127, creates temporary synthetic inputs, restarts the backend, downloads outputs and removes the test store. Leave this port free. If Chromium is already installed, skip the browser download and use `CHROME_PATH=/usr/bin/chromium CAPTURE=1 npm run e2e`. CI installs Chromium with OS dependencies. The final scenario measures a 100-page digital PDF. See [Progress](PROGRESS.md) for reference results.
+
+## Dependency review
+
+Installed metadata lists FastAPI and React/React DOM as MIT, Uvicorn and development httpx as BSD-3-Clause, python-multipart as Apache-2.0, Lucide React as ISC and Inter as OFL-1.1. Inter assets are bundled locally. Review license texts, attribution, transitive packages, binaries and existing PDFium codecs before commercial redistribution. Lockfiles cover Python and Node. Browser installation is separate.

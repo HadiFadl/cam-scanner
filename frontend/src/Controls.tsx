@@ -1,0 +1,336 @@
+import {
+  Aperture,
+  FileText,
+  ScanLine,
+  Sun,
+  Contrast,
+  Palette,
+  RotateCcw,
+  RotateCw,
+  AlertTriangle,
+} from "lucide-react";
+import { type Settings, type Enhancement, type Page, presets } from "./api";
+import { Toggle, Choice } from "./ui";
+const ranges: Record<string, [string, number, number, number]> = {
+  shadow_strength: ["Shadow removal", 0, 1, 0.65],
+  whitening: ["Whitening", 0, 1, 0.16],
+  brightness: ["Brightness", -1, 1, 0],
+  contrast: ["Contrast", -0.9, 1, 0.08],
+  gamma: ["Gamma", 0.2, 5, 1],
+  sharpness: ["Sharpness", 0, 1, 0.15],
+  denoise: ["Noise reduction", 0, 1, 0.1],
+  white_balance: ["White balance", 0, 1, 0.35],
+  padding: ["Padding", 0, 0.45, 0.03],
+  max_trim: ["Maximum trim", 0, 0.45, 0.25],
+  offset: ["Threshold offset", -64, 64, 7],
+  sauvola_k: ["Sauvola k", 0, 1, 0.2],
+  sauvola_r: ["Sauvola R", 1, 255, 128],
+};
+type Props = {
+  page: Page;
+  settings: Settings;
+  set: (s: Settings) => void;
+  manual: () => void;
+  apply: (all: boolean) => void;
+  selected: number;
+  busy: boolean;
+  reset: () => void;
+};
+export function Controls({
+  page,
+  settings: s,
+  set,
+  manual,
+  apply,
+  selected,
+  busy,
+  reset,
+}: Props) {
+  const e = s.enhancement,
+    photo = e.preset === "photo",
+    native = page.info.native && !s.rasterize;
+  const update = (v: Partial<Enhancement>) =>
+    set({ ...s, enhancement: { ...e, ...v } });
+  const warnings = [
+    ...new Set([...page.info.warnings, ...(page.result?.warnings || [])]),
+  ];
+  function slider(k: string) {
+    const [label, min, max, initial] = ranges[k];
+    const value = Number(e[k] ?? initial);
+    return (
+      <div key={k} className="slider">
+        <label htmlFor={k}>{label}</label>
+        <output>{e[k] == null ? "Auto" : value.toFixed(2)}</output>
+        <button
+          aria-label={"Reset " + label}
+          onClick={() =>
+            update({
+              [k]: [
+                "padding",
+                "max_trim",
+                "gamma",
+                "offset",
+                "sauvola_k",
+                "sauvola_r",
+              ].includes(k)
+                ? initial
+                : null,
+            })
+          }
+        >
+          <RotateCcw />
+        </button>
+        <input
+          id={k}
+          type="range"
+          min={min}
+          max={max}
+          step={max > 10 ? 1 : 0.01}
+          value={value}
+          onChange={(event) =>
+            update({
+              [k]: Number(event.target.value),
+              preset: e.preset === "original" ? "auto" : e.preset,
+            })
+          }
+        />
+      </div>
+    );
+  }
+  return (
+    <>
+      {!!warnings.length && (
+        <details className="review">
+          <summary>Review page ({warnings.length})</summary>{" "}
+          {warnings.map((w) => (
+            <p key={w} className="notice">
+              <AlertTriangle />
+              {w}
+            </p>
+          ))}
+        </details>
+      )}
+      <div className="row">
+        <h3>Enhance</h3>
+        <button className="text" onClick={reset}>
+          Reset page
+        </button>
+      </div>
+      {page.info.native && (
+        <div className="notice">
+          <strong>{page.info.kind.toUpperCase()} PDF</strong>
+          <p>
+            Keep text and vectors with native edits. Rasterization discards text
+            layers.
+          </p>
+          <Toggle
+            label="Rasterize page"
+            value={s.rasterize}
+            onChange={(rasterize) => {
+              if (
+                !rasterize ||
+                confirm(
+                  "Replace this page with pixels? Searchable text and vectors will be lost.",
+                )
+              )
+                set({
+                  ...s,
+                  rasterize,
+                  corners: null,
+                  enhancement: { preset: "original" },
+                });
+            }}
+          />
+        </div>
+      )}
+      {!native && (
+        <>
+          <div className="presets">
+            {Object.entries(presets).map(([k, label], i) => {
+              const Icon = [
+                FileText,
+                Sun,
+                Palette,
+                Aperture,
+                Contrast,
+                ScanLine,
+              ][i];
+              return (
+                <button
+                  className={e.preset === k ? "selected" : ""}
+                  aria-pressed={e.preset === k}
+                  key={k}
+                  onClick={() => {
+                    if (
+                      k === "black_white" &&
+                      !confirm(
+                        "Binary conversion can discard color and faint details. Continue?",
+                      )
+                    )
+                      return;
+                    set({
+                      ...s,
+                      ...(k === "photo"
+                        ? { corners: null, automatic: false, deskew: false }
+                        : {}),
+                      enhancement: {
+                        ...e,
+                        preset: k,
+                        trim_whitespace:
+                          k === "photo" ? false : e.trim_whitespace,
+                        relative_trim: k === "photo" ? null : e.relative_trim,
+                      },
+                    });
+                  }}
+                >
+                  <Icon />
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+          {photo && (
+            <p>
+              Photo protection is on. Paper whitening, automatic cropping and
+              trimming are off.
+            </p>
+          )}
+          <details open>
+            <summary>Adjustments</summary>
+            {[
+              "brightness",
+              "contrast",
+              "sharpness",
+              ...(!photo ? ["shadow_strength", "whitening"] : []),
+              "gamma",
+              "denoise",
+              "white_balance",
+            ].map(slider)}
+            <Toggle
+              label="Preserve colors"
+              value={e.preserve_colors !== false}
+              onChange={(preserve_colors) => update({ preserve_colors })}
+            />
+            {e.preset === "black_white" && (
+              <>
+                <Choice
+                  label="Threshold"
+                  choices={{
+                    mean: "Mean",
+                    gaussian: "Gaussian",
+                    sauvola: "Sauvola",
+                    otsu: "Otsu",
+                  }}
+                  value={String(e.threshold || "mean")}
+                  onChange={(threshold) => update({ threshold })}
+                />
+                {slider("offset")}
+                {e.threshold === "sauvola" && (
+                  <>
+                    {slider("sauvola_k")}
+                    {slider("sauvola_r")}
+                  </>
+                )}
+              </>
+            )}
+            <button
+              className="text"
+              onClick={() =>
+                set({
+                  ...s,
+                  enhancement: {
+                    preset: "original",
+                    trim_whitespace: e.trim_whitespace,
+                    padding: e.padding,
+                    max_trim: e.max_trim,
+                    relative_trim: e.relative_trim,
+                  },
+                })
+              }
+            >
+              Reset enhancement
+            </button>
+          </details>
+        </>
+      )}
+      <details open>
+        <summary>Orientation</summary>
+        <div className="row">
+          <button
+            aria-label="Rotate left"
+            onClick={() => set({ ...s, rotation: (s.rotation + 270) % 360 })}
+          >
+            <RotateCcw />
+          </button>
+          <button
+            onClick={() => set({ ...s, rotation: (s.rotation + 180) % 360 })}
+          >
+            180°
+          </button>
+          <button
+            aria-label="Rotate right"
+            onClick={() => set({ ...s, rotation: (s.rotation + 90) % 360 })}
+          >
+            <RotateCw />
+          </button>
+          <button onClick={() => set({ ...s, rotation: 0, deskew: false })}>
+            Reset
+          </button>
+        </div>
+        {!native && !photo && (
+          <Toggle
+            label="Auto deskew"
+            value={s.deskew}
+            onChange={(deskew) => set({ ...s, deskew })}
+          />
+        )}
+      </details>
+      {!photo && (
+        <details open>
+          <summary>Page margins</summary>
+          <Toggle
+            label="Trim whitespace"
+            value={!!e.trim_whitespace}
+            onChange={(trim_whitespace) =>
+              update({ trim_whitespace, relative_trim: null })
+            }
+          />
+          {e.trim_whitespace && (
+            <>
+              {slider("padding")}
+              {slider("max_trim")}
+              <button className="outline" onClick={manual}>
+                Adjust margins
+              </button>
+              <button
+                className="text"
+                onClick={() =>
+                  update({ relative_trim: null, trim_whitespace: false })
+                }
+              >
+                Restore full margins
+              </button>
+            </>
+          )}
+          {native && <p>CropBox hides content. It cannot redact it.</p>}
+        </details>
+      )}
+      <div className="apply">
+        <button
+          className="outline"
+          disabled={busy || !selected}
+          onClick={() => apply(false)}
+        >
+          Apply to selected ({selected})
+        </button>
+        <button className="outline" disabled={busy} onClick={() => apply(true)}>
+          Apply to all
+        </button>
+      </div>
+      <details>
+        <summary>Processing details</summary>
+        <pre>{JSON.stringify(page.result, null, 2)}</pre>
+      </details>
+    </>
+  );
+}

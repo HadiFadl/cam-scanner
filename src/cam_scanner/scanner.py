@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from time import perf_counter
 
 import cv2
@@ -121,6 +122,7 @@ def scan(
     corners: Points | None = None,
     normalized: bool = False,
     debug: Debug = None,
+    before_enhancement: Callable[[np.ndarray], None] | None = None,
 ) -> tuple[Image.Image, Report]:
     start = perf_counter()
     report = Report(settings=cfg, original=image.size, output=image.size)
@@ -132,6 +134,8 @@ def scan(
         source = np.asarray(image)
         array = process(source, report, corners, normalized, debug)
         check_size(array.shape[1::-1], cfg.max_output_pixels)
+        if before_enhancement:
+            before_enhancement(array)
         if cfg.enhancement and not report.review_required:
             array = enhance(array, report, debug)
         elif cfg.enhancement:

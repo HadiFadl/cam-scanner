@@ -18,7 +18,7 @@ from ..presets import Enhancement
 from ..scanner import scan
 from .analysis import Source, dimensions, inventory, render
 from .encoding import downsample, embed, image_file
-from .native import crop, place_native
+from .native import crop, place_native, visible_image
 from .pages import Page, Plan, select
 from .settings import Edit, Export
 from .validation import describe, text_digest, validate
@@ -33,6 +33,7 @@ def preserve(info: dict, edit: Edit, cfg: Export) -> bool:
         return True
     return info["kind"] != "scan" or not (
         edit.processing
+        or edit.corners
         or edit.trim
         or cfg.dpi is not None
         or cfg.jpeg_quality is not None
@@ -120,9 +121,13 @@ def raster(
             direct = source.data
     log["render_ms"] = (perf_counter() - tick) * 1000
     log["input_pixels"] = image.size
+    if source.doc and edit.route == "preserve" and cfg.format != "pdf":
+        image = visible_image(image, source, p.index, edit, cfg, limits, log)
+        natural = tuple(v * 72 / dpi for v in image.size)
+        edit = edit.model_copy(update={"crop": None, "trim": False})
     if edit.crop:
         raise ValueError("PDF CropBox requires native page preservation")
-    if edit.processing or edit.trim:
+    if edit.processing or edit.trim or edit.corners:
         policy = edit.processing or Options(document_type="scan")
         if edit.trim:
             enh = policy.enhancement or Enhancement(preset="original")
@@ -141,7 +146,13 @@ def raster(
         def save(name: str, array: np.ndarray) -> None:
             Image.fromarray(array).save(debug / f"{p.id}-{name}.png")
 
-        image, report = scan(image, policy, debug=save if debug else None)
+        image, report = scan(
+            image,
+            policy,
+            corners=edit.corners,
+            normalized=True,
+            debug=save if debug else None,
+        )
         if report.errors:
             raise ValueError("Page processing failed")
         log["processing"] = report.model_dump(mode="json")
@@ -174,6 +185,7 @@ def assemble(
     limits: Settings,
     budget: list[int],
     debug: Path | None,
+    progress: Callable[[], None] | None = None,
 ) -> dict:
     routes = [
         preserve(sources[p.source].info["pages"][p.index], p.edit or cfg.edit, cfg)
@@ -258,6 +270,8 @@ def assemble(
                     image = downsample(image, natural, cfg)
                     image_file(image, path, cfg, image.width * 72 / natural[0], log)
                     log["encoding_ms"] = (perf_counter() - tick) * 1000
+                    if progress:
+                        progress()
                     return {
                         "file": path.name,
                         "pages": logs,
@@ -270,6 +284,8 @@ def assemble(
                 budget[1] -= log["encoded_bytes"]
                 if budget[1] < 0:
                     raise ValueError("Compressed stream budget exceeded")
+            if progress:
+                progress()
             log.update(describe(page))
             digests.append(digest)
         start = perf_counter()
@@ -302,6 +318,7 @@ def export(
     limits: Settings = DEFAULTS,
     configure: Callable[[Plan], None] | None = None,
     debug: bool = False,
+    progress: Callable[[], None] | None = None,
 ) -> dict:
     start = perf_counter()
     directory = not inspect_only and (
@@ -377,7 +394,14 @@ def export(
             for i, batch in enumerate(batches, 1):
                 dest = stage / f"page-{i:04}.{cfg.format}" if directory else stage
                 product = assemble(
-                    sources, batch, dest, cfg, limits, budget, stage if debug else None
+                    sources,
+                    batch,
+                    dest,
+                    cfg,
+                    limits,
+                    budget,
+                    stage if debug else None,
+                    progress,
                 )
                 if not directory:
                     product["file"] = output.name

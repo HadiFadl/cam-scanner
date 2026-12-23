@@ -1,0 +1,14 @@
+# Security and privacy
+
+Use a trusted single-user computer. Bind only to loopback. Never publish this server or forward a port to a shared network. There are no accounts, authentication, encrypted storage or TLS. Other local processes can call the API. Browser protections include a local Host allowlist, exact HTTP Origin matching when provided, cross-site request rejection, no cross-origin grants, a custom header on writes, same-origin resource policy and a restrictive content security policy in the built app.
+
+Use an empty dedicated SMARTSCAN_DATA directory with private OS permissions. The service creates and cleans its .smartscan-tmp directory and unused preview folders. Source names are metadata. UUIDs identify files and database rows. Downloads use sanitized names. Page deletion retains source bytes until project deletion. File deletion is ordinary filesystem removal. Browser caches, exports, backups and SQLite remnants can persist. Never rely on cropping or metadata stripping for redaction.
+
+PDF passwords travel locally to the worker and are excluded from persisted jobs and settings. Authorized imports can leave plaintext working copies, exports and previews. Access logging is disabled in launch commands. Application errors omit parser traces. Do not log upload bodies or enable diagnostic access logs on private projects. There is no cloud processing or telemetry. Embedded scripts and attachments are never intentionally run or opened by SmartScan. Preserved PDF structures can still be dangerous in external viewers.
+
+## Operational limits
+
+* HTTP body up to 101 MiB including multipart overhead, 50 MiB per file and up to 100 MiB of source data per project. Signature, MIME, parsing and dimension checks run before publication. Projects retain up to 100 imported pages and at most 100 ordered references. Removing a page does not reclaim its import budget.
+* Existing engine checks include 25 million pixels per decoded image and a 250 million pixel cumulative budget for applicable operations. Preview edges span 480–1800 pixels, initially 1200. Larger or unusually complex files may fail earlier.
+* Queue capacity is 32 active and waiting jobs. Default two local workers. Cancellation and the 300-second elapsed-time check are cooperative at progress boundaries. Native parsing can block within a page. Worker processes are not security sandboxes. The quota is checked around publication and temporary use can exceed it. Keep ample free space.
+* Quit before backup. Restart after a worker crash. Retry interrupted jobs with unchanged settings or reselect source files for interrupted imports. Use Settings to clean unused previews. Treat PDF feature-loss, signature and existing OCR warnings seriously. No automated check guarantees preservation of every detail.

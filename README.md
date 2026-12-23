@@ -1,8 +1,22 @@
-# Cam Scanner
+# Cam Scanner · SmartScan
 
-Local, CPU-only JPEG, PNG and PDF ingestion. Phase 1 produces previews for review. Keep your source files for full-resolution work and searchable PDF content.
+Local, CPU-only scanning for JPEG, PNG and PDF. Use the browser editor or the standalone Python CLI. Processing stays on this computer.
 
-## Quick start
+## Start the editor
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Node.js 24 with npm. From the checkout root run the following.
+
+```sh
+./scripts/start-dev.sh
+```
+
+Windows users can run `scripts\start-dev.bat` or `./scripts/start-dev.ps1` in PowerShell. The launcher syncs locked dependencies, builds React and starts one Uvicorn process. Open **http://127.0.0.1:8000/** and stop with Ctrl+C. Use a dedicated, private storage directory (default `./data`). Projects include unencrypted documents and previews. Keep this single-user service on loopback.
+
+[User guide](docs/USER_GUIDE.md) · [Development](docs/DEVELOPMENT.md) · [API](docs/API.md) · [Privacy and limits](docs/SECURITY.md) · [Screenshots](docs/UI_DESIGN.md) · [Results](docs/PROGRESS.md)
+
+![SmartScan correcting a synthetic document](docs/screenshots/enhancement.png)
+
+## CLI quick start
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run from the checkout root. uv can provision Python 3.12. On Cloud machines with a read-only home cache, first run `export UV_CACHE_DIR=/workspace/.uv-cache`.
 
