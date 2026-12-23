@@ -124,3 +124,7 @@ Linux passed 226 Python tests, 10 frontend tests, 25 Chromium scenarios, lint an
 Phase 8 is in validation on phase-8-desktop. The installer and portable builds are experimental. See the [offline report](OFFLINE_TEST_REPORT.md) for tested scope and outstanding release gates.
 
 Windows Server 2025 [installed smoke tests](https://github.com/HadiFadl/cam-scanner/actions/runs/51413037766) passed at 7867ec7 after switching Windows frozen jobs to isolated one-shot workers. Debian 13 extracted package tests passed with loopback only. Clean disconnected Windows 11 installation, full preservation and upgrade testing, and redistribution review remain open. No stable release or merge.
+
+## Phase 9 web edition
+
+9.1 audited the desktop boundary at 51be7f8. See [browser architecture](WEB_ARCHITECTURE.md). Production deployment and merge are pending approval.
