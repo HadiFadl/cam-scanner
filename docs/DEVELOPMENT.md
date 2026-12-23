@@ -47,3 +47,20 @@ The Linux browser suite launches the checkout's .venv/bin/python on 127.0.0.1 po
 ## Dependency review
 
 Installed metadata lists FastAPI and React/React DOM as MIT, Uvicorn and development httpx as BSD-3-Clause, python-multipart as Apache-2.0, Lucide React as ISC and Inter as OFL-1.1. Inter assets are bundled locally. Review license texts, attribution, transitive packages, binaries and existing PDFium codecs before commercial redistribution. Lockfiles cover Python and Node. Browser installation is separate.
+
+## Recognition checks
+
+Install [the native OCR and test dependencies](OCR_LANGUAGES.md) before the Python and browser suites. The tests use DejaVu Sans with Arabic shaping, Poppler pdftotext and actual model files. CI installs them explicitly. Missing packs invalidate the corresponding coverage. This Cloud checkout uses the following shell configuration.
+
+```sh
+export UV_CACHE_DIR=/workspace/.uv-cache
+export TESSDATA_PREFIX=/workspace/tessdata
+export CHROME_PATH=/usr/bin/chromium
+uv run --locked cam-scanner ocr-languages
+uv run --locked pytest -q
+cd frontend
+npm run build
+CAPTURE=6 npm run e2e
+```
+
+CAPTURE=6 updates only the Phase 6 synthetic captures. See [benchmarks](OCR_BENCHMARKS.md) for the independent recognition and batch commands. The Windows and macOS dependency recipes have not been run here.

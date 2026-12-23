@@ -1,3 +1,4 @@
+import { Finder, Options, initial } from "./Recognition";
 import { useEffect, useState } from "react";
 import {
   UploadCloud,
@@ -90,6 +91,7 @@ export function Library({
             <FolderOpen />
             Library
           </a>
+          <a href="#/batches">Batches</a>
           <span className="grow" />
           <span className="private">
             <ShieldCheck />
@@ -111,6 +113,7 @@ export function Library({
             New document
           </button>
         </div>
+        <Finder />
         <section className="drop" aria-label="Import files">
           <div className="art" aria-hidden="true">
             <div className="sheet back"></div>
@@ -203,6 +206,11 @@ export function Library({
                     <div className="caption">
                       <strong>{item.name}</strong>
                       <small>
+                        {item.indexed_count
+                          ? item.indexed_count + " indexed"
+                          : "Unindexed"}
+                      </small>
+                      <small>
                         {new Date(item.modified * 1000).toLocaleString(
                           undefined,
                           { dateStyle: "medium", timeStyle: "short" },
@@ -266,6 +274,11 @@ export function Preferences({
       </a>
       <h1>Settings</h1>
       <section className="box">
+        <h2>Recognition defaults</h2>
+        <Options
+          value={v.recognition || initial}
+          set={(recognition) => set({ ...v, recognition })}
+        />
         <h2>Workspace</h2>
         <Toggle
           label="Dark theme"

@@ -191,3 +191,267 @@ def test_password(api, tmp_path):
     wait(api, api.post(d + "/files", files=files, data={"password": "private-fixture"}))
     assert b"private-fixture" not in (tmp_path / "projects.sqlite").read_bytes()
     assert len(api.get(d + "/pages").json()) == 1
+
+
+def test_index_lifecycle(api):
+    from benchmarks.recognition import sample
+
+    image, _ = sample()
+    buf = BytesIO()
+    image.save(buf, "PNG")
+    d = new(api)
+    p = upload(api, d, buf.getvalue())
+    assert api.get(p + "/ocr").json()["status"] == "unindexed"
+    body = {"ocr": {"psm": 6}}
+    wait(api, api.post(p + "/ocr", json=body))
+    assert wait(api, api.post(d + "/ocr", json=body))["output"]["hits"] == 1
+    assert api.get(p + "/ocr").json()["words"][0]["text"] == "Invoice"
+
+    def find(q):
+        return api.get("search", params={"q": q, "doc": d[10:]}).json()
+
+    assert find('"invoice number"')[0]["page"] == p[6:]
+    assert find("number 12345") and not find('"; NEAR * ()')
+    assert api.post("search/reindex").json()["indexed"] == 1
+    assert find("12345")
+    for fmt in ("txt", "tsv", "json"):
+        assert "Invoice" in api.post(d + "/text/export", json={"format": fmt}).text
+    job = wait(api, api.post(d + "/export", json=body))
+    pdf = PdfReader(BytesIO(api.get("exports/" + job["id"] + "/download").content))
+    assert pdf.pages[0].extract_text().count("Invoice") == 1
+    assert api.patch(
+        p + "/settings", json={"revision": 0, "settings": {"rotation": 90}}
+    ).is_success
+    assert not find("invoice")
+    assert api.get(p + "/ocr").json()["status"] == "unindexed"
+    assert api.post(d + "/text/export", json={}).status_code == 409
+    assert api.delete(d).is_success
+    assert not find("invoice")
+
+
+def test_native_index(api, tmp_path):
+    source = tmp_path / "digital.pdf"
+    document(source, ["digital", "ocr", "mixed"])
+    d = new(api)
+    p = upload(api, d, source.read_bytes())
+    wait(api, api.post(d + "/ocr", json={}))
+    results = api.get(d + "/text").json()
+    assert all(r["provider"] == "native" and r["raw"] for r in results)
+    assert api.delete(p + "/ocr").is_success
+    assert api.get(p + "/ocr").json()["status"] == "unindexed"
+    assert api.delete(d).is_success
+    assert api.post("search/reindex").json()["indexed"] == 0
+
+
+def test_ocr_stale(api):
+    d = new(api)
+    p = upload(api, d)
+    r = api.post(p + "/ocr", json={})
+    assert api.patch(
+        p + "/settings", json={"revision": 0, "settings": {"rotation": 180}}
+    ).is_success
+    wait(api, r, ("completed", "failed", "review"))
+    assert api.get(p + "/ocr").json()["status"] == "unindexed"
+
+
+def batch_done(c, key):
+    for _ in range(300):
+        result = c.get(key).json()
+        if result["state"] not in ("running", "cancelling"):
+            return result
+        time.sleep(0.1)
+    raise AssertionError("batch timeout")
+
+
+def test_batch_recovery(api):
+    from zipfile import ZipFile
+
+    docs = [new(api) for _ in range(2)]
+    for d in docs:
+        upload(api, d)
+    payload = {
+        "documents": [d[10:] for d in docs],
+        "profile": {"name": "Test"},
+        "overrides": {docs[1][10:]: {"name": "Missing", "ocr": {"languages": "zzz"}}},
+    }
+    key = "batches/" + api.post("batches", json=payload).json()["id"]
+    assert api.post(key + "/start").is_success
+    first = batch_done(api, key)
+    assert first["state"] == "partial", first
+    assert "zzz" in first["items"][1]["error"]
+    assert api.post(key + "/retry").is_success
+    second = batch_done(api, key)
+    assert first["items"][0]["job"] == second["items"][0]["job"]
+    assert first["items"][1]["job"] != second["items"][1]["job"]
+    with ZipFile(BytesIO(api.get(key + "/download").content)) as z:
+        assert len(z.namelist()) == 1 and not z.testzip()
+    assert api.delete(key).is_success
+    assert api.get(key).status_code == 404
+
+
+def test_profiles_and_cancel(api):
+    assert len(api.get("profiles").json()) >= 6
+    assert (
+        api.post(
+            "profiles", json={"name": "Bad", "controls": {"rasterize": True}}
+        ).status_code
+        == 422
+    )
+    key = "profiles/" + api.post("profiles", json={"name": "Sample"}).json()["id"]
+    assert api.patch(key, json={"name": "Edited"}).is_success
+    assert api.get(key).json()["name"] == "Edited"
+    assert api.delete(key).is_success
+    d = new(api)
+    upload(api, d)
+    key = (
+        "batches/"
+        + api.post(
+            "batches",
+            json={
+                "documents": [d[10:]],
+                "profile": {"name": "OCR", "ocr": {}},
+                "combine": True,
+            },
+        ).json()["id"]
+    )
+    assert api.post(key + "/start").is_success
+    assert api.post(key + "/cancel").is_success
+    assert batch_done(api, key)["state"] == "cancelled"
+    api.post(key + "/retry")
+    assert batch_done(api, key)["state"] == "completed"
+    assert len(PdfReader(BytesIO(api.get(key + "/download").content)).pages) == 1
+
+
+def test_search_scope(api, tmp_path):
+    from cam_scanner.ocr.provider import normalize
+
+    d = new(api)
+    p = upload(api, d)
+    other = api.post(p + "/duplicate").json()["id"]
+    raw = "École أحمد ١٢ 2026-03-18"
+    with db(tmp_path, True) as c:
+        for key in [p[6:], other]:
+            c.execute("INSERT INTO recognition(page,result) VALUES(?,?)", (key, "{}"))
+            c.execute("INSERT INTO texts VALUES(?,?)", (key, normalize(raw)))
+    for q in ["ecole", "أحمد", "١٢", "ÉCOLE أحمد", "2026-03-18"]:
+        found = api.get("search", params={"q": q, "offset": 1, "limit": 1}).json()
+        assert found[0]["page"] == other and "【" in found[0]["snippet"]
+    assert api.get("search?q=Notebook").json()[0]["doc"] == d[10:]
+    assert api.get("search?q=***").json() == []
+    assert api.delete(p).is_success
+    assert len(api.get("search?q=ecole").json()) == 1
+    assert api.delete(d).is_success
+    assert api.get("search?q=ecole").json() == []
+
+
+def test_batch_formats_and_sidecar(api, tmp_path):
+    from zipfile import ZipFile
+
+    source = tmp_path / "note.pdf"
+    document(source, ["digital"])
+    d = new(api)
+    p = upload(api, d, source.read_bytes())
+    assert api.get(p + "/ocr").json()["raw"]
+    job = wait(
+        api,
+        api.post(
+            d + "/export", json={"ocr": {}, "saved_ocr": True, "include_text": True}
+        ),
+    )
+    with ZipFile(BytesIO(api.get("exports/" + job["id"] + "/download").content)) as z:
+        assert z.read("document.txt").strip() and z.read("document.pdf").startswith(
+            b"%PDF"
+        )
+    d2 = new(api)
+    upload(api, d2)
+    payload = {
+        "documents": [d[10:], d2[10:]],
+        "profile": {"name": "Images", "config": {"format": "png"}},
+        "overrides": {d[10:]: {"name": "Text", "ocr": {}, "text": "txt"}},
+    }
+    key = "batches/" + api.post("batches", json=payload).json()["id"]
+    api.post(key + "/start")
+    result = batch_done(api, key)
+    assert result["state"] == "completed", result
+    assert all(i["total"] == i["progress"] == 1 for i in result["items"])
+    with ZipFile(BytesIO(api.get(key + "/download").content)) as z:
+        assert z.read("001-Notebook.txt").strip()
+        Image.open(BytesIO(z.read("002-Notebook.png"))).verify()
+
+
+def test_batch_limits(api, monkeypatch):
+    monkeypatch.setenv("SMARTSCAN_BATCH_SIZE", "1")
+    docs = [new(api)[10:] for _ in range(2)]
+    assert (
+        api.post(
+            "batches", json={"profile": {"name": "Test"}, "documents": docs}
+        ).status_code
+        == 400
+    )
+    assert (
+        api.post(
+            "batches", json={"profile": {"name": "Test"}, "documents": ["../bad"]}
+        ).status_code
+        == 404
+    )
+
+
+def test_v1_upgrade_and_batch_restart(tmp_path):
+    # Remove only the new objects in this disposable fixture to simulate a v1 store.
+    with client(tmp_path) as api:
+        d = new(api)
+        p = upload(api, d)
+    with db(tmp_path, True) as c:
+        c.executescript("""
+        DROP TRIGGER invalidate;
+        DROP TABLE items;
+        DROP TABLE batches;
+        DROP TABLE profiles;
+        DROP TABLE requests;
+        DROP TABLE recognition;
+        DROP TABLE texts;
+        PRAGMA user_version=1;
+        """)
+    with client(tmp_path) as api:
+        assert api.get(p + "/original").is_success
+        key = api.post(
+            "batches", json={"documents": [d[10:]], "profile": {"name": "Test"}}
+        ).json()["id"]
+        with db(tmp_path, True) as c:
+            assert c.execute("pragma user_version").fetchone()[0] == 2
+            job = queue(c, d[10:], "export", {"pages": []})
+            c.execute("UPDATE batches SET state='running' WHERE id=?", (key,))
+            c.execute("UPDATE items SET job=? WHERE batch=?", (job["id"], key))
+    with client(tmp_path) as api:
+        endpoint = "batches/" + key
+        assert api.get(endpoint).json()["state"] == "interrupted"
+        assert api.post(endpoint + "/retry").is_success
+        assert batch_done(api, endpoint)["state"] == "completed"
+
+
+def test_multilingual_search_after_restart(tmp_path):
+    from benchmarks.recognition import sample
+    from cam_scanner.ocr.provider import Tesseract
+
+    if not {"fra", "ara"} <= set(Tesseract().status()["languages"]):
+        pytest.skip("Arabic and French models required")
+    with client(tmp_path) as api:
+        buf = BytesIO()
+        sample("eng+ara+fra")[0].save(buf, "PNG")
+        d = new(api)
+        p = upload(api, d, buf.getvalue())
+        wait(
+            api,
+            api.post(p + "/ocr", json={"ocr": {"languages": "eng+ara+fra", "psm": 6}}),
+        )
+    with client(tmp_path) as api:
+        result = api.get(p + "/ocr").json()
+        assert api.get(
+            p + "/ocr/image", params={"key": result["key"]}
+        ).content.startswith(b"\x89PNG")
+        assert (
+            api.get("search", params={"q": "فاتورة ecole 12345"}).json()[0]["page"]
+            == p[6:]
+        )
+        api.delete(d)
+        assert api.get("search", params={"q": "فاتورة"}).json() == []

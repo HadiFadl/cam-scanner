@@ -16,3 +16,15 @@ Playwright exercised the actual compiled UI and processing service with syntheti
 | [Dark mode](screenshots/dark.png) | [Page management](screenshots/multipage.png) | [Compact layout](screenshots/small.png) |
 
 ![Aligned comparison of a synthetic document](screenshots/compare.png)
+
+## Phase 6 captures
+
+Playwright used the actual local service, Tesseract 5 and synthetic files. The recognition proof and percentage-positioned boxes zoom together. Transcripts use Unicode bidirectional layout. The batch view uses separate document and profile panels with history below. Checked 1280×800 recognition and 1920×1080 batch layouts.
+
+| Recognition | Export and retrieval | Batch |
+|---|---|---|
+| [Language selection](screenshots/ocr-options.png) | [Searchable PDF](screenshots/ocr-export.png) | [Setup](screenshots/batch-screen.png) |
+| [Progress](screenshots/ocr-progress.png) | [Search results](screenshots/ocr-search.png) | [Profiles](screenshots/batch-profile.png) |
+| [English](screenshots/ocr-english.png) | [Word overlays](screenshots/ocr-overlay.png) | [Progress](screenshots/batch-progress.png) |
+| [Arabic](screenshots/ocr-arabic.png) | [Uncertain tokens](screenshots/ocr-review.png) | [Failure and retry](screenshots/batch-error.png) |
+| [Multilingual](screenshots/ocr-mixed.png) | | |

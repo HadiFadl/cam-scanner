@@ -29,3 +29,7 @@ Phase 5 should expose inventory, ordered stable page IDs, edit policies, preview
 Review the baseline on the Phase 4 branch, introduce versioned local storage and jobs, expose the existing engine over HTTP, then connect the library, editor and export controls. Test the contracts against temporary databases, test coordinate and history behavior separately and run Chromium against real workers and downloaded files. Record timings and review screenshots from synthetic inputs. Results are in [Progress](PROGRESS.md).
 
 Before Phase 6, extend fixtures to cover larger mixed-content books and low-contrast scans. Preserve immutable sources and page coordinates when integrating optional local OCR. Keep detection and recognition jobs independently cancellable.
+
+## Phase 6 verification and Phase 7 handoff
+
+Gate recognition on model discovery and real multilingual fixtures. Verify invisible layer positioning independently of visible rendering. Migrate project stores in place, test indexing and deletion atomically, then exercise mixed-document jobs, retry and restart. See [results](PROGRESS.md). Phase 7 should add a licensed real-world evaluation corpus, improve complex reading order and Arabic viewer compatibility, enforce per-worker resource ceilings and exercise crash recovery under disk pressure.

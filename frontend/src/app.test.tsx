@@ -188,3 +188,63 @@ it("scopes export and changes format", async () => {
   expect(button("PNG").getAttribute("aria-pressed")).toBe("true");
   expect(button("Export 1 page")).toBeTruthy();
 });
+
+it("offers installed models and distinguishes unavailable language packs", async () => {
+  const { Options, initial } = await import("./Recognition");
+  const choose = vi.fn();
+  mock.mockResolvedValueOnce(
+    Response.json({
+      available: true,
+      version: "tesseract 5",
+      languages: ["eng", "ara", "osd"],
+    }),
+  );
+  render(<Options value={initial} set={choose} />);
+  await screen.findByText("tesseract 5");
+  expect((button("French · missing") as HTMLButtonElement).disabled).toBe(true);
+  fireEvent.click(button("Arabic"));
+  expect(choose.mock.calls[0][0].languages).toBe("eng+ara");
+  fireEvent.change(screen.getByLabelText(/Text layout/), {
+    target: { value: "11" },
+  });
+  expect(choose.mock.calls[1][0].psm).toBe(11);
+});
+it("links highlighted text to a stable page", async () => {
+  const { Finder } = await import("./Recognition");
+  mock.mockResolvedValueOnce(
+    Response.json([
+      {
+        doc: "a",
+        page: "b",
+        name: "Report",
+        snippet: "【ecole】 française",
+        is_indexed: true,
+        pos: 2,
+      },
+    ]),
+  );
+  render(<Finder />);
+  fireEvent.change(screen.getByLabelText("Search text"), {
+    target: { value: "école" },
+  });
+  const match = await screen.findByText("ecole");
+  expect(match.tagName).toBe("MARK");
+  expect(match.closest("a")?.hash).toBe("#/document/a?page=b");
+});
+it("only submits OCR settings when searchable PDF is selected", async () => {
+  await editor();
+  fireEvent.click(button("Export"));
+  mock.mockImplementation(async (url: string) =>
+    Response.json(
+      url.includes("/ocr/status")
+        ? { version: "tesseract 5", languages: ["eng"] }
+        : { state: "completed", output: { filename: "a.pdf", size: 10 } },
+    ),
+  );
+  fireEvent.click(screen.getByText("Searchable PDF"));
+  await screen.findByText("tesseract 5");
+  await act(async () => {
+    fireEvent.click(button("Export 2 pages"));
+  });
+  expect(JSON.parse(mock.mock.calls.at(-1)![1].body).ocr.languages).toBe("eng");
+});

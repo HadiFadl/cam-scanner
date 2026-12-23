@@ -1,3 +1,4 @@
+import { Options, initial } from "./Recognition";
 import { useState } from "react";
 import { Download, FileCheck2, AlertTriangle } from "lucide-react";
 import {
@@ -24,6 +25,10 @@ export function ExportDialog({
   prefs: Prefs;
 }) {
   const [name, setName] = useState(project.name),
+    [includeText, bundle] = useState(false),
+    [savedOcr, reuse] = useState(false),
+    [searchable, enable] = useState(false),
+    [recognition, setRecognition] = useState(prefs.recognition || initial),
     [format, change] = useState("pdf"),
     [profile, setProfile] = useState(prefs.profile),
     [dpi, resolution] = useState(prefs.dpi ? String(prefs.dpi) : ""),
@@ -59,6 +64,9 @@ export function ExportDialog({
           ? await api<Job>("/jobs/" + job.id + "/retry", "POST")
           : await api<Job>("/documents/" + project.id + "/export", "POST", {
               filename: name,
+              include_text: format === "pdf" && searchable && includeText,
+              saved_ocr: savedOcr,
+              ocr: format === "pdf" && searchable ? recognition : null,
               revision: project.revision,
               ids: pages.map((p) => p.id),
               config: {
@@ -128,6 +136,34 @@ export function ExportDialog({
                 </button>
               ))}
             </div>
+            {format === "pdf" && (
+              <>
+                <Toggle
+                  label="Searchable PDF"
+                  value={searchable}
+                  onChange={enable}
+                />
+                {searchable && (
+                  <>
+                    <Options value={recognition} set={setRecognition} />
+                    <Toggle
+                      label="Use saved page languages and layouts"
+                      value={savedOcr}
+                      onChange={reuse}
+                    />
+                    <Toggle
+                      label="Include TXT in ZIP"
+                      value={includeText}
+                      onChange={bundle}
+                    />
+                    <small>
+                      Preserve existing text and add an invisible layer to
+                      eligible scans. Check recognition accuracy before sharing.
+                    </small>
+                  </>
+                )}
+              </>
+            )}
             {!!selected.length && (
               <Toggle
                 label={"Only selected pages (" + selected.length + ")"}

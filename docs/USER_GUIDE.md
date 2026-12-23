@@ -13,3 +13,9 @@
 ## Keyboard
 
 Use Ctrl (Cmd on macOS) with O to import, S to flush pending settings, E to export, Z to undo and Shift+Z to redo. Use left/right arrows for pages, +/− to zoom and Escape to cancel crop or close an idle dialog. Standard Tab and Enter work with controls. Slider changes within 320 ms share a history step. History covers the current page's settings during editing and resets when reloading or changing pages. Saved settings and order survive restarts. Deletion has no undo.
+
+## Text, search and batches
+
+Select **Text** in the editor, choose all languages present and run recognition. Use the word boxes to check the transcript. The score is an estimate. Read the [recognition guide](OCR.md) for page selection, copy and text downloads. Use the library search box for indexed phrases or the search below the recognition image for the current document. An unindexed page may contain the term even if no match appears.
+
+Choose **Searchable PDF** in Export to create a selectable copy. Enable the TXT option for a ZIP with both documents. Open **Batches** from the library to import a set of separate files, save a profile or process existing documents. [Batch instructions](BATCH_PROCESSING.md) cover partial failures and retry.

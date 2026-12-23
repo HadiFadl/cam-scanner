@@ -3,6 +3,7 @@ from typing import Literal, Self
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from ..geometry import order
+from ..ocr.provider import Config
 from ..pdf.settings import Export, Rotation
 from ..presets import Enhancement, Preset
 
@@ -14,6 +15,7 @@ class Strict(BaseModel):
 
 
 class Prefs(Strict):
+    recognition: Config = Config()
     theme: Literal["light", "dark"] = "light"
     preset: Preset = "original"
     profile: Literal[
@@ -63,6 +65,9 @@ class Selection(Strict):
 
 
 class Output(Selection):
+    include_text: bool = False
+    saved_ocr: bool = False
+    ocr: Config | None = None
     filename: str = Field(default="Scan", min_length=1, max_length=100)
     config: Export = Export()
 

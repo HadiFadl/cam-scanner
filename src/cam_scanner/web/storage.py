@@ -47,7 +47,11 @@ def init(root: Path) -> None:
             CREATE TABLE exports(id TEXT PRIMARY KEY REFERENCES jobs ON DELETE CASCADE,filename TEXT,size INTEGER,mime TEXT);
             PRAGMA user_version=1;
             COMMIT;""")
-        elif version != 1:
+        if version in (0, 1):
+            from .recognition import MIGRATION
+
+            c.executescript(MIGRATION)
+        elif version != 2:
             raise RuntimeError("Unsupported database version")
         c.execute(
             "UPDATE jobs SET state='interrupted',finished=? WHERE state IN ('running','queued')",

@@ -2,6 +2,14 @@
 
 Local, CPU-only scanning for JPEG, PNG and PDF. Use the browser editor or the standalone Python CLI. Processing stays on this computer.
 
+## Recognition and searchable output
+
+SmartScan supports local English, Arabic and French OCR, multilingual text inspection, indexed search and reusable batch profiles. Install [Tesseract and the language packs](docs/OCR_LANGUAGES.md) before using recognition. The launcher does not fetch them. In the editor select **Text** to recognize and index a page, or **Export → Searchable PDF** to produce a searchable copy directly.
+
+[Recognition and CLI](docs/OCR.md) · [Sample PDFs](docs/SEARCHABLE_PDF.md) · [Library search](docs/SEARCH.md) · [Batch processing](docs/BATCH_PROCESSING.md) · [Benchmarks](docs/OCR_BENCHMARKS.md)
+
+![Arabic OCR on synthetic text](docs/screenshots/ocr-arabic.png)
+
 ## Start the editor
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and Node.js 24 with npm. From the checkout root run the following.

@@ -1,3 +1,4 @@
+import { Batches } from "./Batches";
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { UploadCloud, FileText, X } from "lucide-react";
@@ -55,7 +56,7 @@ function App() {
     [title, rename] = useState(""),
     [notice, toast] = useState("");
   const picker = useRef<HTMLInputElement>(null);
-  const id = hash.match(/^#\/document\/([a-f0-9]+)$/)?.[1];
+  const id = hash.match(/^#\/document\/([a-f0-9]+)(?:\?|$)/)?.[1];
   const choose = () => picker.current?.click();
   function notify(msg: string) {
     toast(msg);
@@ -206,9 +207,15 @@ function App() {
           id={id}
           choose={choose}
           refresh={version}
-          focus={focus}
+          focus={
+            focus ||
+            new URLSearchParams(hash.split("?")[1]).get("page") ||
+            undefined
+          }
           prefs={prefs}
         />
+      ) : hash === "#/batches" ? (
+        <Batches />
       ) : hash === "#/settings" ? (
         <Preferences
           values={prefs}

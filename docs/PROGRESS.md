@@ -99,3 +99,12 @@ Preview intervals run from process POST to preview image response headers. Add 3
 Use a single local user and backend process. No worker sandbox, hard per-page deadline, persistent undo, secure deletion or guaranteed exact preview-to-export match. The HTTP schema is at /openapi.json. File and database commits can leave orphaned data after abrupt shutdown. Existing engine limitations, including heuristic classification and PDF feature preservation, still apply. Native, photo and uncertain pages require inspection. Browser automation currently assumes a POSIX checkout. No new OCR, multi-document automation, packaging or public hosting in this phase.
 
 Phase 6 priorities are opt-in local OCR, text alignment through page transforms, preserving existing digital and hidden text, then resumable batch queues with per-document failures and bounded resources.
+
+## Phase 6 — OCR, search and batch processing
+
+Implemented on `phase-6-ocr` after Phase 5 reached main at 9934863. Pending review.
+
+- Local Tesseract recognizes English, Arabic, French and mixed pages. The editor supports confidence review, RTL text, word overlays and text export. Searchable PDF export uses the final raster placement and preserves existing text by default.
+- SQLite schema 2 adds OCR state, FTS5 indexing, profiles and batch records. The API, CLI and React client support local workflows with progress, cancellation, per-item errors and retry.
+- Linux validation passed 214 Python tests, 10 frontend tests and 16 Chromium scenarios. Ruff, frontend lint and the production build passed. Verified startup and CLI exports with Tesseract 5.5.0. See [benchmarks](OCR_BENCHMARKS.md), [screenshots](UI_DESIGN.md#phase-6-captures) and [sample PDFs](samples/searchable/).
+- Mixed-language transcription, column reading order and Arabic extraction across PDF readers remain imperfect. Synthetic tests do not establish accuracy on real scans. Windows, macOS and hosted CI remain unverified. Prioritize layout and multilingual regression tests, worker isolation, resource limits and crash recovery in Phase 7.

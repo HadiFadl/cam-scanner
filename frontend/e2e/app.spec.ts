@@ -87,7 +87,10 @@ async function shot(p: Page, name: string) {
   expect(
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   ).toBeTruthy();
-  if (process.env.CAPTURE)
+  if (
+    process.env.CAPTURE === "1" ||
+    (process.env.CAPTURE === "6" && /^(ocr|batch)-/.test(name))
+  )
     await p.screenshot({
       path: "../docs/screenshots/" + name + ".png",
       animations: "disabled",
@@ -313,4 +316,173 @@ test("100 pages and loopback timings", async ({ page: p }) => {
   });
   console.log("browser ms", ms);
   await download(p, 100);
+});
+
+async function article(p: Page, lang: string) {
+  py(`from benchmarks.recognition import sample
+sample('${lang}')[0].save(d/'${lang}.png')`);
+  await open(p, dir + "/" + lang + ".png");
+}
+async function recognition(p: Page, lang: string, progress = false) {
+  await button(p, "Recognize text").click();
+  const panel = p.getByRole("dialog");
+  await expect(panel.getByText(/tesseract 5/i)).toBeVisible();
+  if (lang.includes("ara"))
+    await panel.getByRole("button", { name: "Arabic", exact: true }).click();
+  if (lang === "ara")
+    await panel.getByRole("button", { name: "English", exact: true }).click();
+  if (lang.includes("fra"))
+    await panel.getByRole("button", { name: "French", exact: true }).click();
+  await panel.getByLabel("Text layout").selectOption("6");
+  if (progress) await shot(p, "ocr-options");
+  await panel.getByText("Recognize text", { exact: true }).click();
+  if (progress) {
+    await expect(panel.getByRole("progressbar")).toBeVisible();
+    await shot(p, "ocr-progress");
+  }
+  await expect(p.locator(".transcript")).toBeVisible({ timeout: 20000 });
+  await expect(
+    panel.getByText("Recognize text", { exact: true }),
+  ).toBeEnabled();
+  return panel;
+}
+async function searchable(p: Page, capture = false) {
+  await button(p, "Export").click();
+  await p.getByText("Searchable PDF", { exact: true }).click();
+  if (capture) await shot(p, "ocr-export");
+  await button(p, "Export 1 page").click();
+  const [file] = await Promise.all([
+    p.waitForEvent("download"),
+    p.getByText("Download", { exact: true }).click(),
+  ]);
+  await file.saveAs(dir + "/text.pdf");
+  return execFileSync("pdftotext", [dir + "/text.pdf", "-"]).toString();
+}
+test("OCR English", async ({ page: p }) => {
+  await article(p, "eng");
+  await button(p, "Magic Color").click();
+  await ready(p);
+  await recognition(p, "eng", true);
+  await expect(p.locator(".transcript")).toContainText("Invoice");
+  await shot(p, "ocr-english");
+  await p.locator(".region").first().click();
+  await shot(p, "ocr-overlay");
+  await button(p, "Close").click();
+  expect(await searchable(p, true)).toContain("Invoice");
+});
+test("OCR Arabic", async ({ page: p }) => {
+  await article(p, "ara");
+  await recognition(p, "ara");
+  await expect(p.locator(".transcript")).toHaveCSS("direction", "rtl");
+  await shot(p, "ocr-arabic");
+  await button(p, "Close").click();
+  expect(await searchable(p)).toContain("فاتورة");
+});
+test("OCR mixed", async ({ page: p }) => {
+  await article(p, "eng+ara+fra");
+  await recognition(p, "eng+ara+fra");
+  for (const word of ["Invoice", "فاتورة", "école"])
+    await expect(p.locator(".transcript")).toContainText(word);
+  await shot(p, "ocr-mixed");
+  await p.getByLabel("Search text", { exact: true }).fill("ecole");
+  await expect(p.locator(".finder mark")).toHaveText("ecole");
+});
+test("OCR native", async ({ page: p }) => {
+  await open(p, dir + "/digital.pdf");
+  await recognition(p, "eng");
+  await expect(p.getByText(/preserved ·/)).toBeVisible();
+  await button(p, "Close").click();
+  await searchable(p);
+  py(
+    "assert PdfReader(d/'digital.pdf').pages[0].extract_text()==PdfReader(d/'text.pdf').pages[0].extract_text()",
+  );
+});
+test("OCR search lifecycle", async ({ page: p }) => {
+  await article(p, "eng");
+  await recognition(p, "eng");
+  await button(p, "Close").click();
+  const doc = await project(p);
+  await p.goto("/");
+  await p.getByLabel("Search text").fill("payment");
+  const hit = p.locator('.finder a[href*="' + doc.id + '"]');
+  await expect(hit).toBeVisible();
+  await shot(p, "ocr-search");
+  await hit.click();
+  await ready(p);
+  expect(p.url()).toContain(doc.pages[0].id);
+  await p.goto("/");
+  p.once("dialog", (d) => d.accept());
+  await button(p, "Delete eng").first().click();
+  await expect
+    .poll(async () =>
+      (await p.request.get("/api/v1/documents/" + doc.id)).status(),
+    )
+    .toBe(404);
+  await p.getByLabel("Search text").fill("payment");
+  await expect
+    .poll(async () =>
+      JSON.stringify(
+        await (await p.request.get("/api/v1/search?q=payment")).json(),
+      ),
+    )
+    .not.toContain(doc.id);
+});
+test("Batch profile, partial failure and recovery", async ({ page: p }) => {
+  await p.setViewportSize({ width: 1920, height: 1080 });
+  await p.goto("/#/batches");
+  await button(p, "Manage").click();
+  const modal = p.getByRole("dialog");
+  await modal.getByRole("combobox").first().selectOption("searchable_office");
+  await modal.getByLabel("Profile name").fill("Accounts");
+  await shot(p, "batch-profile");
+  await modal.getByText("Save as new").click();
+  await expect(modal).toHaveCount(0);
+  py(`from benchmarks.recognition import sample
+sample()[0].save(d/'accounts.png')
+sample('fra')[0].save(d/'letter.jpg')`);
+  await p
+    .getByLabel("Import batch files")
+    .setInputFiles(
+      ["digital.pdf", "accounts.png", "letter.jpg"].map((f) => dir + "/" + f),
+    );
+  await expect(p.getByText("Documents · 3")).toBeVisible({ timeout: 30000 });
+  await expect(p.getByLabel("Import batch files")).toBeEnabled();
+  await shot(p, "batch-screen");
+  const doc = (
+    await (await p.request.get("/api/v1/documents?q=accounts.png")).json()
+  )[0];
+  const source = (
+    await (await p.request.get("/api/v1/documents/" + doc.id)).json()
+  ).pages[0].source;
+  py(`src=next((d/'storage'/'${doc.id}').glob('*/${source}'))
+src.rename(src.with_suffix('.offline'))`);
+  await button(p, "Start processing").click();
+  await expect(button(p, "Cancel")).toBeVisible();
+  await p.locator(".history").first().scrollIntoViewIfNeeded();
+  await shot(p, "batch-progress");
+  await expect(button(p, "Retry unfinished")).toBeVisible({ timeout: 40000 });
+  await expect(p.getByRole("alert")).toContainText("Check");
+  await p.locator(".history").first().scrollIntoViewIfNeeded();
+  await shot(p, "batch-error");
+  py(`src=next((d/'storage'/'${doc.id}').glob('*/${source}.offline'))
+src.rename(src.with_suffix(''))`);
+  await button(p, "Retry unfinished").click();
+  await expect(p.getByText("3 / 3 complete")).toBeVisible({ timeout: 40000 });
+  const [file] = await Promise.all([
+    p.waitForEvent("download"),
+    p.getByText("Download ZIP").click(),
+  ]);
+  await file.saveAs(dir + "/batch.zip");
+  py(`from zipfile import ZipFile
+from io import BytesIO
+with ZipFile(d/'batch.zip') as z:
+    assert len(z.namelist())==3 and not z.testzip()
+    for name in z.namelist(): assert len(PdfReader(BytesIO(z.read(name)),strict=True).pages)==1`);
+});
+test("Review uncertain words", async ({ page: p }) => {
+  await article(p, "eng+ara+fra");
+  await recognition(p, "eng");
+  await expect(p.locator(".uncertain").first()).toBeVisible();
+  await p.getByText(/Only low confidence/).click();
+  await shot(p, "ocr-review");
 });

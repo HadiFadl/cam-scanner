@@ -27,6 +27,7 @@ export const defaults: Settings = {
   enhancement: { preset: "original" },
 };
 export type Prefs = {
+  recognition?: import("./Recognition").OCR;
   theme: string;
   edge: number;
   preset: string;
@@ -70,6 +71,7 @@ export type Project = {
   pages: Page[];
 };
 export type Card = {
+  indexed_count?: number;
   id: string;
   name: string;
   modified: number;

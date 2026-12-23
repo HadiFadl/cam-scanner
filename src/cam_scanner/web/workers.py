@@ -4,6 +4,7 @@ import json
 import mimetypes
 import re
 import shutil
+from contextlib import closing
 from pathlib import Path
 from time import monotonic, time
 from zipfile import ZipFile
@@ -11,11 +12,14 @@ from zipfile import ZipFile
 import cv2
 
 from ..engine import resized
+from ..ocr.document import extract, serialize
+from ..ocr.provider import RecognitionError, normalize
 from ..pdf.analysis import inventory
 from ..pdf.export import export
 from ..pdf.settings import Export
 from ..presets import Enhancement
 from .processing import final, original, preview
+from .recognition import recognize
 from .schemas import Controls, Prefs
 from .storage import Problem, db, one, touch, uid, usage
 
@@ -29,6 +33,7 @@ def import_files(root: Path, job: dict, password: str | None, tick, limit: int) 
     doc = job["doc"]
     data = job["payload"]
     prefs = Prefs(**data["prefs"])
+    digital = {}
     sources = []
     rows = []
     for item in data["files"]:
@@ -122,6 +127,35 @@ def import_files(root: Path, job: dict, password: str | None, tick, limit: int) 
                         settings.model_dump_json(),
                     )
                 )
+                if (
+                    native
+                    and entry.get("text_objects")
+                    and not settings.rasterize
+                    and not settings.corners
+                ):
+                    with closing(src.doc[idx]) as pdfpage:
+                        raw = extract(pdfpage)
+                    if raw.strip():
+                        pid = rows[-1][0]
+                        digital[pid] = {
+                            "page": pid,
+                            "doc": doc,
+                            "revision": 0,
+                            "provider": "native",
+                            "status": "preserved",
+                            "raw": raw,
+                            "normalized": normalize(raw),
+                            "words": [],
+                            "lines": [],
+                            "blocks": [],
+                            "paragraphs": [],
+                            "confidence": None,
+                            "ms": 0,
+                            "low": 0,
+                            "warnings": entry["warnings"],
+                            "settings": prefs.recognition.model_dump(),
+                            "size": im.size,
+                        }
                 tick()
     with db(root, True) as c:
         check(c, job)
@@ -146,6 +180,14 @@ def import_files(root: Path, job: dict, password: str | None, tick, limit: int) 
                 "INSERT INTO pages(id,doc,source,idx,info,settings,pos) VALUES(?,?,?,?,?,?,?)",
                 (*row, pos),
             )
+        for pid, value in digital.items():
+            c.execute(
+                "INSERT INTO recognition(page,key,result) VALUES(?,?,?)",
+                (pid, "native", json.dumps(value, ensure_ascii=False)),
+            )
+            c.execute("INSERT INTO texts VALUES(?,?)", (pid, value["normalized"]))
+        if usage(root) > limit:
+            raise Problem("Storage limit reached.")
         folder.rename(root / doc / job["id"])
         touch(c, doc)
         result = {"pages": [r[0] for r in rows]}
@@ -203,12 +245,55 @@ def run(root: Path, key: str, password: str | None, limit: int) -> None:
         with db(root) as c:
             sources = {p["source"]: one(c, "sources", p["source"]) for p in rows}
         paths = {k: doc / s["batch"] / s["meta"]["working"] for k, s in sources.items()}
-        if job["kind"] == "export":
+        if job["kind"] in ("ocr", "export"):
             tmp.mkdir()
-            cfg = Export(**data["config"])
-            report = final(paths, rows, tmp / "out", cfg, tick)
+            cfg = Export(**data.get("config", {}))
+
+            def guard(c):
+                check(c, job)
+
+            def checkpoint():
+                with db(root) as c:
+                    guard(c)
+
+            report = final(
+                paths,
+                rows,
+                tmp / "out",
+                cfg,
+                checkpoint if data.get("ocr") else tick,
+            )
             ext = cfg.format
-            if ext == "pdf":
+            if data.get("ocr"):
+                results = recognize(root, job, tmp / "out", report, limit, guard, tick)
+                report["warnings"].extend(w for r in results for w in r["warnings"])
+                if job["kind"] == "ocr":
+                    with db(root, True) as c:
+                        guard(c)
+                        finish(
+                            c,
+                            job,
+                            "review" if report["warnings"] else "completed",
+                            {
+                                "hits": sum(r["cached"] for r in results),
+                                "warnings": list(dict.fromkeys(report["warnings"])),
+                            },
+                        )
+                    return
+            if data.get("include_text"):
+                ext = "zip"
+                with ZipFile(tmp / "file", "x") as z:
+                    z.write(tmp / "out", "document.pdf")
+                    z.writestr("document.txt", serialize(results, "txt"))
+                with ZipFile(tmp / "file") as z:
+                    if z.testzip():
+                        raise Problem("ZIP validation failed.")
+                (tmp / "out").unlink()
+            elif data.get("text"):
+                ext = data["text"]
+                (tmp / "file").write_text(serialize(results, ext), encoding="utf8")
+                (tmp / "out").unlink()
+            elif ext == "pdf":
                 (tmp / "out").rename(tmp / "file")
             elif len(rows) == 1:
                 (tmp / "out" / report["outputs"][0]["file"]).rename(tmp / "file")
@@ -287,7 +372,7 @@ def run(root: Path, key: str, password: str | None, limit: int) -> None:
             finish(c, job, "cancelled")
     except Exception as exc:  # noqa: BLE001 - prevent sensitive parser errors escaping the job
         message = "Could not read or process this file. Check the format, dimensions and settings."
-        if isinstance(exc, Problem):
+        if isinstance(exc, (Problem, RecognitionError)):
             message = str(exc)
         elif "password" in str(exc).lower():
             message = "PDF password required or incorrect. Import again to unlock."

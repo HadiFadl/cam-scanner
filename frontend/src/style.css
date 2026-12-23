@@ -1134,3 +1134,210 @@ pre {
     min-height: 0;
   }
 }
+dialog:has(.readGrid) {
+  width: min(1120px, 96vw);
+}
+.readGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr);
+  gap: 24px;
+}
+.readGrid section {
+  min-width: 0;
+  max-height: 73vh;
+  overflow: auto;
+  padding: 0 6px;
+}
+.readCanvas {
+  padding: 16px;
+  background: var(--stage);
+  height: 53vh;
+  overflow: auto;
+  border-radius: 12px;
+  display: flex;
+  align-items: safe center;
+}
+.readCanvas > div {
+  flex-shrink: 0;
+  position: relative;
+}
+.readCanvas img {
+  width: 100%;
+  display: block;
+  box-shadow: var(--shadow);
+}
+.region {
+  position: absolute;
+  border-radius: 2px !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+  border: 1px solid var(--accent);
+  background: #14b8a616;
+}
+.region.uncertain {
+  border: 2px dashed #bd5400;
+  background: #ffaa0038;
+}
+.region.focused,
+.region:hover {
+  outline: 2px solid #136bf2;
+  background: #367cff36 !important;
+}
+.languageRow,
+.tokens {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+}
+.ocrOptions small,
+.finder label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.ocrOptions small svg {
+  width: 16px;
+}
+.languageRow button,
+.tokens button {
+  border: 1px solid var(--line);
+  font-size: 13px;
+  padding: 7px 10px;
+}
+.languageRow button[aria-pressed="true"],
+.tokens button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--light);
+  border-color: var(--accent);
+}
+.tokens {
+  max-height: 150px;
+  overflow: auto;
+}
+.tokens button {
+  font-size: 12px;
+}
+.transcript {
+  unicode-bidi: plaintext;
+  white-space: pre-wrap;
+  overflow: auto;
+  max-height: 215px;
+  font-size: 16px;
+  line-height: 1.7;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+.recognize {
+  width: 100%;
+  justify-content: center;
+}
+.finder {
+  margin: 16px 0;
+  max-height: 300px;
+  overflow: auto;
+}
+.finder label,
+.finder a {
+  padding: 10px 14px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.finder input[type="search"] {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+.finder a {
+  display: grid;
+  gap: 6px;
+  margin-top: 5px;
+}
+.finder a:hover {
+  border-color: var(--accent);
+}
+@media (max-width: 800px) {
+  .readGrid {
+    display: block;
+  }
+  .readGrid section {
+    max-height: none;
+  }
+  .readCanvas {
+    height: 32vh;
+  }
+}
+.batch {
+  padding: 8px 0 70px;
+}
+.batchGrid {
+  display: grid;
+  grid-template-columns: 1.4fr minmax(380px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.batch .row {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.batch a {
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.batch .box {
+  padding: 18px 22px;
+  margin-bottom: 16px;
+}
+.batch .control input {
+  max-width: 45%;
+}
+.fileBatch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 18px;
+  margin: 12px 0;
+  background: var(--light);
+  border: 1px dashed var(--accent);
+  border-radius: 12px;
+}
+.docList {
+  max-height: 380px;
+  overflow: auto;
+  margin-bottom: 12px;
+}
+.docList label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.docList .row,
+.history .row {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.docList select {
+  max-width: 44%;
+}
+.history progress {
+  width: 100%;
+  height: 8px;
+  margin: 12px 0;
+}
+.history strong[role="alert"] {
+  color: var(--alert);
+}
+@media (max-width: 900px) {
+  .batchGrid {
+    display: block;
+  }
+}

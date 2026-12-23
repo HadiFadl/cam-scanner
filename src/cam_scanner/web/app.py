@@ -70,7 +70,9 @@ def collect(root: Path, startup: bool = False) -> None:
 
 def queue(c, doc: str, kind: str, data: dict, key: str | None = None) -> dict:
     document = one(c, "documents", doc)
-    if c.execute(f"SELECT count(*) FROM jobs WHERE {ACTIVE}").fetchone()[0] >= 32:
+    if c.execute(f"SELECT count(*) FROM jobs WHERE {ACTIVE}").fetchone()[0] >= (
+        100 if data.get("batch") else 32
+    ):
         raise Problem("Queue full. Wait for running tasks.", 429)
     key = key or uid()
     data["prefs"] = prefs(c).model_dump()
@@ -92,6 +94,11 @@ def queue(c, doc: str, kind: str, data: dict, key: str | None = None) -> dict:
             json.dumps(data),
         ),
     )
+    if kind == "ocr":
+        c.executemany(
+            "INSERT OR REPLACE INTO requests VALUES(?,?)",
+            [(p["id"], key) for p in rows],
+        )
     return one(c, "jobs", key)
 
 
@@ -275,7 +282,7 @@ def create_app(directory: Path | None = None) -> FastAPI:
         return [
             dict(r)
             for r in c.execute(
-                f"""SELECT id,name,modified,revision,(SELECT count(*) FROM pages WHERE doc=d.id) AS count,(SELECT id FROM pages WHERE doc=d.id ORDER BY pos LIMIT 1) AS thumbnail FROM documents d WHERE instr(lower(name),lower(?)) ORDER BY {order} LIMIT ? OFFSET ?""",
+                f"""SELECT id,name,modified,revision,(SELECT count(*) FROM pages JOIN recognition ON pages.id=recognition.page WHERE pages.doc=d.id) AS indexed_count,(SELECT count(*) FROM pages WHERE doc=d.id) AS count,(SELECT id FROM pages WHERE doc=d.id ORDER BY pos LIMIT 1) AS thumbnail FROM documents d WHERE instr(lower(name),lower(?)) ORDER BY {order} LIMIT ? OFFSET ?""",
                 (q, limit, offset),
             )
         ]
@@ -439,6 +446,11 @@ def create_app(directory: Path | None = None) -> FastAPI:
             touch(c, p["doc"])
         return {"deleted": True}
 
+    from . import batches, recognition
+
+    recognition.register(router, root, queue, submit, snapshot)
+    batches.register(router, root, queue, limit)
+
     @router.post("/pages/{pid}/{action}", response_model=Job, status_code=202)
     def process(
         pid: str, action: Literal["detect", "process"], revision: int | None = None
@@ -522,15 +534,33 @@ def create_app(directory: Path | None = None) -> FastAPI:
 
     @router.post("/documents/{doc}/export", response_model=Job, status_code=202)
     def produce(doc: str, body: Output):
+        if (
+            body.include_text
+            and not body.ocr
+            or body.ocr
+            and body.config.format != "pdf"
+        ):
+            raise Problem("Searchable output requires PDF.")
         with db(root, True) as c:
+            rows = snapshot(c, doc, body)
+            if body.ocr and body.saved_ocr:
+                for page in rows:
+                    saved = c.execute(
+                        "SELECT json_extract(result,'$.settings') FROM recognition WHERE page=?",
+                        (page["id"],),
+                    ).fetchone()
+                    if saved:
+                        page["recognition"] = json.loads(saved[0])
             job = queue(
                 c,
                 doc,
                 "export",
                 {
-                    "pages": snapshot(c, doc, body),
+                    "include_text": body.include_text,
+                    "pages": rows,
                     "filename": body.filename,
                     "config": body.config.model_dump(),
+                    "ocr": body.ocr.model_dump() if body.ocr else None,
                 },
             )
         return submit(job)

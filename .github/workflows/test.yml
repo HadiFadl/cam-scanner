@@ -11,6 +11,8 @@ jobs:
       - run: uv sync --locked --python 3.12
       - run: uv run --locked ruff check
       - run: uv run --locked ruff format --check
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-eng tesseract-ocr-ara tesseract-ocr-fra tesseract-ocr-osd poppler-utils fonts-dejavu-core
+      - run: uv run --locked python -c "from cam_scanner.ocr.provider import Tesseract; assert not Tesseract().status()['missing']"
       - run: uv run --locked pytest -q
       - uses: actions/setup-node@v4
         with:

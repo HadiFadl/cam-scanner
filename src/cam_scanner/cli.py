@@ -15,6 +15,16 @@ from .scanner import scan
 
 
 def main() -> int:
+    if sys.argv[1:2] and sys.argv[1] in (
+        "ocr",
+        "ocr-languages",
+        "scan",
+        "batch",
+        "search",
+    ):
+        from .ocr.cli import main as recognize
+
+        return recognize()
     from .pdf.cli import COMMANDS
     from .pdf.cli import main as document_main
 

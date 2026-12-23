@@ -1,3 +1,5 @@
+import { Recognition, initial } from "./Recognition";
+import { ScanText } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import {
   ArrowLeft,
@@ -54,6 +56,8 @@ export function Editor({
     [error, fail] = useState(""),
     [job, setJob] = useState<Job | null>(null),
     [selected, pick] = useState<string[]>([]),
+    [reading, read] = useState(false),
+    [ocr, setOcr] = useState(prefs.recognition || initial),
     [exporting, showExport] = useState(false),
     [mode, view] = useState<Mode>("Enhanced"),
     [points, plot] = useState<Point[] | null>(null),
@@ -478,6 +482,14 @@ export function Editor({
               <Columns2 />
               <span>Compare</span>
             </button>
+            <button
+              aria-label="Recognize text"
+              disabled={busy || !saved || !!points}
+              onClick={() => read(true)}
+            >
+              <ScanText />
+              <span>Text</span>
+            </button>
             <span className="grow" />
             <small>
               {doc.pages.length} page{doc.pages.length === 1 ? "" : "s"}
@@ -697,11 +709,22 @@ export function Editor({
           {active &&
             job.kind === "process" &&
             (job.total > 1 || (busy && saved)) && <Progress job={job} />}
+          {reading && (
+            <Recognition
+              settings={ocr}
+              set={setOcr}
+              doc={doc}
+              page={page}
+              selected={selected}
+              close={() => read(false)}
+              go={(key) => go(doc.pages.findIndex((p) => p.id === key))}
+            />
+          )}
           {exporting && (
             <ExportDialog
               project={doc}
               selected={selected}
-              prefs={prefs}
+              prefs={{ ...prefs, recognition: ocr }}
               close={() => showExport(false)}
             />
           )}
