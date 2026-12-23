@@ -327,3 +327,14 @@ summary {
     font-size: 13px;
   }
 }
+.thumbnail {
+  width: 62px;
+  height: 70px;
+  background: var(--bg);
+  display: grid;
+  place-items: center;
+}
+.thumbnail canvas {
+  max-width: 100%;
+  max-height: 70px;
+}

@@ -1,3 +1,4 @@
+import { setTemporary } from "./model";
 import { Offline } from "./Offline";
 import { Workspace } from "./Workspace";
 import { Component, useState, useEffect, type ReactNode } from "react";
@@ -21,20 +22,21 @@ class Boundary extends Component<{ children: ReactNode }> {
   }
 }
 function App() {
+  const [temporary, toggle] = useState(false);
   const [route, setRoute] = useState(location.hash);
   useEffect(() => {
     const change = () => setRoute(location.hash);
     window.addEventListener("hashchange", change);
     return () => window.removeEventListener("hashchange", change);
   }, []);
-  const [dark, theme] = useState(localStorage.theme === "dark");
-  const [lang, language] = useState(localStorage.language || "en");
+  const [dark, theme] = useState(localStorage.smartscanTheme === "dark");
+  const [lang, language] = useState(localStorage.smartscanLanguage || "en");
   useEffect(() => {
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     document.documentElement.lang = lang;
-    localStorage.language = lang;
-    localStorage.theme = dark ? "dark" : "light";
-    document.documentElement.dataset.theme = localStorage.theme;
+    localStorage.smartscanLanguage = lang;
+    localStorage.smartscanTheme = dark ? "dark" : "light";
+    document.documentElement.dataset.theme = localStorage.smartscanTheme;
   }, [dark, lang]);
   const ar = lang === "ar",
     fr = lang === "fr";
@@ -59,10 +61,38 @@ function App() {
         </nav>
       </header>
       <main>
+        {temporary && (
+          <p role="status">
+            Temporary session · Reloading or closing this tab discards these
+            documents.
+          </p>
+        )}
         {route === "#/settings" ? (
           <>
             <h1>{settings}</h1>
             <Offline />
+            <section>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={temporary}
+                  onChange={(e) => {
+                    if (
+                      !e.target.checked &&
+                      !confirm("Discard every temporary document?")
+                    )
+                      return;
+                    setTemporary(e.target.checked);
+                    toggle(e.target.checked);
+                  }}
+                />{" "}
+                Temporary session
+              </label>
+              <p>
+                Keep new documents in this tab only. Existing saved documents
+                stay separate.
+              </p>
+            </section>
             <section>
               <label>
                 Language{" "}

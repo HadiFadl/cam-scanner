@@ -17,8 +17,28 @@ const db = new Dexie("smartscan-web-v1") as Dexie & {
   docs: Table<Doc, string>;
 };
 db.version(1).stores({ docs: "id,updated" });
-export const list = () => db.docs.orderBy("updated").reverse().toArray();
-export function save(doc: Doc, remove = false) {
+const transient = new Map<string, Doc>();
+let temporary = false;
+export let sessionEpoch = 0;
+export function setTemporary(enabled: boolean) {
+  sessionEpoch++;
+  temporary = enabled;
+  if (!enabled) transient.clear();
+}
+export const list = async () =>
+  temporary
+    ? Array.from(transient.values()).sort((a, b) => b.updated - a.updated)
+    : db.docs.orderBy("updated").reverse().toArray();
+export async function save(doc: Doc, remove = false) {
+  if (temporary) {
+    if (remove) {
+      transient.delete(doc.id);
+      return;
+    }
+    const next = { ...doc, updated: Math.max(Date.now(), doc.updated + 1) };
+    transient.set(doc.id, next);
+    return next;
+  }
   return db.transaction("rw", db.docs, async () => {
     const old = await db.docs.get(doc.id);
     if ((old?.updated ?? 0) !== doc.updated)
@@ -32,7 +52,8 @@ export function save(doc: Doc, remove = false) {
     return next;
   });
 }
-export const clear = () => db.docs.clear();
+export const clear = async () =>
+  temporary ? transient.clear() : db.docs.clear();
 export function limits(count: number, bytes: number) {
   if (count > 50 || bytes > 100 * 1024 ** 2)
     throw Error("Limit of 50 pages and 100 MB per document.");

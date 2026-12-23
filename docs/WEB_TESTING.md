@@ -1,3 +1,5 @@
 # Browser validation
 
 Run npm run build and npm run e2e from web. Playwright starts the production artifact on loopback under /cam-scanner/. Tests use only generated documents from desktop/fixtures and docs/samples. The network assertion covers image import and editing. It is not a general privacy audit. Check physical touch devices, browser restarts, low memory, quota failures and real Safari before claiming platform support.
+
+The expanded suite passes 12 Vitest cases and 15 local Chromium scenarios. It covers temporary library separation, a persistent profile across two browser processes, simulated quota failure, rejection of fake images, 360 px layout, crop editing and reload, PDF backup import, mixed digital and raster export, four OCR combinations and searchable extraction with PDF.js, invalidation after edits, two-document ZIP and an offline Arabic workflow. Test coverage remains below the planning target. These tests do not measure whole-document character accuracy, prove physical-device compatibility or certify privacy on a public host.

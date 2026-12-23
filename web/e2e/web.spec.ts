@@ -22,13 +22,13 @@ test("import, edit, reload, delete with no uploads", async ({ page }) => {
   await page
     .locator("input[multiple]")
     .setInputFiles("../desktop/fixtures/eng.png");
-  await expect(page.locator("canvas")).toBeVisible();
+  await expect(page.locator(".preview canvas")).toBeVisible();
   await page.getByText("Duplicate", { exact: true }).click();
   await page.getByText("Move earlier").click();
   await page.getByText("Rotate", { exact: true }).click();
   await page.getByText("Undo").click();
   await page.getByText("Redo").click();
-  await expect(page.locator("canvas")).toBeVisible();
+  await expect(page.locator(".preview canvas")).toBeVisible();
   await page.reload();
   await expect(page.getByText("Page 2")).toBeVisible();
   await page.getByText("Library", { exact: true }).click();
@@ -42,7 +42,7 @@ test("native PDF preview and restore as copy", async ({ page }) => {
   await page
     .locator("input[multiple]")
     .setInputFiles("../docs/samples/searchable/eng.pdf");
-  await expect(page.locator("canvas")).toBeVisible({ timeout: 12000 });
+  await expect(page.locator(".preview canvas")).toBeVisible({ timeout: 12000 });
   const file = page.waitForEvent("download");
   await page.getByText("Back up document").click();
   const path = await (await file).path();
@@ -59,9 +59,9 @@ test("review then warp in a local worker", async ({ page }) => {
   await page.getByLabel("Corner 1").press("ArrowRight", { timeout: 18000 });
   await page.getByText("Apply crop").click();
   await expect(page.locator(".bounds")).toHaveCount(0);
-  await expect(page.locator("canvas")).toBeVisible({ timeout: 15000 });
+  await expect(page.locator(".preview canvas")).toBeVisible({ timeout: 15000 });
   await page.reload();
-  await expect(page.locator("canvas")).toBeVisible({ timeout: 15000 });
+  await expect(page.locator(".preview canvas")).toBeVisible({ timeout: 15000 });
 });
 test("enhance then merge while preserving native text", async ({ page }) => {
   const { PDFDocument } = await import("pdf-lib");
@@ -82,7 +82,7 @@ test("enhance then merge while preserving native text", async ({ page }) => {
     },
   ]);
   await page.getByLabel("Enhancement").selectOption("Optical Scan");
-  await expect(page.locator("canvas")).toBeVisible();
+  await expect(page.locator(".preview canvas")).toBeVisible();
   const promise = page.waitForEvent("download", { timeout: 12000 });
   await page.getByText("Export PDF", { exact: true }).click();
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
@@ -149,7 +149,7 @@ test("batch archive has both documents", async ({ page }) => {
     await page
       .locator("input[multiple]")
       .setInputFiles("../desktop/fixtures/" + f + ".png");
-    await expect(page.locator("canvas")).toBeVisible();
+    await expect(page.locator(".preview canvas")).toBeVisible();
     await page.getByText("Library", { exact: true }).click();
     await page.getByLabel("Select " + f + ".png").check();
   }
@@ -199,8 +199,73 @@ test("narrow viewport editor fits and malformed files are rejected", async ({
   await expect(page.getByRole("alert")).toBeVisible();
   await expect(page.getByText("Documents · 0")).toBeVisible();
   await input.setInputFiles("../desktop/fixtures/eng.png");
-  await expect(page.locator("canvas")).toBeVisible();
+  await expect(page.locator(".preview canvas")).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(360);
+});
+test("temporary session does not replace saved documents", async ({ page }) => {
+  await page.goto("./");
+  await page
+    .locator("input[multiple]")
+    .setInputFiles("../desktop/fixtures/eng.png");
+  await expect(page.locator(".preview canvas")).toBeVisible();
+  await page.getByText("Settings", { exact: true }).click();
+  await page.getByLabel("Temporary session").check();
+  await page.getByText("Library", { exact: true }).click();
+  await expect(page.getByText("Documents · 0")).toBeVisible();
+  await page
+    .locator("input[multiple]")
+    .setInputFiles("../desktop/fixtures/ara.png");
+  await expect(page.locator(".preview canvas")).toBeVisible();
+  await page.goto("./#/library");
+  await page.reload();
+  await expect(page.getByText("eng.png", { exact: true })).toBeVisible();
+  await expect(page.getByText("ara.png", { exact: true })).toHaveCount(0);
+});
+test("saved source survives browser process restart", async ({
+  playwright,
+  baseURL,
+}, info) => {
+  const launch = () =>
+    playwright.chromium.launchPersistentContext(info.outputPath("profile"), {
+      executablePath: process.env.CHROME_PATH,
+    });
+  const first = await launch();
+  try {
+    const page = await first.newPage();
+    await page.goto(baseURL!);
+    await page
+      .locator("input[multiple]")
+      .setInputFiles("../desktop/fixtures/eng.png");
+    await expect(page.locator(".preview canvas")).toBeVisible();
+  } finally {
+    await first.close();
+  }
+  const second = await launch();
+  try {
+    const page = await second.newPage();
+    await page.goto(baseURL!);
+    await page.getByText("eng.png", { exact: true }).click();
+    await expect(page.locator(".preview canvas")).toBeVisible();
+  } finally {
+    await second.close();
+  }
+});
+test("quota failure leaves original revision unchanged", async ({ page }) => {
+  await page.goto("./");
+  await page
+    .locator("input[multiple]")
+    .setInputFiles("../desktop/fixtures/eng.png");
+  await expect(page.locator(".preview canvas")).toBeVisible();
+  await page.evaluate(() => {
+    IDBObjectStore.prototype.put = () => {
+      throw new DOMException("Full", "QuotaExceededError");
+    };
+  });
+  await page.getByText("Duplicate", { exact: true }).click();
+  await expect(page.getByRole("alert")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Page 1", { exact: true })).toBeVisible();
+  await expect(page.getByText("Page 2", { exact: true })).toHaveCount(0);
 });

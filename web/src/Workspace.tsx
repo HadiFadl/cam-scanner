@@ -1,3 +1,5 @@
+import { Thumbnail } from "./Thumbnail";
+import { sessionEpoch } from "./model";
 import { Batch } from "./Batch";
 import { recognize, normalize } from "./ocr";
 import { encode, exportPdf } from "./export";
@@ -36,6 +38,7 @@ function Preview({ page }: { page: Page }) {
   return <div className="preview" ref={ref} />;
 }
 export function Workspace({ route, title }: { route: string; title: string }) {
+  const epoch = sessionEpoch;
   const [lang, language] = useState("eng"),
     [percent, progress] = useState<number | null>(null);
   const [selected, choose] = useState<string[]>([]);
@@ -92,6 +95,8 @@ export function Workspace({ route, title }: { route: string; title: string }) {
     redo([]);
   }, [route]);
   async function edit(next: Doc, history = true) {
+    if (epoch !== sessionEpoch)
+      throw Error("Session changed. Retry in the current library.");
     limits(
       next.pages.length,
       Array.from(new Set(next.pages.map((v) => v.source))).reduce(
@@ -534,6 +539,7 @@ export function Workspace({ route, title }: { route: string; title: string }) {
             )
             .map((d) => (
               <section className="item" key={d.id}>
+                <Thumbnail page={d.pages[0]} />
                 <input
                   type="checkbox"
                   aria-label={"Select " + d.name}

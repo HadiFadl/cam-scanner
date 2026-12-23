@@ -1,5 +1,19 @@
 # Browser development
 
-Use Node 24. In web run npm ci, npm run dev and visit /cam-scanner/. Run npm run lint, npm test, npm run build and npm run e2e before pushing. CHROME_PATH may point to a system Chromium. Use disposable profiles and synthetic inputs. Run the existing Python and frontend suites independently. Build outputs and browser profiles are local only.
+Use Node 24.22.3 with npm from the repository checkout. No Python server runs in the browser edition. Set TESSDATA_PREFIX to the directory with the four approved original packs. See [OCR resources](WEB_OCR.md).
 
-Before running the app, prepare local files as described in [OCR setup](WEB_OCR.md). Use npm run resources:prepare with TESSDATA_PREFIX set. The build will fail if OCR files are missing. To test offline use the built site with npx vite preview --host 127.0.0.1. Select Settings → Prepare for offline use and wait for verification before disconnecting.
+```sh
+cd web
+npm ci
+npm run resources:prepare
+npm run lint
+npm test
+npm run build
+npx playwright install chromium
+npm run e2e
+npx vite preview --host 127.0.0.1
+```
+
+With system Chromium set CHROME_PATH instead of installing the Playwright binary. Visit /cam-scanner/ on the printed loopback address. Use npm run dev for UI work. Test offline functionality on the production build. In Settings select Prepare for offline use. Wait for verification before disconnecting. Updated resources can require closing every open tab on the same site.
+
+Use synthetic test inputs and a disposable browser profile. Run desktop regression tests from the repository root and frontend separately. Build outputs, browser profiles and OCR packs are ignored by Git. Do not deploy arbitrary forks under a shared origin. See [deployment](WEB_DEPLOYMENT.md).
