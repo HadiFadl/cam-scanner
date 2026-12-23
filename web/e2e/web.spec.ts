@@ -273,3 +273,27 @@ test("quota failure leaves original revision unchanged", async ({ page }) => {
   await expect(page.getByText("Page 1", { exact: true })).toBeVisible();
   await expect(page.getByText("Page 2", { exact: true })).toHaveCount(0);
 });
+test("fallback preserves shared sources when IndexedDB rejects Blob storage", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await page.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (value, key) {
+      if (value?.pages?.[0]?.source instanceof Blob)
+        throw new DOMException("Blob unavailable", "DataCloneError");
+      return key === undefined
+        ? put.call(this, value)
+        : put.call(this, value, key);
+    };
+  });
+  await page
+    .locator("input[multiple]")
+    .setInputFiles("../desktop/fixtures/ara.png");
+  await expect(page.locator(".preview canvas")).toBeVisible();
+  await page.getByText("Duplicate", { exact: true }).click();
+  await expect(page.getByText("Page 2")).toBeVisible();
+  await page.reload();
+  await page.getByText("Page 2").click();
+  await expect(page.locator(".preview canvas")).toBeVisible();
+});

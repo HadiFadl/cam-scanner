@@ -21,7 +21,7 @@ SmartScan also supports [batch processing](docs/BATCH_PROCESSING.md), PDF mergin
 
 The independent [web application](web/) runs without a Python server. Import local files, drag the crop handles to review perspective, choose an enhancement and recognize text before exporting a searchable PDF. Select several documents in the library for ZIP export. Settings includes offline preparation and a temporary session for documents you do not want to save.
 
-This development alpha has been tested in Chromium. Use synthetic inputs while evaluating it. See [build instructions](docs/WEB_DEVELOPMENT.md), [browser privacy](docs/WEB_PRIVACY.md), [storage and backups](docs/WEB_STORAGE.md) and [limitations](docs/WEB_LIMITATIONS.md). The localhost editor described below remains the separate Python-powered application.
+This development alpha has been tested in Playwright Chromium, Firefox and WebKit. Use synthetic inputs while evaluating it. See [build instructions](docs/WEB_DEVELOPMENT.md), [browser privacy](docs/WEB_PRIVACY.md), [storage and backups](docs/WEB_STORAGE.md) and [limitations](docs/WEB_LIMITATIONS.md). The localhost editor described below remains the separate Python-powered application.
 
 ## Desktop builds
 
