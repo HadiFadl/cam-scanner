@@ -1,7 +1,7 @@
 name: Full Offline candidate
 on:
   push:
-    branches: [phase-8-desktop]
+    branches: [phase-8-desktop, fix/windows-blank-window]
     paths: ['desktop/**', 'frontend/**', 'src/**', 'uv.lock', 'pyproject.toml', '.github/workflows/desktop.yml']
   workflow_dispatch:
 permissions:
@@ -60,4 +60,13 @@ jobs:
             build/windows.png
           compression-level: 0
           retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SmartScan-Windows-Setup-only
+          path: |
+            dist/*Setup.exe
+            dist/SHA256SUMS.txt
+          compression-level: 0
+          retention-days: 30
           if-no-files-found: error

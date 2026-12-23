@@ -136,6 +136,23 @@ def save_settings(c, row: dict, settings: Controls) -> None:
     touch(c, row["doc"])
 
 
+class FrontendFiles(StaticFiles):
+    """Keep executable asset types independent of Windows registry associations."""
+
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        media = {
+            ".js": "text/javascript",
+            ".mjs": "text/javascript",
+            ".css": "text/css",
+            ".html": "text/html",
+            ".woff2": "font/woff2",
+        }.get(Path(path).suffix.lower())
+        if media and isinstance(response, FileResponse) and response.status_code == 200:
+            response.headers["content-type"] = media
+        return response
+
+
 def create_app(
     directory: Path | None = None,
     *,
@@ -167,7 +184,7 @@ def create_app(
 
     app = FastAPI(
         title="SmartScan",
-        version="1.0.0-rc.1",
+        version="1.0.0-rc.2",
         lifespan=lifespan,
         docs_url=None,
         redoc_url=None,
@@ -630,7 +647,7 @@ def create_app(
     app.include_router(router)
     dist = frontend or Path(__file__).resolve().parents[3] / "frontend" / "dist"
     if dist.is_dir():
-        app.mount("/", StaticFiles(directory=dist, html=True))
+        app.mount("/", FrontendFiles(directory=dist, html=True))
     return app
 
 
