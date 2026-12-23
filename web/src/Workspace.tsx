@@ -1,3 +1,4 @@
+import { modes, type Mode } from "./tone";
 import { Crop } from "./Crop";
 import { download, backup, restore } from "./model";
 import { useEffect, useRef, useState } from "react";
@@ -295,6 +296,27 @@ export function Workspace({ route, title }: { route: string; title: string }) {
               Restore original
             </button>
           </div>
+          <label>
+            Enhancement{" "}
+            <select
+              value={p.mode ?? "Original"}
+              onChange={(e) =>
+                change(
+                  doc.pages.map((v) =>
+                    v === p ? { ...v, mode: e.target.value as Mode } : v,
+                  ),
+                )
+              }
+            >
+              {modes.map((m) => (
+                <option key={m}>{m}</option>
+              ))}
+            </select>
+          </label>
+          <p>
+            Review fine text and signatures before export. Black & White
+            discards color.
+          </p>
           <Preview page={p} />
           <button
             onClick={() => download(backup(doc), doc.name + ".smartscan")}

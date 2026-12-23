@@ -1,3 +1,4 @@
+import { modes, type Mode } from "./tone";
 import { vision, valid, type Corners } from "./vision";
 import Dexie, { type Table } from "dexie";
 import { imageSize } from "image-size";
@@ -6,6 +7,7 @@ export type Page = {
   source: Blob;
   index: number;
   rotation: number;
+  mode?: Mode;
   corners?: Corners;
 };
 export type Doc = { id: string; name: string; updated: number; pages: Page[] };
@@ -123,6 +125,23 @@ export async function raster(p: Page, edge = 1500) {
     canvas.height = warped.height;
     canvas.getContext("2d")!.putImageData(warped, 0, 0);
   }
+  if (p.mode && p.mode !== "Original") {
+    const ctx = canvas.getContext("2d")!,
+      image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const worker = new Worker(new URL("./tone.worker.ts", import.meta.url), {
+      type: "module",
+    });
+    try {
+      const result = await new Promise<ImageData>((resolve, reject) => {
+        worker.onerror = reject;
+        worker.onmessage = (e) => resolve(e.data);
+        worker.postMessage({ image, mode: p.mode }, [image.data.buffer]);
+      });
+      ctx.putImageData(result, 0, 0);
+    } finally {
+      worker.terminate();
+    }
+  }
   if (!p.rotation) return canvas;
   const out = document.createElement("canvas"),
     swap = p.rotation % 180;
@@ -153,6 +172,7 @@ export function backup(doc: Doc) {
       p.index,
       p.rotation,
       p.corners,
+      p.mode,
     ]),
   };
   return new Blob([JSON.stringify(meta) + "\n", ...sources]);
@@ -183,7 +203,7 @@ export async function restore(file: File): Promise<Doc> {
   }
   if (offset !== file.size) throw invalid;
   const pages = meta.pages.map(
-    ([s, i, r, corners]: [number, number, number, Corners?]) => {
+    ([s, i, r, corners, mode]: [number, number, number, Corners?, Mode?]) => {
       if (
         !Number.isInteger(s) ||
         !Number.isInteger(i) ||
@@ -195,6 +215,7 @@ export async function restore(file: File): Promise<Doc> {
       return {
         ...groups[s][i],
         corners: corners ?? undefined,
+        mode: mode && modes.includes(mode) ? mode : undefined,
         rotation: r,
         id: crypto.randomUUID(),
       };

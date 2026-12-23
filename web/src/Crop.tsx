@@ -18,7 +18,7 @@ export function Crop({
       onClick={() =>
         run(async () => {
           const c = await raster(
-            { ...page, corners: undefined, rotation: 0 },
+            { ...page, corners: undefined, rotation: 0, mode: undefined },
             1100,
           );
           const found = await vision(c);
