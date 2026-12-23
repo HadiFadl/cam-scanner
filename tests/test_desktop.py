@@ -40,3 +40,22 @@ def test_newer_database_untouched(tmp_path):
     with pytest.raises(RuntimeError, match="Unsupported"):
         init(tmp_path)
     assert path.read_bytes() == before
+
+
+def test_frozen_dispatch(tmp_path):
+    import json
+    from zipfile import ZipFile
+
+    from cam_scanner.web.frozen_pool import FrozenPool, dispatch
+
+    source = tmp_path / "français العربية.pdf"
+    source.write_bytes(b"fixture")
+    output = tmp_path / "output.zip"
+    args = [[(source, source.name)], output, False]
+    dispatch(json.dumps(["bundle", args], default=str).encode())
+    with ZipFile(output) as archive:
+        assert archive.read("001-" + source.name) == b"fixture"
+    with pytest.raises(KeyError):
+        dispatch(b'["unknown", []]')
+    with FrozenPool(1) as pool, pytest.raises(ValueError, match="Unknown job"):
+        pool.submit(print)

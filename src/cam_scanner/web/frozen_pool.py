@@ -32,6 +32,7 @@ def invoke(action, args):
         input=json.dumps([action, args], default=str).encode(),
         stdout=subprocess.DEVNULL,
         creationflags=subprocess.CREATE_NO_WINDOW,
+        check=False,
     )
     if result.returncode:
         raise OSError("Frozen worker stopped")
