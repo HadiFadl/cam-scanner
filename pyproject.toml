@@ -1,0 +1,18 @@
+[build-system]
+requires = ["hatchling==1.29.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cam-scanner"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["Pillow>=12.2,<13", "pypdfium2>=5.7,<6", "pydantic>=2.12,<3"]
+
+[project.scripts]
+cam-scanner = "cam_scanner.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=9,<10", "ruff>=0.14"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
