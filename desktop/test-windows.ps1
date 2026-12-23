@@ -5,13 +5,16 @@ $elapsed = Measure-Command {
     $run = Start-Process $installer -ArgumentList "/S /D=$target" -PassThru -Wait
     if ($run.ExitCode -ne 0) { throw "Setup failed" }
 }
-Write-Host "Setup duration $($elapsed.TotalMilliseconds) ms"
-uv run --locked python desktop/smoke.py $target
+Write-Host "::notice::Setup duration $($elapsed.TotalMilliseconds) ms"
+$env:PYTHONUTF8='1'
+uv run --locked python desktop/smoke.py $target 2>&1 | Tee-Object "$env:RUNNER_TEMP/service.log"
+Write-Host "::notice::Service $((Get-Content "$env:RUNNER_TEMP/service.log" -Tail 12) -join ' ')"
 if ($LASTEXITCODE) { throw "Installed backend failed" }
 $env:SMARTSCAN_SMOKE='1'
-$ui = Start-Process "$target/SmartScan.exe" -PassThru -RedirectStandardOutput "$env:RUNNER_TEMP/desktop.log"
-if (!$ui.WaitForExit(90000) -or $ui.ExitCode -ne 0) { throw "Desktop did not start and exit" }
-Get-Content "$env:RUNNER_TEMP/desktop.log"
+$ui = Start-Process "$target/SmartScan.exe" -PassThru -RedirectStandardError "$env:RUNNER_TEMP/ui.err" -RedirectStandardOutput "$env:RUNNER_TEMP/desktop.log"
+if (!$ui.WaitForExit(90000) -or $ui.ExitCode -ne 0) { Write-Host "::error::UI $($ui.ExitCode) $((Get-Content "$env:RUNNER_TEMP/ui.err" -Tail 8) -join ' ')"
+    throw "Desktop did not start and exit" }
+Write-Host "::notice::UI $((Get-Content "$env:RUNNER_TEMP/desktop.log") -join ' ')"
 $screen = Get-ChildItem "$env:TEMP/SmartScan-smoke-*/screen.png" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
 if (!$screen) {throw "Missing screenshot"}
 Copy-Item $screen.FullName build/windows.png

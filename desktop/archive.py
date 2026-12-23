@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from stage import TARGET, VERSION, sha
+from stage import TARGET, VERSION, sha, sign
 
 tree = Path("build/SmartScan")
 out = Path("dist")
@@ -25,6 +25,7 @@ if sys.platform == "win32":
     subprocess.run(
         ["makensis", "/DVERSION=" + VERSION, "desktop/setup.nsi"], check=True
     )
+    sign(next(out.glob("*Setup.exe")))
     shutil.make_archive(str(out / (name + "-Windows-x64-Portable")), "zip", tree)
 elif sys.platform == "darwin":
     subprocess.run(

@@ -19,6 +19,7 @@ const root = process.resourcesPath;
 const win32 = process.platform === "win32";
 const exe = path.join(root, "backend", win32 ? "backend.exe" : "backend");
 const smoke = process.env.SMARTSCAN_SMOKE === "1";
+if (smoke) app.disableHardwareAcceleration();
 const home = smoke
   ? fs.mkdtempSync(path.join(os.tmpdir(), "SmartScan-smoke-"))
   : app.getPath("userData");
@@ -30,6 +31,7 @@ let child,
   win,
   origin,
   info,
+  failedStartup = false,
   closing = false,
   maintenance = false;
 const started = Date.now();
@@ -48,6 +50,7 @@ function error(message) {
   else dialog.showErrorBox("SmartScan · Full Offline", message);
 }
 function fatal(message) {
+  failedStartup = true;
   log("startup or service failure");
   error(message);
   app.quit();
@@ -79,7 +82,7 @@ async function launch() {
   if (space() < 128) throw Error("storage");
   const proc = spawn(exe, [], {
     cwd: root,
-    stdio: ["pipe", "pipe", "ignore"],
+    stdio: ["pipe", "pipe", smoke ? "inherit" : "ignore"],
     windowsHide: true,
   });
   child = proc;
@@ -270,7 +273,17 @@ function menu() {
   );
 }
 async function start() {
-  const mark = path.join(home, "verified-" + app.getVersion());
+  session.defaultSession.webRequest.onBeforeRequest((_details, done) =>
+    done({ cancel: true }),
+  );
+  const digest = await hash(path.join(root, "manifest.json")).catch(() => null);
+  if (!digest) {
+    fatal(
+      "Missing resource manifest. Reinstall from your complete offline package.",
+    );
+    return;
+  }
+  const mark = path.join(home, "verified-" + digest);
   try {
     await verify(!fs.existsSync(mark));
   } catch (e) {
@@ -388,6 +401,11 @@ async function start() {
     app.quit();
   }
 }
+app.commandLine.appendSwitch("no-proxy-server");
+app.commandLine.appendSwitch(
+  "host-resolver-rules",
+  "MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",
+);
 app.commandLine.appendSwitch("disable-background-networking");
 app.commandLine.appendSwitch("disable-component-update");
 app.commandLine.appendSwitch("disable-sync");
@@ -408,7 +426,7 @@ else {
     closing = true;
     if (win && !win.isDestroyed()) win.close();
     stop()
-      .then(() => app.exit(smoke && !win ? 1 : 0))
+      .then(() => app.exit(failedStartup ? 1 : 0))
       .catch(() => app.exit(1));
   });
   app.on("window-all-closed", () => {

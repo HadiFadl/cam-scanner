@@ -143,6 +143,24 @@ def notices(root):
     ):
         for f in Path("frontend/node_modules", pkg).glob("LICENSE*"):
             shutil.copy2(f, out / (pkg.replace("/", "-") + "-" + f.name))
+    if sys.platform == "linux":
+        for file in (root / "ocr").iterdir():
+            if not file.is_file():
+                continue
+            system = Path("/usr/lib/x86_64-linux-gnu", file.name)
+            if file.name == "tesseract":
+                system = Path("/usr/bin/tesseract")
+            result = subprocess.run(
+                ["dpkg-query", "-S", str(system)],
+                check=False,
+                capture_output=True,
+                text=True,
+            )
+            if result.returncode == 0:
+                package = result.stdout.partition(":")[0]
+                notice = Path("/usr/share/doc", package, "copyright")
+                if notice.is_file():
+                    shutil.copy2(notice, out / (package + "-copyright.txt"))
     for f in ("python.cdx.json", "frontend.json"):
         shutil.copy2(Path("docs/measurements", f), out / f)
     shutil.copy2("desktop/THIRD_PARTY_LICENSES.txt", out)
@@ -152,6 +170,21 @@ def notices(root):
         lic = Path(os.__file__).parent / "LICENSE.txt"
     if lic.is_file():
         shutil.copy2(lic, out / "Python-LICENSE.txt")
+
+
+def sign(file):
+    if WIN and os.environ.get("SMARTSCAN_CERT_SHA1"):
+        subprocess.run(
+            [
+                "pwsh",
+                "-NoProfile",
+                "-File",
+                "desktop/sign-windows.ps1",
+                "-File",
+                str(file),
+            ],
+            check=True,
+        )
 
 
 def main():
@@ -213,6 +246,9 @@ def main():
         encoding="utf8",
     )
     notices(root)
+    if WIN:
+        sign(tree / "SmartScan.exe")
+        sign(root / "backend/backend.exe")
     files = [
         {
             "file": file.relative_to(root).as_posix(),

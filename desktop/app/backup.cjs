@@ -35,7 +35,24 @@ function separate(root, dest) {
   ))
     throw Error("Select a separate location");
 }
+function checkDatabase(root) {
+  const file = path.join(root, "projects.sqlite");
+  const header = Buffer.alloc(64);
+  if (!fs.lstatSync(file).isFile()) throw Error("Missing database");
+  const fd = fs.openSync(file, "r");
+  try {
+    fs.readSync(fd, header, 0, 64, 0);
+  } finally {
+    fs.closeSync(fd);
+  }
+  if (
+    header.subarray(0, 16).toString() !== "SQLite format 3\0" ||
+    ![1, 2].includes(header.readUInt32BE(60))
+  )
+    throw Error("Unsupported backup schema");
+}
 async function backup(root, dest) {
+  checkDatabase(root);
   separate(root, dest);
   const before = await snapshot(root);
   const out = fs.mkdtempSync(path.join(dest, "SmartScan-backup-"));
@@ -55,12 +72,14 @@ async function restore(root, from) {
   separate(source, root);
   const check = path.join(from, "backup.json");
   if (
+    !fs.lstatSync(check).isFile() ||
     fs.lstatSync(check).size > 32 * 1024 * 1024 ||
     !fs.statSync(path.join(source, "projects.sqlite")).isFile()
   )
     throw Error("Invalid backup");
   const expected = fs.readFileSync(check, "utf8");
   if ((await snapshot(source)) !== expected) throw Error("Invalid manifest");
+  checkDatabase(source);
   const staging = fs.mkdtempSync(path.join(path.dirname(root), "restore-"));
   const fresh = path.join(staging, "library"),
     old = path.join(staging, "previous");

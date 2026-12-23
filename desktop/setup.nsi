@@ -8,7 +8,7 @@ RequestExecutionLevel user
 Name "${PRODUCT}"
 OutFile "..\dist\SmartScan-${VERSION}-Windows-x64-Full-Offline-Setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\SmartScan-${VERSION}"
-SetCompressor /SOLID lzma
+SetCompressor zlib
 CRCCheck force
 Icon "..\build\SmartScan\resources\app\icon.ico"
 !define MUI_ABORTWARNING
