@@ -1,3 +1,4 @@
+import { Batch } from "./Batch";
 import { recognize, normalize } from "./ocr";
 import { encode, exportPdf } from "./export";
 import { modes, type Mode } from "./tone";
@@ -37,6 +38,7 @@ function Preview({ page }: { page: Page }) {
 export function Workspace({ route, title }: { route: string; title: string }) {
   const [lang, language] = useState("eng"),
     [percent, progress] = useState<number | null>(null);
+  const [selected, choose] = useState<string[]>([]);
   const [items, set] = useState<Doc[]>([]),
     [pos, select] = useState(0),
     [busy, lock] = useState(false),
@@ -46,7 +48,8 @@ export function Workspace({ route, title }: { route: string; title: string }) {
     [future, redo] = useState<Doc[]>([]);
   const input = useRef<HTMLInputElement>(null),
     camera = useRef<HTMLInputElement>(null);
-  const doc = items.find((d) => route === "#/editor/" + d.id);
+  const chosen = items.filter((d) => selected.includes(d.id));
+  const doc = items.find((d) => route.split("/")[2] === d.id);
   const i = Math.min(pos, (doc?.pages.length ?? 1) - 1),
     p = doc?.pages[i];
   async function run(fn: () => Promise<void>) {
@@ -83,7 +86,7 @@ export function Workspace({ route, title }: { route: string; title: string }) {
     void run(refresh);
   }, []);
   useEffect(() => {
-    select(0);
+    select(Math.max(0, Number.parseInt(route.split("/")[3]) || 0));
     undo([]);
     redo([]);
   }, [route]);
@@ -515,6 +518,7 @@ export function Workspace({ route, title }: { route: string; title: string }) {
               onChange={(e) => search(e.target.value)}
             />
           </div>
+          {chosen.length > 0 && <Batch docs={chosen} />}
           {items
             .filter((d) =>
               normalize(
@@ -523,6 +527,26 @@ export function Workspace({ route, title }: { route: string; title: string }) {
             )
             .map((d) => (
               <section className="item" key={d.id}>
+                <input
+                  type="checkbox"
+                  aria-label={"Select " + d.name}
+                  checked={selected.includes(d.id)}
+                  onChange={(e) =>
+                    choose(
+                      e.target.checked
+                        ? [...selected, d.id]
+                        : selected.filter((id) => id !== d.id),
+                    )
+                  }
+                />
+                {normalize(query) &&
+                  d.pages.map((v, j) =>
+                    normalize(v.ocr?.text ?? "").includes(normalize(query)) ? (
+                      <a key={v.id} href={"#/editor/" + d.id + "/" + j}>
+                        Match on page {j + 1}
+                      </a>
+                    ) : null,
+                  )}
                 <a href={"#/editor/" + d.id}>{d.name}</a>
                 <small>
                   {d.pages.length} pages ·{" "}

@@ -143,3 +143,21 @@ for (const [lang, word] of [
     await expect(page.getByLabel("Recognized text")).toHaveCount(0);
     expect(external).toEqual([]);
   });
+test("batch archive has both documents", async ({ page }) => {
+  await page.goto("./");
+  for (const f of ["ara", "fra"]) {
+    await page
+      .locator("input[multiple]")
+      .setInputFiles("../desktop/fixtures/" + f + ".png");
+    await expect(page.locator("canvas")).toBeVisible();
+    await page.getByText("Library", { exact: true }).click();
+    await page.getByLabel("Select " + f + ".png").check();
+  }
+  const promise = page.waitForEvent("download");
+  await page.getByText("Export 2 selected as ZIP").click();
+  const { unzipSync } = await import("fflate");
+  const { readFile } = await import("node:fs/promises");
+  expect(
+    Object.keys(unzipSync(await readFile(await (await promise).path()))),
+  ).toHaveLength(2);
+});
