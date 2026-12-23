@@ -50,11 +50,21 @@ def analyze(rgb: np.ndarray) -> tuple[dict[str, float], np.ndarray]:
 
 
 def compare(
-    source: np.ndarray, result: np.ndarray, binary: bool, color: bool
+    source: np.ndarray,
+    result: np.ndarray,
+    binary: bool,
+    color: bool,
+    local_ink: bool = False,
 ) -> tuple[dict[str, float], list[str]]:
     a, b = resize(source, 1000), resize(result, 1000)
     x, y = gray(a), gray(b)
-    ink = cv2.subtract(illumination(x), x) > 16
+    if local_ink:
+        # A one-sided illumination step is not ink. Still validate its edges below.
+        k = max(5, round(min(x.shape) * 0.04) | 1)
+        closed = cv2.morphologyEx(x, cv2.MORPH_CLOSE, np.ones((k, k), np.uint8))
+        ink = cv2.subtract(closed, x) > 10
+    else:
+        ink = cv2.subtract(illumination(x), x) > 16
     retained = cv2.subtract(illumination(y), y) > 6
     edges = cv2.Canny(x, 40, 100) > 0
     nearby = cv2.dilate(cv2.Canny(y, 25, 70), np.ones((3, 3), np.uint8)) > 0
@@ -100,3 +110,34 @@ def compare(
     elif np.mean(y < 128) > 0.75:
         risks.append("Excessive binary ink coverage")
     return metrics, risks
+
+
+def paper_light(rgb: np.ndarray, smooth: np.ndarray) -> np.ndarray:
+    """Recover abrupt shadow transitions without tracking thin ink."""
+    sample = gray(resize(rgb, 800))
+    k = max(5, round(min(sample.shape) * 0.04) | 1)
+    closed = cv2.morphologyEx(sample, cv2.MORPH_CLOSE, np.ones((k, k), np.uint8))
+    # Use a sharp estimate at a step edge and keep smooth gradients elsewhere.
+    step = cv2.absdiff(closed, smooth)
+    return np.where(step >= 4, closed, smooth)
+
+
+def bend(rgb: np.ndarray) -> float:
+    """Median deviation of long horizontal ink runs from their chords."""
+    sample = gray(resize(rgb, 800))
+    h, w = sample.shape
+    ink = cv2.threshold(sample, 0, 255, cv2.THRESH_BINARY_INV | cv2.THRESH_OTSU)[1]
+    joined = cv2.morphologyEx(
+        ink, cv2.MORPH_CLOSE, np.ones((5, max(5, w // 8)), np.uint8)
+    )
+    contours, _ = cv2.findContours(joined, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    offsets = []
+    for c in sorted(contours, key=cv2.contourArea, reverse=True)[:48]:
+        x, y, width, height = cv2.boundingRect(c)
+        if width < w * 0.32 or height > h * 0.16:
+            continue
+        strips = np.array_split(joined[y : y + height, x : x + width], 5, axis=1)
+        if all(s.any() for s in strips):
+            ys = [float(np.median(np.nonzero(s)[0])) for s in strips]
+            offsets.append((ys[2] - (ys[0] + ys[-1]) / 2) / h)
+    return abs(float(np.median(offsets))) if len(offsets) >= 3 else 0

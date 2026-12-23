@@ -5,7 +5,17 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 type Preset = Literal[
-    "original", "auto", "magic_color", "grayscale", "black_white", "photo"
+    "original",
+    "auto",
+    "magic_color",
+    "grayscale",
+    "black_white",
+    "photo",
+    "optical",
+    "official",
+    "book",
+    "receipt",
+    "high_contrast",
 ]
 type Rect = tuple[int, int, int, int]
 Strength = Annotated[float, Field(ge=0, le=1)]
@@ -49,7 +59,12 @@ class Enhancement(BaseModel):
         return value
 
 
+PAPER_MODES = {"optical", "official", "book", "receipt", "high_contrast"}
+
+
 class Assessment(BaseModel):
+    route: str = "standard"
+    reasons: list[str] = []
     effective: Enhancement
     applied: list[str] = []
     skipped: list[str] = []
@@ -82,8 +97,24 @@ def resolve(
         "sharpness": 0.15,
         "denoise": 0.1 if metrics["noise"] > 1 else 0,
     }
+    if preset in PAPER_MODES:
+        official = preset == "official"
+        values.update(
+            shadow_strength=(0.58 if official else 0.86)
+            if metrics["shadow"] > 0.035
+            else 0,
+            whitening=0 if official or preset == "book" else 0.22,
+            white_balance=0,
+            contrast=0.16 if preset == "high_contrast" else 0.0,
+            sharpness=0 if official else 0.08,
+            denoise=0 if official or preset == "receipt" else values["denoise"],
+        )
     values.update(req.model_dump(exclude_none=True))
     values["preset"] = preset
+    if preset in PAPER_MODES:
+        values.update(preserve_colors=True, quality_validation=True)
+        if preset in {"official", "book", "receipt"}:
+            values.update(trim_whitespace=False, manual_trim=None, relative_trim=None)
     if photo or unsafe:
         values.update(
             shadow_strength=0,

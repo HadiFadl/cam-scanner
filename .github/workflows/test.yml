@@ -19,6 +19,7 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: frontend/package-lock.json
+      - run: uv export --locked --no-dev --no-emit-project --format cyclonedx1.5 -o python.cdx.json
       - run: npm ci
         working-directory: frontend
       - run: npm run lint && npm test && npm run build
@@ -26,4 +27,6 @@ jobs:
       - run: npx playwright install --with-deps chromium
         working-directory: frontend
       - run: npm run e2e
+        working-directory: frontend
+      - run: npm audit --omit=dev --audit-level=high
         working-directory: frontend

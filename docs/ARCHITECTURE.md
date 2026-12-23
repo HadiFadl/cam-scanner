@@ -154,3 +154,7 @@ The version 1 → 2 SQLite migration adds recognition (one JSON result, proof PN
 A batch schedules its sequential loop on the existing bounded pool and calls the ordinary worker for each job. Status derives from item states so startup interruption recovery uses the same mechanism. Downloads use stored validated outputs. ZIP or combined packaging runs in the same pool. No broker, independent scheduler, database server or external recognition endpoint is required.
 
 [Recognition](OCR.md) · [PDF layer placement](SEARCHABLE_PDF.md) · [Index lifecycle](SEARCH.md) · [Batch behavior](BATCH_PROCESSING.md)
+
+## Phase 7
+
+[Vision routing](COMPUTER_VISION.md) extends existing page settings and reports without a database migration. Both CLI parsers derive presets from the same type. The worker translates saved controls into the scanner and PDF plan. A preview can return review-only boundaries in normalized image coordinates. Selecting one only changes the draft until Apply crop. New preview lookups use engine-7.0. OCR still uses the final raster placement. [Optional segmentation](AI_MODELS.md) is isolated from normal execution.

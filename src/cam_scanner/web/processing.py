@@ -8,6 +8,7 @@ import numpy as np
 from PIL import Image
 
 from ..engine import DEFAULTS, _photo, resized
+from ..geometry import order
 from ..models import Options
 from ..pdf.analysis import Source, inventory, render
 from ..pdf.export import export
@@ -90,7 +91,7 @@ def preview(src: Path, page: dict, edge: int, folder: Path) -> dict:
     info = page["info"]
     key = sha256(
         json.dumps(
-            [info["checksum"], page["idx"], page["settings"], edge, "engine-5.1"],
+            [info["checksum"], page["idx"], page["settings"], edge, "engine-7.0"],
             sort_keys=True,
         ).encode()
     ).hexdigest()
@@ -133,6 +134,23 @@ def preview(src: Path, page: dict, edge: int, folder: Path) -> dict:
                 if edit.rotation:
                     before = before.rotate(-edit.rotation, expand=True)
                     out = out.rotate(-edit.rotation, expand=True)
+                if report.review_required and not report.selected:
+                    alternatives = []
+                    for candidate in report.candidates[:4]:
+                        points = np.array(candidate.corners)
+                        points += (points - points.mean(axis=0)) * 0.03
+                        normalized = (points / (np.array(image.size) - 1)).clip(0, 1)
+                        try:
+                            order(normalized, (1001, 1001), True)
+                        except ValueError:
+                            continue
+                        alternatives.append(
+                            {"points": normalized.tolist(), "score": candidate.score}
+                        )
+                    if alternatives:
+                        log["boundaries"] = alternatives
+                        if len(alternatives) == 1:
+                            log["suggestion"] = alternatives[0]["points"]
                 if report.selected:
                     log["normalized"] = (
                         np.array(report.selected) / (np.array(image.size) - 1)

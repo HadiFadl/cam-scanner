@@ -112,3 +112,9 @@ Implemented on `phase-6-ocr` after Phase 5 reached main at 9934863. Pending revi
 ### Optional ArabicOCR package
 
 Verified locked installation of ArabicOcr 1.1.6, callable import and dependency compatibility on Linux. Ruff checks and 214 Python tests passed. No EasyOCR models were downloaded or tested. See [installation](OCR_LANGUAGES.md#optional-arabicocr-library).
+
+## Phase 7 — vision and preservation
+
+Phase 6 including ArabicOCR reached main at e05acaa. The phase-7-vision branch adds Optical Scan, Official Document, Receipt Scan, Book Scan, High Contrast Text, reviewable boundaries, quality reports, bounded recoloring, symlink checks and a disabled-by-default segmentation interface.
+
+Linux passed 226 Python tests, 10 frontend tests, 25 Chromium scenarios, lint and production build. [520 synthetic measurements](BENCHMARKS.md) and [visual review](QUALITY_ASSURANCE.md) are recorded. Physical scanner comparison and trained dewarping remain unverified. Packaging is pending [release checks](KNOWN_LIMITATIONS.md).

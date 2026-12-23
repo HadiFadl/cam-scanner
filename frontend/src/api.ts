@@ -59,9 +59,19 @@ export type Page = {
     uncut?: Point;
     dimensions: Point;
     normalized?: Point[];
+    suggestion?: Point[];
+    boundaries?: { points: Point[]; score: number }[];
     confidence?: number;
     review_required?: boolean;
-    enhancement?: { cropped?: number[]; proposed?: number[] };
+    enhancement?: {
+      route?: string;
+      reasons?: string[];
+      before?: Record<string, number>;
+      after?: Record<string, number>;
+      fallback?: string[];
+      cropped?: number[];
+      proposed?: number[];
+    };
   };
 };
 export type Project = {
@@ -100,6 +110,11 @@ export const presets = {
   grayscale: "Grayscale",
   black_white: "Black & White",
   photo: "Photo Enhance",
+  optical: "Optical Scan",
+  official: "Official Document",
+  receipt: "Receipt Scan",
+  book: "Book Scan",
+  high_contrast: "High Contrast Text",
 };
 export const profiles = {
   balanced: "Balanced",

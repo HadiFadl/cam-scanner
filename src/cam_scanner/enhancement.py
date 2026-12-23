@@ -9,8 +9,8 @@ import numpy as np
 from . import photometry as ops
 from .detection import Debug
 from .models import Report, Transform
-from .presets import Assessment, resolve
-from .quality import analyze, chroma, compare, gray
+from .presets import PAPER_MODES, Assessment, resolve
+from .quality import analyze, bend, chroma, compare, gray, paper_light
 from .whitespace import content_mask, propose
 
 
@@ -42,6 +42,37 @@ def enhance(rgb: np.ndarray, r: Report, debug: Debug = None) -> np.ndarray:
         )
     a = Assessment(effective=cfg, before=before)
     r.enhancement = a
+    paper = cfg.preset in PAPER_MODES
+    if protected:
+        a.route = "natural photo"
+        a.reasons.append("Photographic protection")
+    elif paper:
+        a.route = cfg.preset.replace("_", " ")
+        a.reasons.append("User preset with mandatory color and detail checks")
+        if unsafe or (before["ink"] < 0.001 and before["graphics"] < 0.001):
+            a.route = "unchanged"
+            a.reasons.append("Uncertain paper or no reliable ink")
+            a.fallback.append("Kept enhancement input")
+            a.after = before.copy()
+            r.warnings.append("Uncertain paper or blank page. Original tones retained.")
+            r.review_required = True
+            r.status = "review"
+            return rgb
+        if cfg.shadow_strength:
+            field = paper_light(rgb, field)
+            a.reasons.append("Edge-aware lighting correction")
+        if cfg.preset == "book":
+            a.before["bend"] = bend(rgb)
+            if a.before["bend"] > 0.005:
+                r.warnings.append("Possible curved text lines. Inspect the gutter.")
+            r.warnings.append(
+                "No verified dewarping model. Geometry retained. Flatten the page and recapture if text curves."
+            )
+            a.skipped.append("dewarping")
+        if before["blur"] > 0.8:
+            r.warnings.append("Low detail. Refocus and hold the camera steady.")
+    else:
+        a.route = cfg.preset
     a.timings_ms["analysis"] = (perf_counter() - start) * 1000
     if debug:
         debug("enhancement-input", rgb)
@@ -78,6 +109,7 @@ def enhance(rgb: np.ndarray, r: Report, debug: Debug = None) -> np.ndarray:
     base = gray(rgb)
     needs_mask = (
         debug
+        or cfg.preset == "official"
         or cfg.whitening
         or cfg.white_balance
         or cfg.trim_whitespace
@@ -152,9 +184,21 @@ def enhance(rgb: np.ndarray, r: Report, debug: Debug = None) -> np.ndarray:
             ),
         )
     tick = perf_counter()
+    if paper and result is not rgb:
+        # Preserve colored, faint and fine official marks at native resolution.
+        for top in range(0, len(rgb), 256):
+            rows = slice(top, top + 256)
+            lock = chroma(rgb[rows]) >= 12
+            if cfg.preset == "official":
+                lock |= mask[rows] != 0
+            cv2.copyTo(rgb[rows], lock.astype(np.uint8), result[rows])
     a.after = analyze(result)[0] if result is not rgb else before.copy()
-    if cfg.quality_validation and result is not rgb:
-        a.preservation, risks = compare(rgb, result, binary, not mono)
+    if cfg.quality_validation and (paper or result is not rgb):
+        a.preservation, risks = compare(rgb, result, binary, not mono, local_ink=paper)
+        if paper and (
+            a.preservation["foreground"] < 0.985 or a.preservation["edges"] < 0.96
+        ):
+            risks.append("Fine detail at risk. Review the original.")
         if not binary and a.after["noise"] > max(5, before["noise"] * 2):
             risks.append("Noise amplified")
         if not protected and not binary and a.after["shadow"] > before["shadow"] + 0.12:

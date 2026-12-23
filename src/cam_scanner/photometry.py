@@ -102,9 +102,17 @@ def binary(y: np.ndarray, cfg: Enhancement) -> np.ndarray:
 def recolor(
     rgb: np.ndarray, y: np.ndarray, updated: np.ndarray, preserve: bool
 ) -> np.ndarray:
-    delta = cv2.subtract(updated, y, dtype=cv2.CV_16S)
-    if preserve:
-        from .quality import chroma
+    from .quality import chroma
 
-        delta[chroma(rgb) > 20] = 0
-    return cv2.merge([cv2.add(c, delta, dtype=cv2.CV_8U) for c in cv2.split(rgb)])
+    # The pointwise operation has no halo. Limit temporary channel copies to a strip.
+    out = np.empty_like(rgb)
+    for top in range(0, len(y), 256):
+        rows = slice(top, top + 256)
+        delta = cv2.subtract(updated[rows], y[rows], dtype=cv2.CV_16S)
+        if preserve:
+            delta[chroma(rgb[rows]) > 20] = 0
+        cv2.merge(
+            [cv2.add(c, delta, dtype=cv2.CV_8U) for c in cv2.split(rgb[rows])],
+            out[rows],
+        )
+    return out

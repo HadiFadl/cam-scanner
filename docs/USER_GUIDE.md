@@ -19,3 +19,12 @@ Use Ctrl (Cmd on macOS) with O to import, S to flush pending settings, E to expo
 Select **Text** in the editor, choose all languages present and run recognition. Use the word boxes to check the transcript. The score is an estimate. Read the [recognition guide](OCR.md) for page selection, copy and text downloads. Use the library search box for indexed phrases or the search below the recognition image for the current document. An unindexed page may contain the term even if no match appears.
 
 Choose **Searchable PDF** in Export to create a selectable copy. Enable the TXT option for a ZIP with both documents. Open **Batches** from the library to import a set of separate files, save a profile or process existing documents. [Batch instructions](BATCH_PROCESSING.md) cover partial failures and retry.
+
+## Review a difficult scan
+
+1. Import the page. For a camera photo choose Auto Scan. If the page needs review, open Crop, choose a boundary and check all four handles before Apply crop. Use Full image if the proposal misses a mark.
+2. Choose Optical Scan and open Quality and processing. Compare the aligned before and after. Reduce Shadow removal for halos. Recapture clipped highlights or severe blur.
+3. Choose Official Document for stamps, Receipt Scan for long paper, Book Scan for a dark gutter, or Photo Enhance for a portrait. Flatten curved pages before capture. These modes cannot recover obscured text.
+4. Check marginal writing, export and reopen. Choose searchable PDF only with the required local language packs. Leave native digital pages intact.
+
+[Examples](QUALITY_ASSURANCE.md)

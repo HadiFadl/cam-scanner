@@ -269,7 +269,10 @@ export function Editor({
               [r[0], r[3]],
             ]
           : full
-        : draft.corners || page.result?.normalized || full,
+        : draft.corners ||
+            page.result?.normalized ||
+            page.result?.suggestion ||
+            full,
     );
     if (window.innerWidth <= 950) rail(false);
     trim(internal);
@@ -631,6 +634,17 @@ export function Editor({
                         Boundary uncertain. Check each corner.
                       </p>
                     )}
+                    {!native &&
+                      !margin &&
+                      page.result?.boundaries?.map((b, i) => (
+                        <button
+                          className="outline"
+                          key={i}
+                          onClick={() => plot(b.points)}
+                        >
+                          Boundary {i + 1} · {Math.round(b.score * 100)}% score
+                        </button>
+                      ))}
                     <button onClick={() => plot(full)} className="outline">
                       Full image
                     </button>

@@ -1,12 +1,14 @@
 """Bounded classical detection, independent of output policy."""
 
 from collections.abc import Callable
+from pathlib import Path
 
 import cv2
 import numpy as np
 
 from .geometry import order
 from .models import Candidate, Factors, Options, Size
+from .segmentation import Model, segment
 
 type Debug = Callable[[str, np.ndarray], None] | None
 
@@ -137,7 +139,11 @@ def duplicate(a: Candidate, b: Candidate) -> bool:
 
 
 def detect(
-    rgb: np.ndarray, cfg: Options, debug: Debug = None
+    rgb: np.ndarray,
+    cfg: Options,
+    debug: Debug = None,
+    *,
+    provider: tuple[Model, Path] | None = None,
 ) -> tuple[list[Candidate], bool]:
     small, gray, edges, closed, alternate = preprocess(rgb, cfg, debug)
     h, w = gray.shape
@@ -167,6 +173,48 @@ def detect(
             except ValueError:
                 continue
             candidates.append(evaluate(p, gray, support, scale, name, cfg))
+    # A bright sheet against pale backing may have no usable Canny contour.
+    # Never use this weaker path to authorize a crop.
+    if not candidates and min(w, h) >= 128:
+        proposals = []
+        border = np.concatenate((gray[0], gray[-1], gray[:, 0], gray[:, -1]))
+        floor = float(np.median(border))
+        ceiling = float(np.percentile(gray, 90))
+        if 110 < floor < ceiling - 7 and ceiling > 175:
+            _, paper = cv2.threshold(
+                gray, (floor + ceiling) / 2, 255, cv2.THRESH_BINARY
+            )
+            paper = cv2.morphologyEx(paper, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+            proposals.append(("paper", paper))
+        if provider and not proposals:
+            mask = segment(*provider, small)
+            if mask is not None:
+                proposals.append(("model", mask))
+        for path, paper in proposals:
+            if debug:
+                debug(path + "-proposal", paper)
+            contours, _ = cv2.findContours(
+                paper, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE
+            )
+            for contour in sorted(contours, key=cv2.contourArea, reverse=True)[:4]:
+                q = cv2.approxPolyDP(
+                    contour, 0.016 * cv2.arcLength(contour, True), True
+                )
+                if (
+                    len(q) != 4
+                    or not cfg.min_area <= cv2.contourArea(q) / (w * h) <= cfg.max_area
+                ):
+                    continue
+                try:
+                    p = order(q[:, 0], (w, h))
+                except ValueError:
+                    continue
+                candidate = evaluate(p, gray, support, scale, path, cfg)
+                if candidate.components.content >= 0.65:
+                    candidate.risks.append(
+                        "Uncertain page. Check the suggested corners in Crop."
+                    )
+                    candidates.append(candidate)
     unique = []
     for c in sorted(candidates, key=lambda c: c.score, reverse=True):
         if not any(duplicate(c, other) for other in unique):

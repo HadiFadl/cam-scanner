@@ -8,3 +8,7 @@
 6. Local Tesseract OCR, searchable PDFs, FTS5 and persistent batch jobs — implemented. See OCR_BENCHMARKS.md for evidence and limitations.
 7. Quality benchmarks, security hardening and optimization.
 8. Packaging, dependency license review and Docker deployment.
+
+## Phase 8 readiness
+
+The Phase 7 branch is ready for review. Before installer distribution validate real scanner pairs and physical books, address multilingual reading order, isolate native parsers, bound disk and worker memory, resolve binary license notices and run clean Windows and macOS installs with signed packages and rollback checks.

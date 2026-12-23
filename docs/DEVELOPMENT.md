@@ -64,3 +64,24 @@ CAPTURE=6 npm run e2e
 ```
 
 CAPTURE=6 updates only the Phase 6 synthetic captures. See [benchmarks](OCR_BENCHMARKS.md) for the independent recognition and batch commands. The Windows and macOS dependency recipes have not been run here.
+
+## Phase 7 validation on Linux
+
+Use Python 3.12 via uv, Node 24 and npm. The following assumes Ubuntu and an installed Chromium at /usr/bin/chromium. Otherwise install the matching Playwright browser and omit CHROME_PATH.
+
+```sh
+sudo apt-get update
+sudo apt-get install -y tesseract-ocr tesseract-ocr-eng tesseract-ocr-ara tesseract-ocr-fra tesseract-ocr-osd poppler-utils fonts-dejavu-core
+uv sync --locked --python 3.12
+uv run --locked ruff check
+uv run --locked ruff format --check
+uv run --locked pytest -q
+(cd frontend && npm ci && npm run lint && npm test && npm run build && CHROME_PATH=/usr/bin/chromium npm run e2e)
+uv run --locked python -m benchmarks.run
+uv run --locked python -m benchmarks.vision auto
+uv run --locked python -m benchmarks.vision optical
+uv run --locked python -m benchmarks.recognition
+./scripts/start-dev.sh
+```
+
+Use an empty output location for auto.json and optical.json. The benchmark refuses to replace them. Both commands use the current detector. To reproduce the historical detector use the same benchmarks/vision.py on e05acaa with auto. CAPTURE=7 on the browser test refreshes Phase 7 screenshots. See [measurements](BENCHMARKS.md).

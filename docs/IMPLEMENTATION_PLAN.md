@@ -33,3 +33,7 @@ Before Phase 6, extend fixtures to cover larger mixed-content books and low-cont
 ## Phase 6 verification and Phase 7 handoff
 
 Gate recognition on model discovery and real multilingual fixtures. Verify invisible layer positioning independently of visible rendering. Migrate project stores in place, test indexing and deletion atomically, then exercise mixed-document jobs, retry and restart. See [results](PROGRESS.md). Phase 7 should add a licensed real-world evaluation corpus, improve complex reading order and Arabic viewer compatibility, enforce per-worker resource ceilings and exercise crash recovery under disk pressure.
+
+## Phase 7 checkpoint
+
+Measured the Phase 6 baseline, prioritized weak boundaries and uneven lighting, added conservative presets, validated PDF and OCR workflows, then profiled and visually reviewed [results](BENCHMARKS.md). Real reference pairs, calibrated curvature correction and model qualification remain open.

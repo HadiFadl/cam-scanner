@@ -4,8 +4,10 @@ import os
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import get_args
 
 from ..pdf.analysis import inventory
+from ..presets import Preset
 from ..web.batches import apply, presets
 from ..web.processing import final
 from ..web.recognition import search
@@ -47,14 +49,7 @@ def main() -> int:
     parser.add_argument("--profile", choices=options, default="saved")
     parser.add_argument(
         "--preset",
-        choices=[
-            "original",
-            "auto",
-            "magic_color",
-            "photo",
-            "grayscale",
-            "black_white",
-        ],
+        choices=get_args(Preset.__value__),
     )
     args = parser.parse_args(sys.argv[2:])
     paths = []

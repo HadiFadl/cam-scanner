@@ -2,6 +2,19 @@
 
 Local, CPU-only scanning for JPEG, PNG and PDF. Use the browser editor or the standalone Python CLI. Processing stays on this computer.
 
+## Optical Scan and protected paper modes
+
+Use Auto Scan to review camera geometry, then Optical Scan for uneven lighting. Official Document protects markings. Book Scan reduces gutter shading while keeping curves intact. Receipt Scan retains full margins. High Contrast Text keeps color. The existing Photo Enhance route protects portraits.
+
+```sh
+uv run --locked cam-scanner page.png enhanced --document-type scan --preset optical
+uv run --locked cam-scanner scan page.png --preset optical --ocr --languages eng+ara+fra --output searchable.pdf
+```
+
+[Guide](docs/USER_GUIDE.md) · [Setup and tests](docs/DEVELOPMENT.md#phase-7-validation-on-linux) · [Vision](docs/COMPUTER_VISION.md) · [Screenshots](docs/QUALITY_ASSURANCE.md) · [Benchmarks](docs/BENCHMARKS.md) · [Limitations](docs/KNOWN_LIMITATIONS.md)
+
+![Optical Scan comparison on a synthetic page](docs/screenshots/vision-shadow.png)
+
 ## Recognition and searchable output
 
 SmartScan supports local English, Arabic and French OCR, multilingual text inspection, indexed search and reusable batch profiles. Install [Tesseract and the language packs](docs/OCR_LANGUAGES.md) before using recognition. The launcher does not fetch them. In the editor select **Text** to recognize and index a page, or **Export → Searchable PDF** to produce a searchable copy directly.

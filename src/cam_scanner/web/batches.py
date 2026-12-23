@@ -65,6 +65,9 @@ def presets() -> dict[str, Profile]:
 
     return {
         "saved": Profile(name="Saved page settings"),
+        "optical": profile("Optical Scan", "optical"),
+        "book": profile("Book Scan", "book"),
+        "long_receipt": profile("Receipt Scan", "receipt"),
         "standard": profile("Standard Document Scan", "auto", detect=True),
         "searchable_office": profile(
             "Searchable Office Document", "magic_color", ocr=True, detect=True

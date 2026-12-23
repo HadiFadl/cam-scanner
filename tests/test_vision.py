@@ -1,0 +1,132 @@
+import subprocess
+from hashlib import sha256
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+from PIL import Image
+
+from benchmarks.enhancement import fixture, measure
+from benchmarks.run import iou
+from benchmarks.scenes import scene
+from benchmarks.vision import page
+from cam_scanner import segmentation
+from cam_scanner.detection import detect
+from cam_scanner.models import Options
+from cam_scanner.presets import Enhancement
+from cam_scanner.scanner import scan
+from cam_scanner.web.storage import init
+
+
+def apply(im, mode, **kw):
+    original = im.tobytes()
+    out, r = scan(
+        im, Options(document_type="scan", enhancement=Enhancement(preset=mode, **kw))
+    )
+    assert im.tobytes() == original and r.errors == [] and out.size == im.size
+    return np.asarray(out), r
+
+
+@pytest.mark.parametrize("case", ["soft", "hard", "gradient"])
+def test_optical(case):
+    ref, a = fixture(case)
+    im = Image.fromarray(a)
+    out, r = apply(im, "optical", preserve_colors=False, quality_validation=False)
+    old, _ = apply(im, "auto")
+    assert not r.enhancement.fallback
+    assert measure(ref, out)[0] < 0.65 * measure(ref, old)[0]
+    color = np.ptp(a, axis=2) >= 12
+    assert np.array_equal(out[color], a[color])
+    assert measure(ref, out)[2] >= 99.9
+
+
+def test_official_and_receipt():
+    for kind in ["official", "receipt"]:
+        im = page(kind)
+        a = np.asarray(im)
+        out, r = apply(im, kind, trim_whitespace=True, shadow_strength=0.55)
+        assert not r.enhancement.effective.trim_whitespace
+        if kind == "official":
+            marked = np.any(a != a[0, 0], axis=2)
+            assert np.array_equal(out[marked], a[marked])
+        else:
+            assert out[-35:].min() < 150
+        assert not r.enhancement.fallback
+
+
+def test_book():
+    _, r = apply(page("book"), "book")
+    assert r.enhancement.before["bend"] > 0.005
+    assert "dewarping" in r.enhancement.skipped
+    assert any("curved" in w for w in r.warnings)
+    assert np.allclose(r.cumulative.forward, np.eye(3))
+
+
+@pytest.mark.parametrize(
+    "im",
+    [
+        Image.new("RGB", (400, 500), "white"),
+        page("portrait"),
+        Image.fromarray(fixture("colored")[1]),
+    ],
+)
+def test_uncertain_paper(im):
+    out, r = apply(im, "optical")
+    assert np.array_equal(out, np.asarray(im))
+    assert r.review_required and r.enhancement.fallback
+
+
+@pytest.mark.parametrize("level", [222, 233])
+def test_review_only(level):
+    im, p = scene(3, background=level)
+    out, r = scan(im)
+    assert out.tobytes() == im.tobytes() and r.review_required and not r.perspective
+    assert iou(p, np.float32(r.candidates[0].corners)) > 0.98
+    assert r.candidates[0].risks
+
+
+def test_storage_links(tmp_path):
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    root = tmp_path / "doc"
+    root.mkdir()
+    (root / ".smartscan-tmp").symlink_to(outside, target_is_directory=True)
+    with pytest.raises(RuntimeError, match="Symbolic"):
+        init(root)
+    assert not list(outside.iterdir())
+
+
+def test_model_rejection(tmp_path, monkeypatch):
+    p = tmp_path / "test.onnx"
+    model = segmentation.Model(
+        identifier="fixture",
+        version="1",
+        source="test",
+        license="test",
+        weight_license="test",
+        download="none",
+        checksum=sha256(b"test").hexdigest(),
+        edge=128,
+        limitations="test",
+    )
+    p.write_bytes(b"test")
+    assert segmentation.verified(model, p) is None
+    monkeypatch.setattr(segmentation, "MANIFEST", (model,))
+    assert segmentation.verified(model, p) == b"test"
+    q = tmp_path / "link.onnx"
+    q.symlink_to(p)
+    assert segmentation.verified(model, q) is None
+    p.write_bytes(b"unapproved")
+    assert segmentation.verified(model, p) is None
+    p.write_bytes(b"test")
+    rgb = np.full((300, 300, 3), 220, np.uint8)
+
+    def timeout(*args, **kw):
+        raise subprocess.TimeoutExpired("inference", 1)
+
+    monkeypatch.setattr(subprocess, "run", timeout)
+    assert detect(rgb, Options(), provider=(model, p)) == detect(rgb, Options())
+    monkeypatch.setattr(
+        subprocess, "run", lambda *a, **kw: SimpleNamespace(stdout=b"x" * 128**2)
+    )
+    assert segmentation.segment(model, p, rgb) is None

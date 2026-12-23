@@ -4,13 +4,14 @@ import logging
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import get_args
 
 import numpy as np
 from PIL import Image
 
 from .engine import Settings, ingest, resized
 from .models import Options
-from .presets import Enhancement
+from .presets import Enhancement, Preset
 from .scanner import scan
 
 
@@ -60,14 +61,7 @@ def main() -> int:
         parser.add_argument("--" + name, type=float)
     parser.add_argument(
         "--preset",
-        choices=[
-            "original",
-            "auto",
-            "magic_color",
-            "grayscale",
-            "black_white",
-            "photo",
-        ],
+        choices=get_args(Preset.__value__),
     )
     for name in (
         "brightness",

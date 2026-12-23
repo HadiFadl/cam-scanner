@@ -1,4 +1,9 @@
 import {
+  BookOpen,
+  Receipt,
+  ShieldCheck,
+  Scan,
+  Type,
   Aperture,
   FileText,
   ScanLine,
@@ -47,6 +52,9 @@ export function Controls({
   reset,
 }: Props) {
   const e = s.enhancement,
+    report = page.result?.enhancement,
+    fixedMargins = ["book", "receipt", "official"].includes(e.preset),
+    guarded = fixedMargins || ["optical", "high_contrast"].includes(e.preset),
     photo = e.preset === "photo",
     native = page.info.native && !s.rasterize;
   const update = (v: Partial<Enhancement>) =>
@@ -154,6 +162,11 @@ export function Controls({
                 Aperture,
                 Contrast,
                 ScanLine,
+                Scan,
+                ShieldCheck,
+                Receipt,
+                BookOpen,
+                Type,
               ][i];
               return (
                 <button
@@ -176,9 +189,22 @@ export function Controls({
                       enhancement: {
                         ...e,
                         preset: k,
-                        trim_whitespace:
-                          k === "photo" ? false : e.trim_whitespace,
-                        relative_trim: k === "photo" ? null : e.relative_trim,
+                        trim_whitespace: [
+                          "photo",
+                          "book",
+                          "official",
+                          "receipt",
+                        ].includes(k)
+                          ? false
+                          : e.trim_whitespace,
+                        relative_trim: [
+                          "photo",
+                          "book",
+                          "official",
+                          "receipt",
+                        ].includes(k)
+                          ? null
+                          : e.relative_trim,
                       },
                     });
                   }}
@@ -189,10 +215,45 @@ export function Controls({
               );
             })}
           </div>
+          {guarded && (
+            <section className="paper-summary" aria-label="Scan quality">
+              <strong>{presets[e.preset as keyof typeof presets]}</strong>
+              <p>
+                Color and fine detail checks on
+                {fixedMargins ? " · Full margins" : ""}
+              </p>
+              {e.preset === "book" && (
+                <p>
+                  No dewarping model installed. Check curved lines and flatten
+                  the page if needed.
+                </p>
+              )}
+              {report?.before && report.after && (
+                <details>
+                  <summary>Quality and processing</summary>
+                  <p>Route · {report.route}</p>
+                  <p>{report.reasons?.join(" · ")}</p>
+                  {["shadow", "contrast", "noise"].map((k) => (
+                    <div key={k} className="row">
+                      <span>{k}</span>
+                      <span>
+                        {report.before?.[k]?.toFixed(2)} →{" "}
+                        {report.after?.[k]?.toFixed(2)}
+                      </span>
+                    </div>
+                  ))}
+                  <p>Local OpenCV · No AI model active</p>
+                </details>
+              )}
+              {report?.fallback?.map((f) => (
+                <p key={f}>{f}</p>
+              ))}
+            </section>
+          )}
           {photo && (
             <p>
-              Photo protection is on. Paper whitening, automatic cropping and
-              trimming are off.
+              Natural Photo protection is on. Paper whitening, automatic
+              cropping and trimming are off.
             </p>
           )}
           <details open>
@@ -206,11 +267,13 @@ export function Controls({
               "denoise",
               "white_balance",
             ].map(slider)}
-            <Toggle
-              label="Preserve colors"
-              value={e.preserve_colors !== false}
-              onChange={(preserve_colors) => update({ preserve_colors })}
-            />
+            {!guarded && (
+              <Toggle
+                label="Preserve colors"
+                value={e.preserve_colors !== false}
+                onChange={(preserve_colors) => update({ preserve_colors })}
+              />
+            )}
             {e.preset === "black_white" && (
               <>
                 <Choice
@@ -285,7 +348,7 @@ export function Controls({
           />
         )}
       </details>
-      {!photo && (
+      {!photo && !fixedMargins && (
         <details open>
           <summary>Page margins</summary>
           <Toggle

@@ -89,6 +89,7 @@ async function shot(p: Page, name: string) {
   ).toBeTruthy();
   if (
     process.env.CAPTURE === "1" ||
+    (process.env.CAPTURE === "7" && /^(vision-|batch-progress)/.test(name)) ||
     (process.env.CAPTURE === "6" && /^(ocr|batch)-/.test(name))
   )
     await p.screenshot({
@@ -485,4 +486,119 @@ test("Review uncertain words", async ({ page: p }) => {
   await expect(p.locator(".uncertain").first()).toBeVisible();
   await p.getByText(/Only low confidence/).click();
   await shot(p, "ocr-review");
+});
+
+for (const [kind, label] of [
+  ["shadow", "Optical Scan"],
+  ["official", "Official Document"],
+  ["receipt", "Receipt Scan"],
+  ["book", "Book Scan"],
+  ["portrait", "Photo Enhance"],
+]) {
+  test("Vision " + kind, async ({ page: p }) => {
+    await p.setViewportSize({ width: 1680, height: 1080 });
+    py(`from benchmarks.vision import page
+page('${kind}',2).save(d/'${kind}.png')`);
+    await open(p, dir + "/" + kind + ".png");
+    await button(p, label).click();
+    await ready(p);
+    const { result } = (await project(p)).pages[0];
+    const e = result.enhancement;
+    expect(e.fallback).toEqual([]);
+    expect(e.effective.trim_whitespace).toBeFalsy();
+    if (kind === "portrait") {
+      expect(e.effective.whitening).toBe(0);
+      await expect(button(p, "Auto Scan")).toBeDisabled();
+    } else {
+      expect(e.preservation.foreground).toBeGreaterThan(0.98);
+      expect(e.preservation.color_error).toBeLessThan(2);
+    }
+    if (kind === "receipt")
+      expect(result.dimensions[1] / result.dimensions[0]).toBeGreaterThan(3.5);
+    if (kind === "book")
+      await expect(p.getByText(/No dewarping model installed/)).toBeVisible();
+    if (kind === "shadow") {
+      expect(e.after.shadow).toBeLessThan(e.before.shadow);
+      await button(p, "Compare").click();
+      await p.getByText("Quality and processing").click();
+    }
+    await shot(p, "vision-" + kind);
+    await download(p);
+  });
+}
+test("Review a pale boundary", async ({ page: p }) => {
+  py(
+    "from benchmarks.scenes import scene;scene(3,background=230)[0].save(d/'pale.png')",
+  );
+  await open(p, dir + "/pale.png");
+  await button(p, "Auto Scan").click();
+  await ready(p);
+  expect((await project(p)).pages[0].result.suggestion).toHaveLength(4);
+  await button(p, "Crop").click();
+  await shot(p, "vision-boundary");
+  await button(p, "Apply crop").click();
+  await ready(p);
+  expect((await project(p)).pages[0].settings.corners).toHaveLength(4);
+  await download(p);
+});
+
+test("Complex background review", async ({ page: p }) => {
+  py(
+    "from benchmarks.scenes import scene;scene(1000,complex_bg=True)[0].save(d/'desk.png')",
+  );
+  await open(p, dir + "/desk.png");
+  await button(p, "Auto Scan").click();
+  await ready(p);
+  const result = (await project(p)).pages[0].result;
+  expect(result.candidates.length).toBeGreaterThan(0);
+  await button(p, "Crop").click();
+  await p.getByRole("button", { name: /Boundary 1 ·/ }).click();
+  await shot(p, "vision-desk");
+  await button(p, "Apply crop").click();
+  await ready(p);
+  const corners = (await project(p)).pages[0].result.normalized;
+  expect(corners).toHaveLength(4);
+  expect(corners[0][0]).toBeGreaterThan(0.1);
+  await download(p);
+});
+
+test("Optical multilingual searchable PDF", async ({ page: p }) => {
+  await article(p, "eng+ara+fra");
+  await button(p, "Optical Scan").click();
+  await ready(p);
+  await recognition(p, "eng+ara+fra");
+  await button(p, "Close").click();
+  const text = await searchable(p);
+  for (const term of ["Invoice", "فاتورة", "école"])
+    expect(text).toContain(term);
+  py(`from benchmarks.recognition import coverage,sample
+image=sample('eng+ara+fra')[0]
+assert coverage(image,dict(words=[],size=image.size),d/'text.pdf')[1]>85`);
+});
+
+test("Batch cancellation and resume", async ({ page: p }) => {
+  test.setTimeout(120000);
+  await p.goto("/#/batches");
+  py(`from benchmarks.recognition import sample
+for i in range(6): sample()[0].save(d/f'stress{i}.png')`);
+  await p
+    .getByLabel("Import batch files")
+    .setInputFiles(
+      Array.from({ length: 6 }, (_, i) => dir + "/stress" + i + ".png"),
+    );
+  await expect(p.getByText("Documents · 6")).toBeVisible({ timeout: 50000 });
+  await expect(p.getByLabel("Import batch files")).toBeEnabled();
+  await p
+    .locator("section")
+    .filter({ hasText: "Processing profile" })
+    .locator("select")
+    .first()
+    .selectOption("searchable_office");
+  await button(p, "Start processing").click();
+  const row = p.locator(".history").first();
+  await row.getByText("Cancel", { exact: true }).click();
+  await expect(row).toContainText("cancelled", { timeout: 30000 });
+  await row.getByText("Retry unfinished").click();
+  await expect(row).toContainText("6 / 6 complete", { timeout: 50000 });
+  await shot(p, "vision-batch");
 });

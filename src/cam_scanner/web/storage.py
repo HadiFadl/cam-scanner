@@ -29,7 +29,10 @@ def db(root: Path, write: bool = False) -> Iterator[sqlite3.Connection]:
 
 def init(root: Path) -> None:
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
-    (root / ".smartscan-tmp").mkdir(exist_ok=True)
+    # Never follow a pre-existing link into a different library during cleanup.
+    if root.is_symlink() or any(p.is_symlink() for p in root.rglob("*")):
+        raise RuntimeError("Symbolic links are not supported in the document library")
+    (root / ".smartscan-tmp").mkdir(mode=0o700, exist_ok=True)
     with db(root) as c:
         c.execute("PRAGMA journal_mode=WAL")
         version = c.execute("PRAGMA user_version").fetchone()[0]

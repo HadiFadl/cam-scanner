@@ -59,7 +59,7 @@ def collect(root: Path, startup: bool = False) -> None:
             raise Problem("Wait for active jobs before cleaning up.", 409)
         if startup:
             shutil.rmtree(root / ".smartscan-tmp", ignore_errors=True)
-            (root / ".smartscan-tmp").mkdir(exist_ok=True)
+            (root / ".smartscan-tmp").mkdir(mode=0o700, exist_ok=True)
         for row in c.execute("SELECT id FROM documents"):
             doc = root / row[0]
             keep = {p["result"]["key"] for p in pages(c, row[0]) if p["result"]}
@@ -135,7 +135,7 @@ def save_settings(c, row: dict, settings: Controls) -> None:
 
 
 def create_app(directory: Path | None = None) -> FastAPI:
-    root = (directory or Path(os.getenv("SMARTSCAN_DATA", "data"))).resolve()
+    root = (directory or Path(os.getenv("SMARTSCAN_DATA", "data"))).absolute()
     limit = int(os.getenv("SMARTSCAN_STORAGE_MB", "4096")) * 1024**2
 
     @asynccontextmanager
@@ -176,7 +176,7 @@ def create_app(directory: Path | None = None) -> FastAPI:
             return error("Missing local request header", 403)
         if request.method in ("POST", "PATCH", "PUT"):
             size = request.headers.get("content-length", "")
-            if not size.isdecimal() or int(size) > 101 * 1024**2:
+            if len(size) > 12 or not size.isdecimal() or int(size) > 101 * 1024**2:
                 return error("Request exceeds the upload limit", 413)
         try:
             response = await call_next(request)
@@ -491,7 +491,7 @@ def create_app(directory: Path | None = None) -> FastAPI:
                 / src["batch"]
                 / f"{src['id']}-{p['idx']}-{'thumb' if kind == 'thumbnail' else 'original'}.png"
             )
-        if not path.is_file():
+        if path.is_symlink() or not path.is_file():
             raise Problem("Missing preview. Reprocess this page.", 404)
         return FileResponse(
             path,
@@ -601,7 +601,7 @@ def create_app(directory: Path | None = None) -> FastAPI:
         info = one(c, "exports", key)
         job = one(c, "jobs", key)
         file = root / job["doc"] / key / "file"
-        if not file.is_file():
+        if file.is_symlink() or not file.is_file():
             raise Problem("Export unavailable", 404)
         return FileResponse(file, filename=info["filename"], media_type=info["mime"])
 
