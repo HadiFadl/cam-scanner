@@ -1,5 +1,6 @@
 """Single-user HTTP boundary. CPU and document parsing stay in worker processes."""
 
+import errno
 import hashlib
 import json
 import logging
@@ -48,6 +49,53 @@ def error(message: str, status: int) -> JSONResponse:
         },
         status_code=status,
     )
+
+
+def request_failure(request: Request, exc: Exception) -> JSONResponse:
+    """Report the failing operation without leaking paths, filenames or request data."""
+    endpoint = request.scope.get("endpoint")
+    operation = {
+        "create": "Create document",
+        "upload": "Import files",
+        "status": "Check import progress",
+        "delete": "Remove document",
+    }.get(getattr(endpoint, "__name__", ""), "Local request")
+    stage = getattr(request.state, "stage", "request")
+    win = getattr(exc, "winerror", None)
+    sql = getattr(exc, "sqlite_errorcode", None)
+    number = getattr(exc, "errno", None)
+    code = type(exc).__name__
+    if isinstance(sql, int):
+        code = f"SQLITE-{sql}"
+    elif isinstance(win, int):
+        code = f"WIN-{win}"
+    elif isinstance(number, int):
+        code = f"OS-{number}"
+    reason = "Restart SmartScan and retry. If this persists, share the error code."
+    status = 503
+    if number == errno.ENOSPC or win in (39, 112) or sql == sqlite3.SQLITE_FULL:
+        reason = "The disk is full. Free space and retry."
+        status = 507
+    elif win in (32, 33) or (
+        isinstance(sql, int)
+        and sql & 255 in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED)
+    ):
+        reason = "The library is locked. Close other copies of SmartScan and retry."
+    elif isinstance(exc, PermissionError) or (
+        isinstance(sql, int) and sql & 255 == sqlite3.SQLITE_READONLY
+    ):
+        reason = "Access denied. Check write permissions for the library shown under Help → Diagnostics."
+    elif win == 206 or number == errno.ENAMETOOLONG:
+        reason = "The library path is too long."
+    elif isinstance(exc, FileNotFoundError):
+        reason = "A required local file or directory is missing. Restart SmartScan."
+    elif isinstance(exc, sqlite3.DatabaseError):
+        reason = "Cannot access the library database. Keep your library and check Help → Diagnostics."
+    detail = f"{stage}:{code}"
+    LOG.error(json.dumps({"event": "request_failed", "detail": detail}))
+    result = error(f"{operation} failed [{detail}]. {reason}", status)
+    result.headers["X-SmartScan-Failure"] = detail
+    return result
 
 
 def prefs(c) -> Prefs:
@@ -136,6 +184,23 @@ def save_settings(c, row: dict, settings: Controls) -> None:
     touch(c, row["doc"])
 
 
+class FrontendFiles(StaticFiles):
+    """Keep executable asset types independent of Windows registry associations."""
+
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        media = {
+            ".js": "text/javascript",
+            ".mjs": "text/javascript",
+            ".css": "text/css",
+            ".html": "text/html",
+            ".woff2": "font/woff2",
+        }.get(Path(path).suffix.lower())
+        if media and isinstance(response, FileResponse) and response.status_code == 200:
+            response.headers["content-type"] = media
+        return response
+
+
 def create_app(
     directory: Path | None = None,
     *,
@@ -167,7 +232,7 @@ def create_app(
 
     app = FastAPI(
         title="SmartScan",
-        version="1.0.0-rc.1",
+        version="1.0.0-rc.3",
         lifespan=lifespan,
         docs_url=None,
         redoc_url=None,
@@ -202,11 +267,8 @@ def create_app(
                 return error("Request exceeds the upload limit", 413)
         try:
             response = await call_next(request)
-        except Exception:  # noqa: BLE001 - sanitize unexpected errors at the HTTP boundary
-            LOG.error(json.dumps({"event": "request_failed"}))
-            return error(
-                "Local operation failed. Check available storage and retry.", 503
-            )
+        except Exception as exc:  # noqa: BLE001 - expose only sanitized codes
+            response = request_failure(request, exc)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
         response.headers["Content-Security-Policy"] = (
@@ -276,7 +338,8 @@ def create_app(
         return {"bytes": usage(root)}
 
     @router.post("/documents", status_code=201)
-    def create(body: Name) -> Project:
+    def create(body: Name, request: Request) -> Project:
+        request.state.stage = "new-db"
         key = uid()
         with db(root, True) as c:
             c.execute(
@@ -289,7 +352,9 @@ def create_app(
                     body.settings.model_dump_json() if body.settings else "{}",
                 ),
             )
+            request.state.stage = "new-folder"
             (root / key).mkdir()
+            request.state.stage = "new-save"
             return Project(**one(c, "documents", key), pages=[])
 
     @router.get("/documents")
@@ -343,6 +408,7 @@ def create_app(
 
     @router.post("/documents/{doc}/files", response_model=Job, status_code=202)
     def upload(
+        request: Request,
         doc: str,
         files: Annotated[list[UploadFile], File()],
         password: Annotated[str | None, Form()] = None,
@@ -350,8 +416,14 @@ def create_app(
         if not 1 <= len(files) <= 100:
             raise Problem("Choose 1–100 files")
         key = uid()
-        folder = root / ".smartscan-tmp" / key
+        request.state.stage = "upload-folder"
+        staging = root / ".smartscan-tmp"
+        staging.mkdir(mode=0o700, exist_ok=True)
+        if staging.is_symlink() or staging.is_junction():
+            raise Problem("Unsafe temporary folder. Check your library settings.", 409)
+        folder = staging / key
         folder.mkdir()
+        request.state.stage = "upload-copy"
         items = []
         try:
             for file in files:
@@ -399,10 +471,13 @@ def create_app(
                         "mime": mime,
                     }
                 )
+            request.state.stage = "upload-size"
             with db(root, True) as c:
                 if usage(root) > limit:
                     raise Problem("Storage full", 507)
+                request.state.stage = "upload-queue"
                 job = queue(c, doc, "import", {"files": items}, key)
+            request.state.stage = "upload-start"
             return submit(job, password)
         except Exception:
             shutil.rmtree(folder, ignore_errors=True)
@@ -630,7 +705,7 @@ def create_app(
     app.include_router(router)
     dist = frontend or Path(__file__).resolve().parents[3] / "frontend" / "dist"
     if dist.is_dir():
-        app.mount("/", StaticFiles(directory=dist, html=True))
+        app.mount("/", FrontendFiles(directory=dist, html=True))
     return app
 
 

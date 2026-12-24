@@ -59,3 +59,27 @@ def test_frozen_dispatch(tmp_path):
         dispatch(b'["unknown", []]')
     with FrozenPool(1) as pool, pytest.raises(ValueError, match="Unknown job"):
         pool.submit(print)
+
+
+@pytest.mark.parametrize(
+    ("suffix", "expected"),
+    [(".js", "text/javascript"), (".css", "text/css"), (".woff2", "font/woff2")],
+)
+def test_desktop_assets_ignore_windows_mime_overrides(
+    tmp_path, monkeypatch, suffix, expected
+):
+    import mimetypes
+
+    mimetypes.guess_type("file.js")
+    monkeypatch.setitem(mimetypes.types_map, suffix, "text/plain")
+    assets = tmp_path / "dist" / "assets"
+    assets.mkdir(parents=True)
+    (assets / ("index" + suffix)).write_bytes(b"fixture")
+    with TestClient(
+        create_app(tmp_path / "library", frontend=assets.parent),
+        base_url="http://127.0.0.1",
+    ) as client:
+        response = client.get("/assets/index" + suffix)
+        assert response.status_code == 200
+        assert response.headers["content-type"] == expected
+        assert response.headers["x-content-type-options"] == "nosniff"

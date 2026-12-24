@@ -462,3 +462,27 @@ def test_multilingual_search_after_restart(tmp_path):
         )
         api.delete(d)
         assert api.get("search", params={"q": "فاتورة"}).json() == []
+
+
+def test_recreate_upload_folder(api, tmp_path):
+    doc = new(api)
+    for body in (PHOTO, Path("docs/samples/searchable/eng.pdf").read_bytes()):
+        (tmp_path / ".smartscan-tmp").rmdir()
+        assert upload(api, doc, body)
+
+
+def test_upload_folder_denied(api, tmp_path, monkeypatch, caplog):
+    doc = new(api)
+    mkdir = Path.mkdir
+
+    def deny(self, *args, **kwargs):
+        if self.parent == tmp_path / ".smartscan-tmp":
+            raise PermissionError(13, "SECRET")
+        return mkdir(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "mkdir", deny)
+    response = api.post(doc + "/files", files={"files": ("SECRET.png", PHOTO)})
+    assert response.status_code == 503
+    assert "upload-folder:OS-13" in response.text
+    assert "Access denied" in response.text
+    assert "SECRET" not in response.text + caplog.text

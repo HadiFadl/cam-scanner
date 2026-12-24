@@ -152,3 +152,16 @@ Added a local PDFium worker for PDF.js failures and a separate single-page
 letterhead export. The Chromium regression test blocks the primary PDF module,
 opens a two-page synthetic PDF, switches pages and verifies exported paper size.
 Tests cover fallback behavior. They do not certify Supermium compatibility.
+ 
+## Windows blank window investigation
+
+RC2 at 9526f6d fixes static asset MIME handling independently of Windows file associations. A Chromium test at 698 × 673 with .js mapped to text/plain reproduced an empty window against the original StaticFiles handler and showed Document library with the fix. Windows now uses software rendering in normal and test launches. The [Windows installer check](https://github.com/HadiFadl/cam-scanner/actions/runs/51460406496) passed at 700 × 731, checking visible heading and nonuniform captured pixels. 232 local Python tests and [application CI](https://github.com/HadiFadl/cam-scanner/actions/runs/51460406241) passed. Verification on the affected PC and clean offline Windows 11 acceptance are pending.
+
+### Windows import investigation (1.0.0-rc.3)
+
+The installed RC2 editor displayed a synthetic 298,454-byte PDF and PNG on
+Windows Actions run 51464157328. The reported machine-specific failure remains
+unconfirmed. RC3 recreates missing upload staging directories and shows the
+operation and sanitized error code for unexpected local failures. The desktop
+diagnostics retain the latest such code for the session. Local Python checks
+passed (234 tests), including staging recovery and permission denial.

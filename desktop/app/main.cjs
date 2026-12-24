@@ -19,7 +19,8 @@ const root = process.resourcesPath;
 const win32 = process.platform === "win32";
 const exe = path.join(root, "backend", win32 ? "backend.exe" : "backend");
 const smoke = process.env.SMARTSCAN_SMOKE === "1";
-if (smoke) app.disableHardwareAcceleration();
+// Use the same compositor in the Windows installer and its acceptance test.
+if (win32 || smoke) app.disableHardwareAcceleration();
 const home = smoke
   ? fs.mkdtempSync(path.join(os.tmpdir(), "SmartScan-smoke-"))
   : app.getPath("userData");
@@ -139,6 +140,7 @@ function space() {
   const stat = fs.statfsSync(home);
   return Math.floor((stat.bavail * stat.bsize) / 1048576);
 }
+let lastFailure;
 async function diagnostics() {
   let status;
   try {
@@ -156,6 +158,7 @@ async function diagnostics() {
     "Backend ready · SQLite schema 2 · Python " + info.python,
     "OpenCV " + info.opencv + " · CPU · No AI weights",
     info.ocr + " · " + info.languages.join(", "),
+    ...(lastFailure ? ["Last request failure · " + lastFailure] : []),
     "Free space " + space() + " MiB",
     status,
   ].join("\n");
@@ -314,6 +317,16 @@ async function start() {
       requestHeaders: { ...d.requestHeaders, "X-SmartScan-Session": token },
     });
   });
+  ses.webRequest.onCompleted((d) => {
+    if (!local(d.url) || d.statusCode < 500) return;
+    const code = Object.entries(d.responseHeaders ?? {}).find(
+      ([key]) => key.toLowerCase() === "x-smartscan-failure",
+    )?.[1]?.[0];
+    if (code && /^[a-z-]+:[a-zA-Z0-9_-]{1,64}$/.test(code)) {
+      lastFailure = code;
+      log("request failed " + code);
+    }
+  });
   ses.setPermissionRequestHandler((_wc, _p, cb) => cb(false));
   ses.setPermissionCheckHandler(() => false);
   ses.on("will-download", (event, item, wc) => {
@@ -350,8 +363,8 @@ async function start() {
   win = new BrowserWindow({
     title: "SmartScan",
     icon: path.join(root, "app", "icon.png"),
-    width: Number.isInteger(state.width) ? state.width : 1300,
-    height: Number.isInteger(state.height) ? state.height : 870,
+    width: smoke ? 700 : Number.isInteger(state.width) ? state.width : 1300,
+    height: smoke ? 731 : Number.isInteger(state.height) ? state.height : 870,
     minWidth: 700,
     minHeight: 560,
     backgroundColor: "#f5f8fa",
@@ -382,21 +395,71 @@ async function start() {
   });
   if (state.max) win.maximize();
   menu();
-  await win.loadURL(origin + "/");
+  const contents = win.webContents;
+  contents.on("render-process-gone", (_event, details) => {
+    if (!closing && !maintenance) {
+      log("renderer stopped " + details.reason);
+      fatal(
+        "The SmartScan window stopped responding. Restart SmartScan. Your library is kept.",
+      );
+    }
+  });
+  contents.on(
+    "did-fail-load",
+    (_event, code, _description, _url, mainFrame) => {
+      if (mainFrame) log("window load failed " + code);
+    },
+  );
+  const waitForInterface = async () => {
+    await win.loadURL(origin + "/");
+    while (!closing && !contents.isDestroyed()) {
+      const state = await contents.executeJavaScript(`(() => {
+        const root = document.querySelector("#root .app");
+        if (!root || !root.getBoundingClientRect().height) return false;
+        return !!root.innerText.trim() && root.innerText.trim() !== "Opening library…";
+      })()`);
+      if (state) return;
+      await delay(200);
+    }
+  };
+  let timer;
+  try {
+    await Promise.race([
+      waitForInterface(),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(Error("window timeout")), 30000);
+      }),
+    ]);
+  } catch {
+    if (!closing) {
+      log("interface failed to render");
+      fatal(
+        "SmartScan could not display the editor. Restart the app or repair the installation. Keep your library. See desktop.log in the SmartScan profile.",
+      );
+    }
+    return;
+  } finally {
+    clearTimeout(timer);
+  }
+  if (closing) return;
+  log("interface rendered");
   if (smoke) {
-    await delay(1800);
     if (
-      !(await win.webContents.executeJavaScript(
-        "document.body.innerText.includes('Document library')",
+      !(await contents.executeJavaScript(
+        "document.querySelector('h1')?.innerText === 'Document library' && !!document.querySelector('h1').getClientRects().length",
       ))
     )
-      throw Error("render failed");
+      throw Error("missing library");
+    await delay(500);
+    const screen = await contents.capturePage();
+    const pixels = screen.toBitmap();
+    let dark = 0;
+    for (let i = 0; i < pixels.length; i += 4)
+      if (pixels[i] + pixels[i + 1] + pixels[i + 2] < 420) dark++;
+    if (screen.isEmpty() || dark < 200 || dark > pixels.length / 4 - 200)
+      throw Error("blank screenshot");
+    fs.writeFileSync(path.join(home, "screen.png"), screen.toPNG());
     console.log("SMARTSCAN_READY " + (Date.now() - started) + "ms");
-    await win.webContents
-      .capturePage()
-      .then((img) =>
-        fs.writeFileSync(path.join(home, "screen.png"), img.toPNG()),
-      );
     console.log("SMARTSCAN_SCREEN " + home);
     app.quit();
   }
@@ -435,9 +498,10 @@ else {
   app
     .whenReady()
     .then(start)
-    .catch(() =>
+    .catch((cause) => {
+      if (smoke) console.error(cause.message);
       fatal(
         "Unable to start SmartScan. Check disk space, library permissions, database compatibility and bundled OCR resources. Reinstall offline if needed.",
-      ),
-    );
+      );
+    });
 }

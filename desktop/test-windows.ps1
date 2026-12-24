@@ -19,6 +19,8 @@ $screen = Get-ChildItem "$env:TEMP/SmartScan-smoke-*/screen.png" | Sort-Object L
 if (!$screen) {throw "Missing screenshot"}
 Copy-Item $screen.FullName build/windows.png
 if (Get-Process | Where-Object { $_.Path -like "$target\*" }) { throw "Orphan process" }
+node desktop/test-import.cjs "$target/SmartScan.exe"
+if ($LASTEXITCODE) { throw "Installed UI import failed" }
 $uninstall = Start-Process "$target/Uninstall.exe" -ArgumentList '/S' -PassThru -Wait
 Start-Sleep -Seconds 3
 if ($uninstall.ExitCode -ne 0 -or (Test-Path "$target/SmartScan.exe")) { throw "Uninstall failed" }
