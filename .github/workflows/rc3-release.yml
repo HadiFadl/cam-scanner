@@ -1,0 +1,45 @@
+name: Publish verified SmartScan RC3
+on:
+  push:
+    branches: [delivery/rc3-parts]
+    paths: [.github/workflows/rc3-release.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51464864624
+          name: SmartScan-Windows-Setup-only
+      - name: Verify and publish RC3 with 24 MiB volumes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          exe=SmartScan-1.0.0-rc.3-Windows-x64-Full-Offline-Setup.exe
+          echo "44e25b9949609f906ce6fa2bc86dfe4491832aa2753843b94d80c3c8b3bac621  $exe" | sha256sum -c -
+          split -b 24M -d -a 3 --numeric-suffixes=1 "$exe" SmartScan-RC3.exe.
+          cat SmartScan-RC3.exe.??? | cmp - "$exe"
+          sha256sum "$exe" SmartScan-RC3.exe.??? > SHA256SUMS.txt
+          cat >notes.md <<'NOTES'
+          Unsigned Windows x64 offline test build. Back up your library before testing.
+
+          Download the full Setup.exe **or** all 12 smaller files named SmartScan-RC3.exe.001 through .012. Keep the parts in one empty folder. In 7-Zip File Manager select the first part, then use **File → Combine files**. Alternatively open Command Prompt in that folder and run
+
+          ```bat
+          copy /b SmartScan-RC3.exe.??? SmartScan-RC3.exe
+          certutil -hashfile SmartScan-RC3.exe SHA256
+          ```
+
+          Verify the combined file matches the full installer SHA-256 before opening it.
+
+          `44e25b9949609f906ce6fa2bc86dfe4491832aa2753843b94d80c3c8b3bac621`
+
+          RC3 restores missing temporary import folders and reports more specific errors. The original failure on the affected PC still needs confirmation. The installed app imported PDF, PNG and JPEG fixtures on Windows Actions.
+          NOTES
+          gh release create v1.0.0-rc.3 --target 880c0846b3e62f1b75d53d857045a93a5b409ba2 --prerelease --latest=false --title 'SmartScan 1.0.0 RC3 · Windows x64' --notes-file notes.md "$exe" SmartScan-RC3.exe.??? SHA256SUMS.txt
