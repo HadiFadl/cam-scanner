@@ -215,6 +215,31 @@ def detect(
                         "Uncertain page. Check the suggested corners in Crop."
                     )
                     candidates.append(candidate)
+    # A bright photographed sheet can be interrupted by texture, curl, or
+    # the image frame. Its visible silhouette gives a reviewable crop.
+    if not any(c.components.content >= 0.65 for c in candidates) and min(w, h) >= 128:
+        smooth = cv2.GaussianBlur(gray, (7, 7), 0)
+        _, paper = cv2.threshold(smooth, 0, 255, cv2.THRESH_BINARY | cv2.THRESH_OTSU)
+        k = max(5, round(min(w, h) * 0.016) | 1)
+        paper = cv2.morphologyEx(paper, cv2.MORPH_CLOSE, np.ones((k, k), np.uint8))
+        contours, _ = cv2.findContours(
+            paper, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE
+        )
+        for contour in sorted(contours, key=cv2.contourArea, reverse=True)[:3]:
+            q = cv2.approxPolyDP(contour, 0.018 * cv2.arcLength(contour, True), True)
+            area = cv2.contourArea(q) / (w * h)
+            if len(q) != 4 or not cfg.min_area <= area <= cfg.max_area:
+                continue
+            try:
+                p = order(q[:, 0], (w, h))
+            except ValueError:
+                continue
+            candidate = evaluate(p, gray, support, scale, "silhouette", cfg)
+            if candidate.components.content >= 0.65:
+                candidate.risks.append(
+                    "Review the visible page boundary before cropping."
+                )
+                candidates.append(candidate)
     unique = []
     for c in sorted(candidates, key=lambda c: c.score, reverse=True):
         if not any(duplicate(c, other) for other in unique):

@@ -199,3 +199,15 @@ Normalize EXIF resolution from Pillow's rational type before serializing
 page metadata. A generated fractional-DPI JPEG covers the import path in
 API and frozen Windows tests. Four privately supplied camera JPEGs that
 reproduced the exception now import individually and together.
+
+### RC7 camera crop and warm paper
+
+Auto Scan ignores background quadrilaterals with insufficient document
+evidence when checking for competing page boundaries. A bright silhouette
+can provide a review-only crop when conventional detection finds no convincing
+page. On a rectified sheet, Auto Enhance and Optical Scan can neutralize a
+coherent warm cast while protecting colors outside the estimated cast.
+Private acceptance checks found one automatic crop and three reviewable
+crop suggestions. All four rendered with optical enhancement after crop
+confirmation where required. Perspective correction leaves some distortion
+on curled or clipped pages.

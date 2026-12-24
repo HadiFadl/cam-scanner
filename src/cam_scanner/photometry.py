@@ -116,3 +116,34 @@ def recolor(
             out[rows],
         )
     return out
+
+
+def neutralize_warm_paper(rgb: np.ndarray) -> np.ndarray:
+    """Remove a coherent warm cast on a rectified sheet using bright paper samples."""
+    from .detection import resize
+
+    sample = cv2.cvtColor(resize(rgb, 400), cv2.COLOR_RGB2LAB)
+    light = sample[:, :, 0]
+    threshold = max(160, float(np.percentile(light, 60)))
+    paper = sample[light >= threshold, 1:].astype(np.float32)
+    if len(paper) < 0.25 * light.size:
+        return rgb
+    cast = np.median(paper, axis=0)
+    red, yellow = cast - 128
+    if not (-7 <= red <= 17 and 10 <= yellow <= 40):
+        return rgb
+    if (np.linalg.norm(paper - cast, axis=1) <= 7).mean() < 0.88:
+        return rgb
+    output = np.empty_like(rgb)
+    # Grade only colors near the estimated cast. Unrelated colored marks are untouched.
+    for top in range(0, len(rgb), 256):
+        rows = slice(top, top + 256)
+        lab = cv2.cvtColor(rgb[rows], cv2.COLOR_RGB2LAB)
+        chroma = lab[:, :, 1:].astype(np.float32)
+        delta = np.linalg.norm(chroma - cast, axis=2)
+        weight = ((19 - delta) / 9).clip(0, 1)
+        lab[:, :, 1:] = np.rint(chroma - (cast - 128) * weight[:, :, None]).clip(0, 255)
+        corrected = cv2.cvtColor(lab, cv2.COLOR_LAB2RGB)
+        cv2.copyTo(rgb[rows], (weight == 0).astype(np.uint8), corrected)
+        output[rows] = corrected
+    return output

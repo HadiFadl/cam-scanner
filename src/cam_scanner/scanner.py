@@ -60,7 +60,9 @@ def select(
     r.warnings.extend(best.risks)
     if best.score < cfg.accept:
         r.warnings.append("Score below automatic threshold")
-    if len(r.candidates) > 1 and r.candidates[1].score >= cfg.review:
+    if any(
+        c.score >= cfg.review and c.components.content >= 0.65 for c in r.candidates[1:]
+    ):
         r.warnings.append("Multiple plausible boundaries")
     if r.warnings or r.classification == "unknown":
         return None

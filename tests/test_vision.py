@@ -130,3 +130,22 @@ def test_model_rejection(tmp_path, monkeypatch):
         subprocess, "run", lambda *a, **kw: SimpleNamespace(stdout=b"x" * 128**2)
     )
     assert segmentation.segment(model, p, rgb) is None
+
+
+def test_rectified_warm_paper_preserves_distinct_ink_color():
+    im = np.full((640, 480, 3), (220, 195, 151), dtype=np.uint8)
+    for y in range(70, 570, 17):
+        for x in range(35, 438, 13):
+            im[y : y + 6, x : x + 7] = (63, 50, 34)
+    im[20:40, 20:40] = (25, 85, 205)
+    out, report = scan(
+        Image.fromarray(im),
+        Options(enhancement=Enhancement(preset="optical")),
+        corners=[(0, 0), (479, 0), (479, 639), (0, 639)],
+    )
+    assert report.enhancement and not report.enhancement.fallback
+    assert "paper-color-correction" in report.enhancement.applied
+    result = np.asarray(out)
+    assert result[10, 10].min() >= 199
+    assert np.ptp(result[10, 10]) < 5
+    assert np.array_equal(result[30, 30], im[30, 30])
