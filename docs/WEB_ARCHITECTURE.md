@@ -14,10 +14,10 @@ The independent web package targets /cam-scanner/ with hash navigation. IndexedD
 
 Review licenses for every distributed runtime including fonts, workers and model data. No parity claim. GitHub Pages shares origin storage across projects under the same account. Use an isolated origin for sensitive data.
 
-Auto scan images is enabled on import. Disable it for photos. Each new image
+Auto Enhance is enabled on import. Disable it for photos. Each new image
 is analyzed separately at up to 1100 pixels on its long edge. The editor stores
 normalized corners, tilt and tone settings alongside the unchanged original.
 Use Detect & crop to adjust boundaries or Restore original to remove edits.
-PDF pages retain their native content by default. Scan page explicitly reruns
+Image-only PDF pages are eligible for automatic enhancement. Other pages retain native content. Auto Enhance page explicitly reruns
 detection on the source and replaces prior crop and tone settings. Exporting
 an enhanced PDF page rasterizes it.

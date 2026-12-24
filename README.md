@@ -19,13 +19,13 @@ SmartScan also supports [batch processing](docs/BATCH_PROCESSING.md), PDF mergin
 
 ## Browser edition preview
 
-The independent [web application](web/) runs without a Python server. Import local files, drag the crop handles to review perspective, choose an enhancement and recognize text before exporting a searchable PDF. Select several documents in the library for ZIP export. Settings includes offline preparation and a temporary session for documents you do not want to save.
+[Open SmartScan Web](https://hadifadl.github.io/cam-scanner/). Auto Enhance checks new images and image-only PDF pages on import. Use View original to compare, Fine rotation to adjust the angle and Restore original to clear edits. Use Camera for optional guided capture or import files directly. Select OCR before exporting a searchable PDF. See [Phase 10 behavior and test limits](docs/PHASE10.md). Select several documents in the library for ZIP export. Settings includes offline preparation and a temporary session for documents you do not want to save.
 
 This development alpha has been tested in Playwright Chromium, Firefox and WebKit. Use synthetic inputs while evaluating it. See [build instructions](docs/WEB_DEVELOPMENT.md), [browser privacy](docs/WEB_PRIVACY.md), [storage and backups](docs/WEB_STORAGE.md) and [limitations](docs/WEB_LIMITATIONS.md). The localhost editor described below remains the separate Python-powered application.
 
 ## Desktop builds
 
-The unsigned **1.0.0-rc.1** evaluation builds bundle the editor, processing engine, Tesseract and all three OCR languages plus orientation detection. They require no runtime model downloads. The Windows installer passed tests on Windows Server 2025. The Debian 13 x64 portable build passed with only loopback available. Clean offline Windows 11 installation and upgrades remain unverified.
+The [unsigned RC3 prerelease](https://github.com/HadiFadl/cam-scanner/releases/tag/v1.0.0-rc.3) predates Phase 10. The RC4 test builds bundle the editor, processing engine, Tesseract and all three OCR languages plus orientation detection. They require no runtime model downloads. The Windows installer passed tests on Windows Server 2025. The Debian 13 x64 portable build passed with only loopback available. Clean offline Windows 11 installation and upgrades remain unverified.
 
 See [test results and checksums](docs/OFFLINE_TEST_REPORT.md), [build instructions](docs/PACKAGING.md), [backup and restore](docs/BACKUP_RESTORE.md) and [troubleshooting](docs/TROUBLESHOOTING.md).
 

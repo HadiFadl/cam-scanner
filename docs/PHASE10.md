@@ -28,7 +28,7 @@ excluded from the repository and CI.
 
 FairScan's model repository declares GPLv3. Its dataset declares CC BY-NC-SA
 4.0. Neither is shipped, used for training or licensed here. A representative
-real-world benchmark, reading orientation and real-device validation remain open.
+real-world benchmark and physical-device validation remain open.
 
 Auto Enhance uses optical normalization and keeps saturated color pixels.
 Black & White has a separate local mean and variance threshold with bounded
@@ -42,3 +42,31 @@ Low confidence retains the current turn. Browser quarter turns can also use
 evidence from column gutters. Desktop orientation runs during eligible imports
 only. Physical camera behavior, extremely curved pages, significant glare,
 handwriting and cross-page color calibration require further validation.
+
+## Isolated segmentation evaluation
+
+The FairScan v1.2.0 TFLite asset was verified against the publisher's SHA-256
+96e14d7e610dd0c27b768b228fbc553b4ec119ebe68f3a3594029a25400691d2.
+It was evaluated separately with LiteRT 2.5.0 and two CPU threads. No FairScan
+code, data or model is part of SmartScan. Use of the model in distribution is
+outside the scope of this evaluation.
+
+The input set was 200 synthetic images from benchmarks.scenes.scene with the
+default width, seeds 0–199. Each group used 50 consecutive seeds. The model
+received a 256 × 256 RGB bilinear resize and channel normalization. Pixel scores
+above 0.5 were compared to the known page polygon on the same grid. For desktop,
+a page counted as a successful automatic crop only if the engine accepted it
+without review and the resulting polygon achieved at least 0.95 intersection
+over union. These are separate metrics for masks and crop decisions.
+
+| Background | Median model mask IoU | Masks ≥ 0.95 | Desktop automatic crops ≥ 0.95 | Desktop review |
+| --- | ---: | ---: | ---: | ---: |
+| Dark 52 | 0.992 | 50 | 50 | 0 |
+| Gray 175 | 0.992 | 50 | 50 | 0 |
+| Pale 230 | 0.990 | 50 | 0 | 50 |
+| Random texture | 0.989 | 50 | 0 | 50 |
+
+A pure white control produced a 4.85% foreground mask. Do not accept a mask
+without validating its shape, content and boundaries. All 200 cases used a
+single page template. Real capture evaluation and license review remain
+necessary before selecting a model. No private images were used with the model.
