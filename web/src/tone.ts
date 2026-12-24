@@ -27,7 +27,30 @@ export function enhance(
     cols = Math.ceil(w / grid),
     rows = Math.ceil(h / grid);
   const light = new Float32Array(cols * rows);
-  if (local)
+  // Estimate paper from the 85th percentile so glare and isolated noise
+  // cannot set exposure for a whole tile.
+  const hist = new Uint32Array(cols * 64);
+  if (local && mode === "Optical Scan") {
+    for (let top = 0; top < h; top += grid) {
+      hist.fill(0);
+      for (let y = top; y < Math.min(h, top + grid); y++)
+        for (let x = 0; x < w; x++) {
+          const i = 4 * (y * w + x);
+          hist[
+            (x >> 5) * 64 + ((data[i] + 2 * data[i + 1] + data[i + 2]) >> 4)
+          ]++;
+        }
+      for (let x = 0; x < cols; x++) {
+        let count =
+          Math.min(grid, w - x * grid) * Math.min(grid, h - top) * 0.85;
+        for (let j = 0; j < 64; j++)
+          if ((count -= hist[x * 64 + j]) <= 0) {
+            light[(top >> 5) * cols + x] = 4 * j + 2;
+            break;
+          }
+      }
+    }
+  } else if (local)
     for (let y = 0; y < h; y++)
       for (let x = 0; x < w; x++) {
         const i = 4 * (y * w + x),
@@ -74,6 +97,13 @@ export function enhance(
         continue;
       }
       if (local && Math.max(r, g, b) - Math.min(r, g, b) > 22) continue;
+      if (mode === "Optical Scan") {
+        const paper = Math.max(140, bg(x, y));
+        const ratio = Math.min(1, v / paper);
+        const value = 252 * ratio ** 1.32;
+        for (let j = i; j < i + 3; j++) data[j] = value + data[j] - v;
+        continue;
+      }
       const gain = local
         ? 1 +
           strength *

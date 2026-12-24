@@ -136,3 +136,12 @@ Windows Server 2025 [installed smoke tests](https://github.com/HadiFadl/cam-scan
 Open work includes calibrated detection and deskew, expanded enhancement and PDF controls, OCR cancellation and corrections, batch resume, full translations, cross-engine, physical-device and PDF viewer testing, completed license review and the remaining planned regression matrix. This is an alpha review point, not production acceptance. Public deployment requires separate approval. No merge or desktop version change.
 
 Cross-browser follow-up at dac494f passed all 15 scenarios on each Playwright engine following the IndexedDB fallback. The additional forced-failure regression passed in local Chromium. Approval is still required before merging or publishing a preview.
+
+### Browser automatic scan
+
+The browser now scans new images by default, with reversible perspective
+correction on supported page outlines, small-angle correction on full-frame
+text and local paper normalization. PDF scanning is opt-in per page. Chromium
+fixtures cover a trapezoid, a four-degree tilt under uneven light and an
+unchanged blank image. Verified separately from the Windows RC3 installer.
+Real-world phone camera quality remains uncalibrated.

@@ -295,3 +295,58 @@ test("fallback preserves shared sources when IndexedDB rejects Blob storage", as
   await page.getByText("Page 2").click();
   await expect(page.locator(".preview canvas")).toBeVisible();
 });
+
+for (const scene of ["perspective", "skew", "blank"]) {
+  test("automatic scan " + scene, async ({ page }) => {
+    await page.goto("./");
+    const png = await page.evaluate((scene) => {
+      const c = document.createElement("canvas");
+      c.width = 800;
+      c.height = 700;
+      const ctx = c.getContext("2d")!;
+      ctx.fillStyle = "#383332";
+      ctx.fillRect(0, 0, 800, 700);
+      const paper = ctx.createLinearGradient(0, 0, 800, 0);
+      paper.addColorStop(0, "#aaa");
+      paper.addColorStop(1, "#eee");
+      ctx.fillStyle = paper;
+      if (scene === "perspective") {
+        ctx.beginPath();
+        ctx.moveTo(130, 55);
+        ctx.lineTo(665, 90);
+        ctx.lineTo(720, 650);
+        ctx.lineTo(85, 620);
+        ctx.fill();
+      } else ctx.fillRect(0, 0, 800, 700);
+      ctx.translate(400, 350);
+      ctx.rotate((4 * Math.PI) / 180);
+      ctx.fillStyle = "#222";
+      ctx.font = "20px sans-serif";
+      if (scene !== "blank")
+        for (let y = -190; y < 200; y += 36)
+          ctx.fillText("Sample document for scan testing 12345", -200, y);
+      return c.toDataURL().split(",")[1];
+    }, scene);
+    await page
+      .locator("input[multiple]")
+      .setInputFiles({
+        name: "test.png",
+        mimeType: "image/png",
+        buffer: Buffer.from(png, "base64"),
+      });
+    const preview = page.locator(".preview canvas");
+    await expect(preview).toBeVisible({ timeout: 20000 });
+    await expect(page.getByLabel("Enhancement")).toHaveValue(
+      scene === "blank" ? "Original" : "Optical Scan",
+    );
+    if (scene === "perspective") {
+      await expect(page.getByText("Perspective corrected")).toBeVisible();
+      const width = await preview.evaluate((c: HTMLCanvasElement) => c.width);
+      expect(width).toBeGreaterThan(610);
+      expect(width).toBeLessThan(650);
+    } else if (scene === "skew")
+      await expect(page.getByText(/Straightened -4/)).toBeVisible();
+    await page.getByText("Restore original").click();
+    await expect(preview).toHaveAttribute("width", "800");
+  });
+}

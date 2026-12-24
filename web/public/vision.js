@@ -19,42 +19,59 @@ self.onmessage = async ({ data: { url, image, corners } }) => {
         hierarchy = own(new cv.Mat());
       cv.cvtColor(src, gray, cv.COLOR_RGBA2GRAY);
       cv.GaussianBlur(gray, gray, new cv.Size(5, 5), 0);
-      cv.Canny(gray, edges, 45, 140);
-      cv.findContours(
-        edges,
-        contours,
-        hierarchy,
-        cv.RETR_EXTERNAL,
-        cv.CHAIN_APPROX_SIMPLE,
-      );
       let best = 0.15 * w * h,
         found = null;
-      for (let i = 0; i < Math.min(contours.size(), 5000); i++) {
-        const c = contours.get(i),
-          p = new cv.Mat();
-        try {
-          if (cv.contourArea(c) <= best) continue;
-          cv.approxPolyDP(c, p, 0.025 * cv.arcLength(c, true), true);
-          const area = cv.contourArea(p);
-          if (p.rows !== 4 || area <= best || !cv.isContourConvex(p)) continue;
-          const pts = Array.from({ length: 4 }, (_, j) => [
-            p.data32S[2 * j] / w,
-            p.data32S[2 * j + 1] / h,
-          ]);
-          const x = pts.reduce((a, b) => a + b[0] / 4, 0),
-            y = pts.reduce((a, b) => a + b[1] / 4, 0);
-          pts.sort(
-            (a, b) =>
-              Math.atan2(a[1] - y, a[0] - x) - Math.atan2(b[1] - y, b[0] - x),
-          );
-          const start = pts.indexOf(
-            pts.reduce((a, b) => (a[0] + a[1] < b[0] + b[1] ? a : b)),
-          );
-          found = pts.slice(start).concat(pts.slice(0, start));
-          best = area;
-        } finally {
-          c.delete();
-          p.delete();
+      const kernel = own(cv.Mat.ones(5, 5, cv.CV_8U));
+      for (const mask of ["edges", "paper"]) {
+        if (mask === "edges") cv.Canny(gray, edges, 28, 90);
+        else
+          cv.threshold(gray, edges, 0, 255, cv.THRESH_BINARY | cv.THRESH_OTSU);
+        cv.morphologyEx(edges, edges, cv.MORPH_CLOSE, kernel);
+        cv.findContours(
+          edges,
+          contours,
+          hierarchy,
+          cv.RETR_EXTERNAL,
+          cv.CHAIN_APPROX_SIMPLE,
+        );
+
+        for (let i = 0; i < Math.min(contours.size(), 5000); i++) {
+          const c = contours.get(i),
+            p = new cv.Mat();
+          try {
+            if (cv.contourArea(c) <= best || cv.contourArea(c) > 0.96 * w * h)
+              continue;
+            cv.approxPolyDP(c, p, 0.025 * cv.arcLength(c, true), true);
+            const area = cv.contourArea(p);
+            if (p.rows !== 4 || area <= best || !cv.isContourConvex(p))
+              continue;
+            const pts = Array.from({ length: 4 }, (_, j) => [
+              p.data32S[2 * j] / w,
+              p.data32S[2 * j + 1] / h,
+            ]);
+            // A threshold mask that runs into the frame often traces a shadow.
+            if (
+              mask === "paper" &&
+              pts.some(
+                ([u, v]) => u < 0.004 || u > 0.996 || v < 0.004 || v > 0.996,
+              )
+            )
+              continue;
+            const x = pts.reduce((a, b) => a + b[0] / 4, 0),
+              y = pts.reduce((a, b) => a + b[1] / 4, 0);
+            pts.sort(
+              (a, b) =>
+                Math.atan2(a[1] - y, a[0] - x) - Math.atan2(b[1] - y, b[0] - x),
+            );
+            const start = pts.indexOf(
+              pts.reduce((a, b) => (a[0] + a[1] < b[0] + b[1] ? a : b)),
+            );
+            found = pts.slice(start).concat(pts.slice(0, start));
+            best = area;
+          } finally {
+            c.delete();
+            p.delete();
+          }
         }
       }
       self.postMessage(found);

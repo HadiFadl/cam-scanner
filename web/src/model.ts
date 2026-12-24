@@ -8,6 +8,7 @@ export type Page = {
   source: Blob;
   index: number;
   rotation: number;
+  skew?: number;
   ocr?: Recognition;
   mode?: Mode;
   corners?: Corners;
@@ -226,14 +227,20 @@ export async function raster(p: Page, edge = 1500) {
       worker.terminate();
     }
   }
-  if (!p.rotation) return canvas;
+  if (!p.rotation && !p.skew) return canvas;
   const out = document.createElement("canvas"),
-    swap = p.rotation % 180;
-  out.width = swap ? canvas.height : canvas.width;
-  out.height = swap ? canvas.width : canvas.height;
+    angle = ((p.rotation + (p.skew ?? 0)) * Math.PI) / 180,
+    cos = Math.abs(Math.cos(angle)),
+    sin = Math.abs(Math.sin(angle));
+  out.width = Math.ceil(canvas.width * cos + canvas.height * sin - 1e-8);
+  out.height = Math.ceil(canvas.height * cos + canvas.width * sin - 1e-8);
   const ctx = out.getContext("2d")!;
   ctx.translate(out.width / 2, out.height / 2);
-  ctx.rotate((p.rotation * Math.PI) / 180);
+  if (p.skew) {
+    ctx.fillStyle = "white";
+    ctx.fillRect(-out.width / 2, -out.height / 2, out.width, out.height);
+  }
+  ctx.rotate(angle);
   ctx.drawImage(canvas, -canvas.width / 2, -canvas.height / 2);
   return out;
 }
@@ -257,6 +264,7 @@ export function backup(doc: Doc) {
       p.rotation,
       p.corners,
       p.mode,
+      p.skew,
     ]),
   };
   return new Blob([JSON.stringify(meta) + "\n", ...sources]);
@@ -287,7 +295,14 @@ export async function restore(file: File): Promise<Doc> {
   }
   if (offset !== file.size) throw invalid;
   const pages = meta.pages.map(
-    ([s, i, r, corners, mode]: [number, number, number, Corners?, Mode?]) => {
+    ([s, i, r, corners, mode, skew]: [
+      number,
+      number,
+      number,
+      Corners?,
+      Mode?,
+      number?,
+    ]) => {
       if (
         !Number.isInteger(s) ||
         !Number.isInteger(i) ||
@@ -295,12 +310,15 @@ export async function restore(file: File): Promise<Doc> {
         ![0, 90, 180, 270].includes(r)
       )
         throw invalid;
+      if (skew != null && (!Number.isFinite(skew) || Math.abs(skew) > 10))
+        throw invalid;
       if (corners != null && !valid(corners)) throw invalid;
       return {
         ...groups[s][i],
         corners: corners ?? undefined,
         mode: mode && modes.includes(mode) ? mode : undefined,
         rotation: r,
+        skew: skew ?? undefined,
         id: crypto.randomUUID(),
       };
     },

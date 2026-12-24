@@ -18,7 +18,13 @@ export function Crop({
       onClick={() =>
         run(async () => {
           const c = await raster(
-            { ...page, corners: undefined, rotation: 0, mode: undefined },
+            {
+              ...page,
+              skew: undefined,
+              corners: undefined,
+              rotation: 0,
+              mode: undefined,
+            },
             1100,
           );
           const found = await vision(c);
@@ -111,7 +117,7 @@ export function Crop({
         <button
           disabled={!valid(points)}
           onClick={() => {
-            apply({ ...page, corners: points });
+            apply({ ...page, skew: undefined, corners: points });
             set(null);
           }}
         >

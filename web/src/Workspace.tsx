@@ -1,3 +1,4 @@
+import { scan } from "./scan";
 import { Thumbnail } from "./Thumbnail";
 import { sessionEpoch } from "./model";
 import { Batch } from "./Batch";
@@ -38,6 +39,8 @@ function Preview({ page }: { page: Page }) {
   return <div className="preview" ref={ref} />;
 }
 export function Workspace({ route, title }: { route: string; title: string }) {
+  const [auto, enable] = useState(true),
+    [activity, status] = useState("");
   const epoch = sessionEpoch;
   const [lang, language] = useState("eng"),
     [percent, progress] = useState<number | null>(null);
@@ -68,6 +71,7 @@ export function Workspace({ route, title }: { route: string; title: string }) {
           : "Cannot complete operation. Check file format, PDF password and browser storage space.",
       );
     } finally {
+      status("");
       lock(false);
     }
   }
@@ -115,6 +119,16 @@ export function Workspace({ route, title }: { route: string; title: string }) {
     if (!files.length) return;
     void run(async () => {
       const pages = await read(files, doc?.pages);
+      if (auto)
+        for (let n = doc?.pages.length ?? 0; n < pages.length; n++) {
+          if (pages[n].source.type === "application/pdf") continue;
+          status("Scanning page " + (n + 1) + " of " + pages.length + "…");
+          try {
+            pages[n] = await scan(pages[n]);
+          } catch {
+            report("Automatic scan unavailable. Original kept.");
+          }
+        }
       const next = doc ?? {
         id: crypto.randomUUID(),
         name: files[0].name,
@@ -158,6 +172,14 @@ export function Workspace({ route, title }: { route: string; title: string }) {
         <Camera size={18} />
         Camera
       </button>
+      <label>
+        <input
+          type="checkbox"
+          checked={auto}
+          onChange={(e) => enable(e.target.checked)}
+        />{" "}
+        Auto scan images
+      </label>
     </>
   );
   function change(pages: Page[], at = i) {
@@ -189,7 +211,7 @@ export function Workspace({ route, title }: { route: string; title: string }) {
         add(Array.from(e.dataTransfer.files));
       }}
     >
-      {busy && <p role="status">Working…</p>}
+      {busy && <p role="status">{activity || "Working…"}</p>}
       {error && <p role="alert">{error}</p>}
       {doc && p ? (
         <>
@@ -288,6 +310,28 @@ export function Workspace({ route, title }: { route: string; title: string }) {
             ))}
           </div>
           <div className="row">
+            <button
+              onClick={() =>
+                run(async () => {
+                  const result = await scan(p, true);
+                  await edit({
+                    ...doc,
+                    pages: doc.pages.map((v) => (v === p ? result : v)),
+                  });
+                })
+              }
+            >
+              Scan page
+            </button>
+            <span>
+              {p.corners
+                ? "Perspective corrected"
+                : p.skew
+                  ? "Straightened " + p.skew + "°"
+                  : p.source.type === "application/pdf" && !p.mode
+                    ? "Native PDF"
+                    : "Full image · review edges"}
+            </span>
             <Crop
               key={p.id + doc.updated}
               run={run}
@@ -364,6 +408,7 @@ export function Workspace({ route, title }: { route: string; title: string }) {
                               (v) =>
                                 v.source.type === "application/pdf" &&
                                 (v.corners ||
+                                  v.skew ||
                                   (v.mode && v.mode !== "Original")),
                             ) &&
                             !confirm(

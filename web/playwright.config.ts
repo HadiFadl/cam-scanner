@@ -3,6 +3,7 @@ const live = process.env.SMARTSCAN_LIVE === "1";
 export default defineConfig({
   testDir: "e2e",
   workers: 1,
+  expect: { timeout: 15000 },
   timeout: 60000,
   use: {
     actionTimeout: 12000,

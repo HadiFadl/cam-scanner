@@ -47,7 +47,12 @@ export async function exportPdf(pages: Page[], searchable = false) {
         throw Error(
           "Annotated or interactive pages require the desktop editor.",
         );
-      if (!searchable && !p.corners && (!p.mode || p.mode === "Original")) {
+      if (
+        !searchable &&
+        !p.corners &&
+        !p.skew &&
+        (!p.mode || p.mode === "Original")
+      ) {
         const [copy] = await out.copyPages(src, [p.index]);
         copy.setRotation(
           degrees((copy.getRotation().angle + p.rotation) % 360),

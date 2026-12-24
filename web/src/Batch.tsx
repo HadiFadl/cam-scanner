@@ -71,6 +71,7 @@ export function Batch({ docs }: { docs: Doc[] }) {
                   p.source.type === "application/pdf" &&
                   (searchable ||
                     p.corners ||
+                    p.skew ||
                     (p.mode && p.mode !== "Original")),
               ),
             ) &&

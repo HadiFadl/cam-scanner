@@ -14,3 +14,17 @@ for (const mode of modes)
       ]);
     }
   });
+
+test("optical scan balances uneven light without erasing ink or colored stamps", () => {
+  const pixels = new Uint8ClampedArray(96 * 32 * 4);
+  for (let i = 0; i < pixels.length; i += 4) {
+    const v = (i / 4) % 96 < 48 ? 160 : 225;
+    pixels.set([v, v, v, 255], i);
+  }
+  pixels.set([255, 255, 255, 255, 40, 40, 40, 255, 150, 20, 60, 255]);
+  enhance(pixels, 96, 32, "Optical Scan");
+  expect(Math.abs(pixels[40] - pixels[340])).toBeLessThan(5);
+  expect(pixels[40]).toBeGreaterThan(240);
+  expect(pixels[4]).toBeLessThan(50);
+  expect([...pixels.slice(8, 12)]).toEqual([150, 20, 60, 255]);
+});
