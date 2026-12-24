@@ -6,6 +6,7 @@ import json
 import logging
 import multiprocessing
 import os
+import re
 import secrets
 import shutil
 import sqlite3
@@ -16,7 +17,17 @@ from pathlib import Path
 from time import time
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, FastAPI, File, Form, Query, Request, UploadFile
+from fastapi import (
+    APIRouter,
+    Depends,
+    FastAPI,
+    File,
+    Form,
+    Query,
+    Request,
+    Response,
+    UploadFile,
+)
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -661,8 +672,15 @@ def create_app(
         return submit(job)
 
     @router.get("/jobs/{key}", response_model=Job)
-    def status(key: str, c: Conn):
-        return one(c, "jobs", key)
+    def status(key: str, c: Conn, response: Response):
+        job = one(c, "jobs", key)
+        if job["state"] == "failed":
+            detail = re.match(
+                r"Import failed \[([a-z-]+:[a-zA-Z0-9_-]{1,64})\]", job["error"] or ""
+            )
+            if detail:
+                response.headers["X-SmartScan-Failure"] = detail[1]
+        return job
 
     @router.post("/jobs/{key}/cancel", response_model=Job)
     def cancel(key: str):

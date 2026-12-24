@@ -184,3 +184,11 @@ permissions from the per-user library. On other platforms the directory
 keeps mode 0700. Diagnostics distinguish the staging directory from its
 per-upload subdirectory. The installed-app regression test denies writes
 to the legacy staging folder before importing PDF, PNG and JPEG files.
+
+### Import worker diagnostics
+
+The desktop now reports the stage and a sanitized error code for unexpected
+import worker failures. Diagnostics includes these codes even when status
+polling succeeds. Tests distinguish truncated JPEG data from images exceeding
+the import pixel limit and verify that an unavailable optional orientation
+check leaves rotation unchanged.

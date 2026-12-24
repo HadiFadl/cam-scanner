@@ -510,3 +510,48 @@ def test_orientation_threshold(monkeypatch, confidence, expected):
         lambda *_: {"Rotate": "270", "Orientation confidence": confidence},
     )
     assert reading_turn(Path("test.png")) == expected
+
+
+@pytest.mark.parametrize(
+    "size,truncate,stage,code",
+    [
+        ((640, 480), True, "import-decode", "IMAGE-DECODE"),
+        ((6000, 5000), False, "import-inspect", "PIXEL-LIMIT"),
+    ],
+)
+def test_image_import_failure_diagnostics(api, size, truncate, stage, code):
+    image = BytesIO()
+    Image.new("RGB", size, "white").save(image, "JPEG")
+    data = image.getvalue()
+    if truncate:
+        data = data[: len(data) // 2]
+    doc = new(api)
+    response = api.post(doc + "/files", files={"files": ("private.jpg", data)})
+    job = wait(api, response, expected=("failed",))
+    assert (
+        api.get("jobs/" + job["id"]).headers["X-SmartScan-Failure"] == f"{stage}:{code}"
+    )
+    assert f"[{stage}:{code}]" in job["error"]
+    assert "private.jpg" not in job["error"]
+    assert api.get(doc).json()["pages"] == []
+
+
+def test_optional_orientation_can_fail_without_rejecting_import(tmp_path, monkeypatch):
+    from cam_scanner.web.workers import Tesseract, reading_turn
+
+    def unavailable(*_):
+        raise PermissionError("Private local path")
+
+    monkeypatch.setattr(Tesseract, "orientation", unavailable)
+    assert reading_turn(tmp_path / "original.png") == 0
+
+
+def test_phone_size_exif_jpeg_import(api):
+    data = BytesIO()
+    exif = Image.Exif()
+    exif[274] = 6
+    Image.new("RGB", (4000, 3000), (240, 235, 220)).save(data, "JPEG", exif=exif)
+    page = api.get(upload(api, new(api), data.getvalue())).json()
+    assert page["info"]["pixels"] == [4000, 3000]
+    width, height = page["info"]["size"]
+    assert height > width

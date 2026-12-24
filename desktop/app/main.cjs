@@ -158,7 +158,7 @@ async function diagnostics() {
     "Backend ready · SQLite schema 2 · Python " + info.python,
     "OpenCV " + info.opencv + " · CPU · No AI weights",
     info.ocr + " · " + info.languages.join(", "),
-    ...(lastFailure ? ["Last request failure · " + lastFailure] : []),
+    ...(lastFailure ? ["Last operation failure · " + lastFailure] : []),
     "Free space " + space() + " MiB",
     status,
   ].join("\n");
@@ -318,13 +318,13 @@ async function start() {
     });
   });
   ses.webRequest.onCompleted((d) => {
-    if (!local(d.url) || d.statusCode < 500) return;
+    if (!local(d.url)) return;
     const code = Object.entries(d.responseHeaders ?? {}).find(
       ([key]) => key.toLowerCase() === "x-smartscan-failure",
     )?.[1]?.[0];
     if (code && /^[a-z-]+:[a-zA-Z0-9_-]{1,64}$/.test(code)) {
       lastFailure = code;
-      log("request failed " + code);
+      log("operation failed " + code);
     }
   });
   ses.setPermissionRequestHandler((_wc, _p, cb) => cb(false));

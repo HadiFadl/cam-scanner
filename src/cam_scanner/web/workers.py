@@ -1,9 +1,11 @@
 """Spawn-safe file-reference jobs. Each publication is conditional on its revision."""
 
+import errno
 import json
 import mimetypes
 import re
 import shutil
+import sqlite3
 from contextlib import closing
 from pathlib import Path
 from time import monotonic, time
@@ -11,8 +13,9 @@ from zipfile import ZipFile
 
 import cv2
 import numpy as np
+from PIL import Image, UnidentifiedImageError
 
-from ..engine import resized
+from ..engine import DEFAULTS, InputError, resized
 from ..ocr.document import extract, serialize
 from ..ocr.provider import RecognitionError, Tesseract, normalize
 from ..pdf.analysis import inventory
@@ -27,11 +30,11 @@ from .storage import STAGING_NAME, Problem, db, one, touch, uid, usage
 
 def reading_turn(path: Path) -> int:
     """Apply strong local evidence only. Never guess when OSD is missing."""
-    result = Tesseract().orientation(path, 6)
     try:
+        result = Tesseract().orientation(path, 6)
         turn = int(result.get("Rotate", "0"))
         confidence = float(result.get("Orientation confidence", "0"))
-    except ValueError:
+    except (OSError, RecognitionError, ValueError):
         return 0
     return turn if confidence >= 12 and turn in (90, 180, 270) else 0
 
@@ -49,6 +52,7 @@ def import_files(root: Path, job: dict, password: str | None, tick, limit: int) 
     sources = []
     rows = []
     for item in data["files"]:
+        job["stage"] = "import-inspect"
         path = folder / item["id"]
         if password and item["mime"] == "application/pdf":
             with inventory([path], inspect_only=True) as (ss, _):
@@ -86,7 +90,9 @@ def import_files(root: Path, job: dict, password: str | None, tick, limit: int) 
                     ),
                 )
             for idx, entry in enumerate(entries):
+                job["stage"] = "import-decode"
                 im = original(src, idx, prefs.edge)
+                job["stage"] = "import-preview"
                 resized(im, 240).save(folder / f"{item['id']}-{idx}-thumb.png")
                 im.save(folder / f"{item['id']}-{idx}-original.png")
                 native = entry["kind"] not in ("image", "scan")
@@ -151,6 +157,7 @@ def import_files(root: Path, job: dict, password: str | None, tick, limit: int) 
                     if (gray > 145).mean() > 0.68 and (
                         (gray[:, 1:] < 128) & (gray[:, :-1] >= 160)
                     ).sum() >= 3200:
+                        job["stage"] = "import-orientation"
                         turn = reading_turn(folder / f"{item['id']}-{idx}-original.png")
                         settings = settings.model_copy(update={"rotation": turn})
                 rows.append(
@@ -193,6 +200,7 @@ def import_files(root: Path, job: dict, password: str | None, tick, limit: int) 
                             "size": im.size,
                         }
                 tick()
+    job["stage"] = "import-save"
     with db(root, True) as c:
         check(c, job)
         current = c.execute(
@@ -249,6 +257,46 @@ def finish(
                 "UPDATE pages SET status=? WHERE id=? AND revision=? AND status IN ('queued','running')",
                 (state, p["id"], p["revision"]),
             )
+
+
+def import_error(stage: str, exc: Exception) -> str:
+    """Classify failed imports without publishing exception text or private paths."""
+    win = getattr(exc, "winerror", None)
+    number = getattr(exc, "errno", None)
+    sql = getattr(exc, "sqlite_errorcode", None)
+    code = type(exc).__name__
+    if isinstance(win, int):
+        code = f"WIN-{win}"
+    elif isinstance(sql, int):
+        code = f"SQLITE-{sql}"
+    elif isinstance(number, int):
+        code = f"OS-{number}"
+    reason = "Share this code from Help → Diagnostics if retrying fails."
+    if number == errno.ENOSPC or win in (39, 112):
+        reason = "Free space on the library drive and retry."
+    elif win in (32, 33):
+        reason = (
+            "Windows reported a file lock. Close other copies of SmartScan and retry."
+        )
+    elif isinstance(exc, PermissionError):
+        reason = "Windows or the operating system denied access to the local library."
+    elif isinstance(exc, sqlite3.DatabaseError):
+        reason = "The library database could not save the import."
+    elif (
+        isinstance(exc, Image.DecompressionBombError)
+        or (isinstance(exc, InputError) and "pixel limit" in str(exc))
+        or (
+            isinstance(exc, ValueError) and str(exc) == "Raster dimension exceeds limit"
+        )
+    ):
+        code = "PIXEL-LIMIT"
+        reason = f"Image dimensions exceed the import limit of {DEFAULTS.max_pixels // 1_000_000} megapixels. Resize a copy and retry."
+    elif isinstance(exc, UnidentifiedImageError) or (
+        stage == "import-decode" and isinstance(exc, OSError) and number is None
+    ):
+        code = "IMAGE-DECODE"
+        reason = "The image data could not be decoded. Re-export a copy as JPEG or PNG and retry."
+    return f"Import failed [{stage}:{code}]. {reason}"
 
 
 def run(root: Path, key: str, password: str | None, limit: int) -> None:
@@ -412,6 +460,8 @@ def run(root: Path, key: str, password: str | None, limit: int) -> None:
             message = str(exc)
         elif "password" in str(exc).lower():
             message = "PDF password required or incorrect. Import again to unlock."
+        elif job["kind"] == "import":
+            message = import_error(job.get("stage", "import-job"), exc)
         elif job["kind"] == "export" and isinstance(exc, ValueError):
             message = "Export failed. Check page size, margins, resolution and PDF permissions."
             if str(exc).startswith(
