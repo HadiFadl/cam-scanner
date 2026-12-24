@@ -327,13 +327,11 @@ for (const scene of ["perspective", "skew", "blank"]) {
           ctx.fillText("Sample document for scan testing 12345", -200, y);
       return c.toDataURL().split(",")[1];
     }, scene);
-    await page
-      .locator("input[multiple]")
-      .setInputFiles({
-        name: "test.png",
-        mimeType: "image/png",
-        buffer: Buffer.from(png, "base64"),
-      });
+    await page.locator("input[multiple]").setInputFiles({
+      name: "test.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(png, "base64"),
+    });
     const preview = page.locator(".preview canvas");
     await expect(preview).toBeVisible({ timeout: 20000 });
     await expect(page.getByLabel("Enhancement")).toHaveValue(
@@ -350,3 +348,48 @@ for (const scene of ["perspective", "skew", "blank"]) {
     await expect(preview).toHaveAttribute("width", "800");
   });
 }
+
+test("alternate PDF rendering and matched paper size", async ({ page }) => {
+  const { PDFDocument, rgb } = await import("pdf-lib");
+  const doc = await PDFDocument.create();
+  for (const angle of [0, 0.024]) {
+    const paper = doc.addPage(angle ? [595, 841] : [612, 792]);
+    for (const y of [125, 657])
+      paper.drawLine({
+        start: { x: 60, y },
+        end: { x: 552, y: y + 492 * angle },
+        thickness: 1.5,
+        color: rgb(0.4, 0.4, 0.4),
+      });
+    for (let y = 200; y < 590; y += 40)
+      paper.drawText("Printed test sheet 12345", { x: 100, y });
+  }
+  let blocked = false;
+  await page.route(/\/assets\/pdf-[^/]+\.js$/, (route) => {
+    blocked = true;
+    return route.abort();
+  });
+  await page.goto("./");
+  await page
+    .locator("input[multiple]")
+    .setInputFiles({
+      name: "example.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from(await doc.save()),
+    });
+  await expect(page.locator(".preview canvas")).toBeVisible();
+  expect(blocked).toBe(true);
+  await page.getByText("Page 2", { exact: true }).click();
+  await expect(page.locator(".preview canvas")).toHaveAttribute(
+    "width",
+    /106[01]/,
+  );
+  page.once("dialog", (d) => d.accept());
+  const download = page.waitForEvent("download", { timeout: 35000 });
+  await page.getByText("Match page 1 letterhead").click();
+  const { readFile } = await import("node:fs/promises");
+  const output = await PDFDocument.load(
+    await readFile(await (await download).path()),
+  );
+  expect(output.getPage(0).getSize()).toEqual({ width: 612, height: 792 });
+});

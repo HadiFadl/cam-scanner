@@ -55,3 +55,9 @@ for (const [path, entry] of Object.entries(lock.packages)) {
   }
 }
 writeFileSync("public/ocr/notices.txt", notices.join("\n\n"));
+
+for (const name of ["LICENSE.md", "THIRD_PARTY_NOTICES.md"])
+  copyFileSync(
+    "node_modules/@hyzyla/pdfium/" + name,
+    "public/ocr/PDFium-" + name,
+  );

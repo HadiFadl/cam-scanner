@@ -29,8 +29,11 @@ function Preview({ page }: { page: Page }) {
       .then((c) => {
         if (active) node.replaceChildren(c);
       })
-      .catch(() => {
-        if (active) node.textContent = "Cannot render this page.";
+      .catch((error) => {
+        if (active)
+          node.textContent = error?.message?.startsWith("Both PDF readers")
+            ? error.message
+            : "Cannot render this page.";
       });
     return () => {
       active = false;
@@ -383,6 +386,27 @@ export function Workspace({ route, title }: { route: string; title: string }) {
                 discards color.
               </p>
               <div className="row">
+                {i > 0 && doc.pages[0].source.type === "application/pdf" && (
+                  <button
+                    onClick={() =>
+                      run(async () => {
+                        if (
+                          !confirm(
+                            "Export this page as a flattened PDF using page 1’s letterhead alignment and ink levels? Outer margins may be cropped. Review the copy before use.",
+                          )
+                        )
+                          return;
+                        const { matchLetterhead } = await import("./match");
+                        download(
+                          await matchLetterhead(doc.pages[0], p),
+                          "matched-page.pdf",
+                        );
+                      })
+                    }
+                  >
+                    Match page 1 letterhead
+                  </button>
+                )}
                 {["Export PDF", "Extract page", "Split ZIP", "PNG", "JPEG"].map(
                   (action) => (
                     <button

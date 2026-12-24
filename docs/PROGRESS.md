@@ -145,3 +145,10 @@ text and local paper normalization. PDF scanning is opt-in per page. Chromium
 fixtures cover a trapezoid, a four-degree tilt under uneven light and an
 unchanged blank image. Verified separately from the Windows RC3 installer.
 Real-world phone camera quality remains uncalibrated.
+
+### Browser PDF compatibility and matching letterhead
+
+Added a local PDFium worker for PDF.js failures and a separate single-page
+letterhead export. The Chromium regression test blocks the primary PDF module,
+opens a two-page synthetic PDF, switches pages and verifies exported paper size.
+Tests cover fallback behavior. They do not certify Supermium compatibility.

@@ -120,6 +120,33 @@ export function limits(count: number, bytes: number) {
   if (count > 50 || bytes > 100 * 1024 ** 2)
     throw Error("Limit of 50 pages and 100 MB per document.");
 }
+function alternate(source: Blob, index?: number, edge?: number) {
+  return new Promise<{ count: number; image: ImageData }>((resolve, reject) => {
+    const worker = new Worker(new URL("./pdfium.worker.ts", import.meta.url), {
+      type: "module",
+    });
+    function stop() {
+      clearTimeout(timer);
+      worker.terminate();
+    }
+    function fail() {
+      stop();
+      reject(
+        Error(
+          "Both PDF readers failed. Check that the PDF opens without a password and that WebAssembly is enabled.",
+        ),
+      );
+    }
+    const timer = setTimeout(fail, 45000);
+    worker.onerror = fail;
+    worker.onmessage = ({ data }) => {
+      stop();
+      if (data) resolve(data);
+      else fail();
+    };
+    worker.postMessage({ source, index, edge });
+  });
+}
 export async function pdf(blob: Blob) {
   const lib = await import("pdfjs-dist");
   lib.GlobalWorkerOptions.workerSrc = (
@@ -150,12 +177,17 @@ export async function read(files: File[], existing: Page[] = []) {
     let count = 1,
       type = "application/pdf";
     if (isPdf) {
-      const task = await pdf(file);
       try {
-        count = (await task.promise).numPages;
+        const task = await pdf(file);
+        try {
+          count = (await task.promise).numPages;
+          if (!count) throw Error("Empty PDF");
+        } finally {
+          await task.destroy();
+        }
+      } catch {
+        count = (await alternate(file)).count;
         if (!count) throw Error("Empty PDF");
-      } finally {
-        await task.destroy();
       }
     } else {
       const dim = imageSize(head);
@@ -182,18 +214,25 @@ export async function read(files: File[], existing: Page[] = []) {
 export async function raster(p: Page, edge = 1500) {
   const canvas = document.createElement("canvas");
   if (p.source.type === "application/pdf") {
-    const task = await pdf(p.source);
     try {
-      const page = await (await task.promise).getPage(p.index + 1);
-      const v = page.getViewport({ scale: 1 });
-      const viewport = page.getViewport({
-        scale: edge / Math.max(v.width, v.height),
-      });
-      canvas.width = Math.ceil(viewport.width);
-      canvas.height = Math.ceil(viewport.height);
-      await page.render({ canvas, viewport }).promise;
-    } finally {
-      await task.destroy();
+      const task = await pdf(p.source);
+      try {
+        const page = await (await task.promise).getPage(p.index + 1);
+        const v = page.getViewport({ scale: 1 });
+        const viewport = page.getViewport({
+          scale: edge / Math.max(v.width, v.height),
+        });
+        canvas.width = Math.ceil(viewport.width);
+        canvas.height = Math.ceil(viewport.height);
+        await page.render({ canvas, viewport }).promise;
+      } finally {
+        await task.destroy();
+      }
+    } catch {
+      const { image } = await alternate(p.source, p.index, edge);
+      canvas.width = image.width;
+      canvas.height = image.height;
+      canvas.getContext("2d")!.putImageData(image, 0, 0);
     }
   } else {
     const im = await createImageBitmap(p.source);
