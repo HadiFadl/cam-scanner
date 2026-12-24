@@ -542,7 +542,7 @@ test("Review a pale boundary", async ({ page: p }) => {
   await download(p);
 });
 
-test("Complex background review", async ({ page: p }) => {
+test("Crop a page on a complex background", async ({ page: p }) => {
   py(
     "from benchmarks.scenes import scene;scene(1000,complex_bg=True)[0].save(d/'desk.png')",
   );
@@ -552,7 +552,8 @@ test("Complex background review", async ({ page: p }) => {
   const result = (await project(p)).pages[0].result;
   expect(result.candidates.length).toBeGreaterThan(0);
   await button(p, "Crop").click();
-  await p.getByRole("button", { name: /Boundary 1 ·/ }).click();
+  expect(result.review_required).toBe(false);
+  expect(result.normalized).toHaveLength(4);
   await shot(p, "vision-desk");
   await button(p, "Apply crop").click();
   await ready(p);
