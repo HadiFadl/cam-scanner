@@ -192,3 +192,10 @@ import worker failures. Diagnostics includes these codes even when status
 polling succeeds. Tests distinguish truncated JPEG data from images exceeding
 the import pixel limit and verify that an unavailable optional orientation
 check leaves rotation unchanged.
+
+### RC6 camera JPEG import
+
+Normalize EXIF resolution from Pillow's rational type before serializing
+page metadata. A generated fractional-DPI JPEG covers the import path in
+API and frozen Windows tests. Four privately supplied camera JPEGs that
+reproduced the exception now import individually and together.

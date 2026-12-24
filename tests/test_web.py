@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from PIL import Image
+from PIL import Image, TiffImagePlugin
 from pypdf import PdfReader
 
 from benchmarks.pdf_samples import document
@@ -555,3 +555,16 @@ def test_phone_size_exif_jpeg_import(api):
     assert page["info"]["pixels"] == [4000, 3000]
     width, height = page["info"]["size"]
     assert height > width
+
+
+def test_import_jpeg_with_fractional_exif_resolution(api):
+    exif = Image.Exif()
+    exif[274] = 0
+    exif[282] = TiffImagePlugin.IFDRational(601, 2)
+    exif[283] = TiffImagePlugin.IFDRational(601, 2)
+    exif[296] = 2  # Pixels per inch.
+    data = BytesIO()
+    Image.new("RGB", (640, 480), "white").save(data, "JPEG", exif=exif)
+    page = upload(api, new(api), data.getvalue())
+    assert api.get(page).json()["info"]["dpi"] == 300.5
+    assert api.get(page + "/original").content.startswith(b"\x89PNG")

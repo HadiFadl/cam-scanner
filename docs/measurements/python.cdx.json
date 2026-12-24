@@ -14,9 +14,9 @@
     ],
     "component": {
       "type": "library",
-      "bom-ref": "cam-scanner-1@1.0.0rc5",
+      "bom-ref": "cam-scanner-1@1.0.0rc6",
       "name": "cam-scanner",
-      "version": "1.0.0rc5",
+      "version": "1.0.0rc6",
       "properties": [
         {
           "name": "uv:package:is_project_root",
