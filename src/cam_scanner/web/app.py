@@ -232,7 +232,7 @@ def create_app(
 
     app = FastAPI(
         title="SmartScan",
-        version="1.0.0-rc.3",
+        version="1.0.0-rc.4",
         lifespan=lifespan,
         docs_url=None,
         redoc_url=None,
