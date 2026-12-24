@@ -17,13 +17,13 @@ class Strict(BaseModel):
 class Prefs(Strict):
     recognition: Config = Config()
     theme: Literal["light", "dark"] = "light"
-    preset: Preset = "original"
+    preset: Preset = "auto"
     profile: Literal[
         "maximum", "high", "balanced", "compact", "minimum", "lossless", "custom"
     ] = "balanced"
     dpi: int | None = Field(None, ge=36, le=600)
     edge: int = Field(1200, ge=480, le=1800)
-    automatic: bool = False
+    automatic: bool = True
     trim: bool = False
     concurrency: int = Field(2, ge=1, le=4)
 

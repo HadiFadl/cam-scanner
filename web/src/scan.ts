@@ -41,8 +41,9 @@ export function analyze({ width: w, height: h, data }: ImageData) {
     ys: number[] = [];
   let paper = 0,
     total = 0;
-  const stride = Math.max(1, Math.ceil(Math.max(w, h) / 640));
-  for (let y = Math.floor(h * 0.05); y < h * 0.95; y += stride)
+  // Sampling every other row creates a false peak at zero degrees.
+  const stride = Math.max(1, Math.ceil((w * h) / 380000));
+  for (let y = Math.floor(h * 0.05); y < h * 0.95; y++)
     for (let x = Math.floor(w * 0.05); x < w * 0.95; x += stride) {
       const i = 4 * (y * w + x),
         r = data[i],
@@ -85,8 +86,17 @@ export function analyze({ width: w, height: h, data }: ImageData) {
       angle = i / 4;
     }
   }
-  return peak > base * 1.09 && Math.abs(angle) >= 0.5 && Math.abs(angle) < 10
-    ? angle
+  const coarse = angle;
+  for (let j = -5; j <= 5; j++) {
+    const trial = coarse + j / 20;
+    const s = score(trial);
+    if (s > peak) {
+      peak = s;
+      angle = trial;
+    }
+  }
+  return peak > base * 1.06 && Math.abs(angle) >= 0.2 && Math.abs(angle) < 10
+    ? Math.round(angle * 100) / 100
     : 0;
 }
 
@@ -103,7 +113,10 @@ export async function scan(page: Page, explicit = false): Promise<Page> {
   const image = canvas
     .getContext("2d")!
     .getImageData(0, 0, canvas.width, canvas.height);
-  const points = await vision(canvas);
+  const points =
+    page.source.type === "application/pdf" && !explicit
+      ? null
+      : await vision(canvas);
   const candidate = Array.isArray(points) && valid(points);
   if (candidate && supported(image, points)) {
     const crop = await raster({ ...source, corners: points }, 950);
@@ -123,7 +136,7 @@ export async function scan(page: Page, explicit = false): Promise<Page> {
   return {
     ...source,
     rotation: page.rotation,
-    skew: candidate ? 0 : (angle ?? 0),
+    skew: angle ?? 0,
     mode: "Optical Scan",
   };
 }

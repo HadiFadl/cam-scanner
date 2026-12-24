@@ -121,31 +121,49 @@ export function limits(count: number, bytes: number) {
     throw Error("Limit of 50 pages and 100 MB per document.");
 }
 function alternate(source: Blob, index?: number, edge?: number) {
-  return new Promise<{ count: number; image: ImageData }>((resolve, reject) => {
-    const worker = new Worker(new URL("./pdfium.worker.ts", import.meta.url), {
-      type: "module",
-    });
-    function stop() {
-      clearTimeout(timer);
-      worker.terminate();
-    }
-    function fail() {
-      stop();
-      reject(
-        Error(
-          "Both PDF readers failed. Check that the PDF opens without a password and that WebAssembly is enabled.",
-        ),
+  return new Promise<{ count: number; image: ImageData; scans: number[] }>(
+    (resolve, reject) => {
+      const worker = new Worker(
+        new URL("./pdfium.worker.ts", import.meta.url),
+        {
+          type: "module",
+        },
       );
-    }
-    const timer = setTimeout(fail, 45000);
-    worker.onerror = fail;
-    worker.onmessage = ({ data }) => {
-      stop();
-      if (data) resolve(data);
-      else fail();
-    };
-    worker.postMessage({ source, index, edge });
-  });
+      function stop() {
+        clearTimeout(timer);
+        worker.terminate();
+      }
+      function fail() {
+        stop();
+        reject(
+          Error(
+            "Both PDF readers failed. Check that the PDF opens without a password and that WebAssembly is enabled.",
+          ),
+        );
+      }
+      const timer = setTimeout(fail, 45000);
+      worker.onerror = fail;
+      worker.onmessage = ({ data }) => {
+        stop();
+        if (data) resolve(data);
+        else fail();
+      };
+      worker.postMessage({ source, index, edge });
+    },
+  );
+}
+export async function scanIndices(source: Blob) {
+  const { PDFDocument, PDFName } = await import("pdf-lib");
+  const { simple } = await import("./pdfPolicy");
+  const document = await PDFDocument.load(await source.arrayBuffer());
+  if (!simple(document)) return new Set<number>();
+  const { scans } = await alternate(source, -1);
+  return new Set(
+    scans.filter((i) => {
+      const page = document.getPage(i);
+      return !page.node.Annots()?.size() && !page.node.has(PDFName.of("AA"));
+    }),
+  );
 }
 export async function pdf(blob: Blob) {
   const lib = await import("pdfjs-dist");

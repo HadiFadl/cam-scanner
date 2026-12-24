@@ -370,13 +370,11 @@ test("alternate PDF rendering and matched paper size", async ({ page }) => {
     return route.abort();
   });
   await page.goto("./");
-  await page
-    .locator("input[multiple]")
-    .setInputFiles({
-      name: "example.pdf",
-      mimeType: "application/pdf",
-      buffer: Buffer.from(await doc.save()),
-    });
+  await page.locator("input[multiple]").setInputFiles({
+    name: "example.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from(await doc.save()),
+  });
   await expect(page.locator(".preview canvas")).toBeVisible();
   expect(blocked).toBe(true);
   await page.getByText("Page 2", { exact: true }).click();
@@ -392,4 +390,62 @@ test("alternate PDF rendering and matched paper size", async ({ page }) => {
     await readFile(await (await download).path()),
   );
   expect(output.getPage(0).getSize()).toEqual({ width: 612, height: 792 });
+});
+
+test("single scanned PDF auto straightens, preserves paper size and keeps native neighbor", async ({
+  page,
+}) => {
+  const { PDFDocument, PDFName } = await import("pdf-lib");
+  await page.goto("./");
+  const png = await page.evaluate(() => {
+    const c = document.createElement("canvas");
+    c.width = 780;
+    c.height = 1100;
+    const g = c.getContext("2d")!;
+    g.fillStyle = "#fafafa";
+    g.fillRect(0, 0, 780, 1100);
+    g.translate(390, 550);
+    g.rotate((1.34 * Math.PI) / 180);
+    g.font = "16px serif";
+    g.fillStyle = "#444";
+    for (let i = -400; i <= 270; i += 23)
+      g.fillText(
+        "Small scan on paper with text across a line of synthetic data. Document 1234.",
+        -310,
+        i,
+      );
+    g.fillStyle = "#1697ad";
+    g.fillRect(-310, -460, 70, 34);
+    return c.toDataURL().split(",")[1];
+  });
+  const source = await PDFDocument.create();
+  const scan = source.addPage([595, 841]);
+  scan.drawImage(await source.embedPng(png), { width: 595, height: 841 });
+  source.catalog.set(
+    PDFName.of("OpenAction"),
+    source.context.obj([scan.ref, "Fit"]),
+  );
+  source.addPage([612, 792]).drawText("Keep this native");
+  await page
+    .locator("input[multiple]")
+    .setInputFiles({
+      name: "pages.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from(await source.save()),
+    });
+  const status = page.getByText(/Straightened/);
+  await expect(status).toBeVisible();
+  expect(
+    Math.abs(parseFloat((await status.innerText()).split(" ")[1]) + 1.34),
+  ).toBeLessThan(0.2);
+  await page.getByText("Page 2", { exact: true }).click();
+  await expect(page.getByText("Native PDF")).toBeVisible();
+  page.once("dialog", (d) => d.accept());
+  const file = page.waitForEvent("download", { timeout: 40000 });
+  await page.getByText("Export PDF", { exact: true }).click();
+  const { readFile } = await import("node:fs/promises");
+  const out = await PDFDocument.load(await readFile(await (await file).path()));
+  expect(out.getPage(0).getSize()).toEqual({ width: 595, height: 841 });
+  expect(out.getPage(1).node.Resources()?.has(PDFName.of("Font"))).toBe(true);
+  expect(out.catalog.get(PDFName.of("OpenAction"))).toBeUndefined();
 });

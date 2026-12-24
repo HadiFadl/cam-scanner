@@ -1,6 +1,6 @@
 import { scan } from "./scan";
 import { Thumbnail } from "./Thumbnail";
-import { sessionEpoch } from "./model";
+import { scanIndices, sessionEpoch } from "./model";
 import { Batch } from "./Batch";
 import { recognize, normalize } from "./ocr";
 import { encode, exportPdf } from "./export";
@@ -122,11 +122,17 @@ export function Workspace({ route, title }: { route: string; title: string }) {
     if (!files.length) return;
     void run(async () => {
       const pages = await read(files, doc?.pages);
+      const eligible = new Map<Blob, Set<number>>();
       if (auto)
         for (let n = doc?.pages.length ?? 0; n < pages.length; n++) {
-          if (pages[n].source.type === "application/pdf") continue;
           status("Scanning page " + (n + 1) + " of " + pages.length + "…");
           try {
+            const { source, index } = pages[n];
+            if (source.type === "application/pdf") {
+              if (!eligible.has(source))
+                eligible.set(source, await scanIndices(source));
+              if (!eligible.get(source)?.has(index)) continue;
+            }
             pages[n] = await scan(pages[n]);
           } catch {
             report("Automatic scan unavailable. Original kept.");
@@ -181,7 +187,7 @@ export function Workspace({ route, title }: { route: string; title: string }) {
           checked={auto}
           onChange={(e) => enable(e.target.checked)}
         />{" "}
-        Auto scan images
+        Auto Enhance
       </label>
     </>
   );
@@ -324,7 +330,7 @@ export function Workspace({ route, title }: { route: string; title: string }) {
                 })
               }
             >
-              Scan page
+              Auto Enhance page
             </button>
             <span>
               {p.corners

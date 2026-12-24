@@ -10,6 +10,7 @@ export function encode(canvas: HTMLCanvasElement, type = "image/png") {
 }
 export async function exportPdf(pages: Page[], searchable = false) {
   const { PDFDocument, degrees, PDFName } = await import("pdf-lib");
+  const { simple } = await import("./pdfPolicy");
   const out = await PDFDocument.create(),
     sources = new Map<Blob, typeof out>();
   let font: import("pdf-lib").PDFFont | undefined;
@@ -22,27 +23,23 @@ export async function exportPdf(pages: Page[], searchable = false) {
   }
   let bytes = 0;
   for (const p of pages) {
+    let paper;
     if (p.source.type === "application/pdf") {
       let src = sources.get(p.source);
       if (!src) {
         src = await PDFDocument.load(await p.source.arrayBuffer());
-        if (
-          [
-            "AcroForm",
-            "OpenAction",
-            "AA",
-            "Names",
-            "Outlines",
-            "StructTreeRoot",
-            "Perms",
-          ].some((k) => src!.catalog.has(PDFName.of(k)))
-        )
+        if (!simple(src))
           throw Error(
             "This PDF contains advanced features. Keep the original and use the desktop editor.",
           );
         sources.set(p.source, src);
       }
       const original = src.getPage(p.index);
+      const { width, height } = original.getCropBox();
+      paper =
+        (original.getRotation().angle + p.rotation) % 180
+          ? { width: height, height: width }
+          : { width, height };
       if (original.node.Annots()?.size() || original.node.has(PDFName.of("AA")))
         throw Error(
           "Annotated or interactive pages require the desktop editor.",
@@ -61,15 +58,28 @@ export async function exportPdf(pages: Page[], searchable = false) {
         continue;
       }
     }
-    const canvas = await raster(p, 4500);
+    const canvas = await raster(
+      p,
+      paper
+        ? Math.min(
+            4500,
+            Math.ceil((Math.max(paper.width, paper.height) * 300) / 72),
+          )
+        : 4500,
+    );
     const png = await encode(canvas);
     bytes += png.size;
     if (bytes > 100 * 1024 ** 2)
       throw Error("Export exceeds 100 MB. Try fewer pages.");
     const image = await out.embedPng(await png.arrayBuffer());
-    const size = image.scale(72 / 200);
-    const target = out.addPage([size.width, size.height]);
-    target.drawImage(image, size);
+    const size = paper
+      ? image.scaleToFit(paper.width, paper.height)
+      : image.scale(72 / 200);
+    const box = paper ?? size;
+    const x = (box.width - size.width) / 2,
+      y = (box.height - size.height) / 2;
+    const target = out.addPage([box.width, box.height]);
+    target.drawImage(image, { ...size, x, y });
     if (font) {
       if (!p.ocr?.words.length)
         throw Error("Recognize every page before searchable export.");
@@ -101,8 +111,8 @@ export async function exportPdf(pages: Page[], searchable = false) {
             0,
             0,
             (y1 - y0) * sy,
-            x0 * sx,
-            size.height - y1 * sy,
+            x + x0 * sx,
+            y + size.height - y1 * sy,
           ),
           showText(font.encodeText(text)),
         );

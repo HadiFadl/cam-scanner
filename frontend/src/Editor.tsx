@@ -435,7 +435,13 @@ export function Editor({
               disabled={native || draft.enhancement.preset === "photo"}
               onClick={() => {
                 cancel();
-                edit({ ...draft, automatic: true, corners: null });
+                edit({
+                  ...draft,
+                  automatic: true,
+                  deskew: true,
+                  corners: null,
+                  enhancement: { ...draft.enhancement, preset: "auto" },
+                });
               }}
             >
               <ScanLine />

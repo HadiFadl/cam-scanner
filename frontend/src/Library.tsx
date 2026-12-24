@@ -311,7 +311,7 @@ export function Preferences({
           onChange={(n) => set({ ...v, dpi: Number(n) || null })}
         />
         <Toggle
-          label="Detect document edges on import"
+          label="Auto Scan on import (edges and deskew)"
           value={v.automatic}
           onChange={(automatic) => set({ ...v, automatic })}
         />
@@ -352,10 +352,10 @@ export function Preferences({
           onClick={() =>
             set({
               theme: "light",
-              preset: "original",
+              preset: "auto",
               profile: "balanced",
               dpi: null,
-              automatic: false,
+              automatic: true,
               trim: false,
               concurrency: 2,
               edge: 1200,

@@ -11,6 +11,19 @@ self.onmessage = async ({ data: { source, index, edge } }) => {
       new Uint8Array(await source.arrayBuffer()),
     );
     const count = doc.getPageCount();
+    if (index === -1) {
+      if (count > 50) throw Error();
+      const scans = [];
+      for (let i = 0; i < count; i++) {
+        const p = doc.getPage(i);
+        // A text layer, a form, or even a vector mark keeps the page native.
+        if (p.getObjectCount() === 1 && p.getObject(0).type === "image")
+          scans.push(i);
+        p.close();
+      }
+      self.postMessage({ count, scans });
+      return;
+    }
     if (index === undefined) {
       self.postMessage({ count });
       return;

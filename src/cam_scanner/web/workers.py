@@ -93,9 +93,18 @@ def import_files(root: Path, job: dict, password: str | None, tick, limit: int) 
                     or bool(entry.get("annotations")),
                 }
                 settings = Controls(
-                    automatic=prefs.automatic and entry["kind"] == "image",
+                    automatic=prefs.automatic
+                    and not native
+                    and not info["signed"]
+                    and not info["features"],
+                    deskew=prefs.automatic
+                    and not native
+                    and not info["signed"]
+                    and not info["features"],
                     enhancement=Enhancement(
-                        preset="original" if native else prefs.preset,
+                        preset="original"
+                        if native or info["signed"] or info["features"]
+                        else prefs.preset,
                         trim_whitespace=prefs.trim,
                     ),
                 )
