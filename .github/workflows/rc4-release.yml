@@ -1,0 +1,41 @@
+name: Publish verified SmartScan RC4
+on:
+  push:
+    branches: [delivery/rc4-parts]
+    paths: [.github/workflows/rc4-release.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51585923757
+          name: SmartScan-Windows-Setup-only
+      - name: Verify and publish RC4 with 24 MiB volumes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          exe=SmartScan-1.0.0-rc.4-Windows-x64-Full-Offline-Setup.exe
+          echo "0c9b421b7f054fed32ab152d215a61e7cfb0db5ad3a7d8da61ee6cc899987030  $exe" | sha256sum -c -
+          split -b 24M -d -a 3 --numeric-suffixes=1 "$exe" SmartScan-RC4.exe.
+          cat SmartScan-RC4.exe.??? | cmp - "$exe"
+          sha256sum "$exe" SmartScan-RC4.exe.??? > SHA256SUMS.txt
+          cat >notes.md <<'NOTES'
+          Unsigned Windows x64 offline test build. Back up your library before testing.
+
+          Download the full Setup.exe **or** all 12 smaller files named SmartScan-RC4.exe.001 through .012. Keep the parts in one empty folder. In 7-Zip File Manager select the first part, then use **File → Combine files**.
+
+          Verify the combined file matches the full installer SHA-256 before opening it.
+
+          `0c9b421b7f054fed32ab152d215a61e7cfb0db5ad3a7d8da61ee6cc899987030`
+
+          RC4 enables automatic deskew and enhancement for eligible scans on new profiles. The Windows Actions run verified installation, PDF, PNG and JPEG imports, and offline OCR and searchable PDF export for English, Arabic and French.
+          https://github.com/HadiFadl/cam-scanner/actions/runs/51585923757
+          NOTES
+          gh release create v1.0.0-rc.4 --target d26b296c2b15c772b83e0f5d58874af2d1d6620f --prerelease --latest=false --title 'SmartScan 1.0.0 RC4 · Windows x64' --notes-file notes.md "$exe" SmartScan-RC4.exe.??? SHA256SUMS.txt
