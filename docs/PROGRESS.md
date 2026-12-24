@@ -175,3 +175,12 @@ edge detection requests review. The desktop browser suite passed 25 scenarios
 after that fix. Python passed 238 tests. Web camera acceptance uses a generated
 stream and a denied-permission scenario. It does not verify physical devices.
 See PHASE10.md for acceptance limits and model licensing.
+
+### Windows upload permissions
+
+RC4 diagnostics reported Windows access denied while allocating upload
+staging. RC5 uses a new disposable staging path on Windows and inherits
+permissions from the per-user library. On other platforms the directory
+keeps mode 0700. Diagnostics distinguish the staging directory from its
+per-upload subdirectory. The installed-app regression test denies writes
+to the legacy staging folder before importing PDF, PNG and JPEG files.

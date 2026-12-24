@@ -22,7 +22,7 @@ from ..presets import Enhancement
 from .processing import final, original, preview
 from .recognition import recognize
 from .schemas import Controls, Prefs
-from .storage import Problem, db, one, touch, uid, usage
+from .storage import STAGING_NAME, Problem, db, one, touch, uid, usage
 
 
 def reading_turn(path: Path) -> int:
@@ -41,7 +41,7 @@ class Cancelled(Exception):
 
 
 def import_files(root: Path, job: dict, password: str | None, tick, limit: int) -> dict:
-    folder = root / ".smartscan-tmp" / job["id"]
+    folder = root / STAGING_NAME / job["id"]
     doc = job["doc"]
     data = job["payload"]
     prefs = Prefs(**data["prefs"])
@@ -268,7 +268,7 @@ def run(root: Path, key: str, password: str | None, limit: int) -> None:
             check(c, job)
             c.execute("UPDATE jobs SET progress=? WHERE id=?", (count, key))
 
-    tmp = root / ".smartscan-tmp" / key
+    tmp = root / STAGING_NAME / key
     try:
         if job["cancel"]:
             raise Cancelled

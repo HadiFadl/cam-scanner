@@ -32,7 +32,7 @@ from .schemas import (
     Revision,
     Selection,
 )
-from .storage import Problem, db, init, one, pages, touch, uid, usage
+from .storage import Problem, db, init, one, pages, staging_dir, touch, uid, usage
 from .workers import run
 
 LOG = logging.getLogger("smartscan")
@@ -108,8 +108,8 @@ def collect(root: Path, startup: bool = False) -> None:
         if c.execute(f"SELECT 1 FROM jobs WHERE {ACTIVE}").fetchone():
             raise Problem("Wait for active jobs before cleaning up.", 409)
         if startup:
-            shutil.rmtree(root / ".smartscan-tmp", ignore_errors=True)
-            (root / ".smartscan-tmp").mkdir(mode=0o700, exist_ok=True)
+            shutil.rmtree(staging_dir(root), ignore_errors=True)
+            staging_dir(root)
         for row in c.execute("SELECT id FROM documents"):
             doc = root / row[0]
             keep = {p["result"]["key"] for p in pages(c, row[0]) if p["result"]}
@@ -232,7 +232,7 @@ def create_app(
 
     app = FastAPI(
         title="SmartScan",
-        version="1.0.0-rc.4",
+        version="1.0.0-rc.5",
         lifespan=lifespan,
         docs_url=None,
         redoc_url=None,
@@ -417,11 +417,9 @@ def create_app(
             raise Problem("Choose 1–100 files")
         key = uid()
         request.state.stage = "upload-folder"
-        staging = root / ".smartscan-tmp"
-        staging.mkdir(mode=0o700, exist_ok=True)
-        if staging.is_symlink() or staging.is_junction():
-            raise Problem("Unsafe temporary folder. Check your library settings.", 409)
+        staging = staging_dir(root)
         folder = staging / key
+        request.state.stage = "upload-workdir"
         folder.mkdir()
         request.state.stage = "upload-copy"
         items = []

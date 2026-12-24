@@ -9,7 +9,7 @@ from pypdf import PdfReader
 
 from benchmarks.pdf_samples import document
 from cam_scanner.web.app import create_app, queue
-from cam_scanner.web.storage import db
+from cam_scanner.web.storage import STAGING_NAME, db
 
 PHOTO = Path("docs/samples/input.png").read_bytes()
 
@@ -86,7 +86,7 @@ def test_validation(api, tmp_path):
         c.post(d + "/files", headers={"content-length": str(110 * 1024**2)}).status_code
         == 413
     )
-    assert not list((tmp_path / ".smartscan-tmp").iterdir())
+    assert not list((tmp_path / STAGING_NAME).iterdir())
 
 
 def test_revisions(api, tmp_path):
@@ -143,9 +143,9 @@ def test_restart_and_cancel(tmp_path):
         row = c.get(p).json()
         with db(tmp_path, True) as con:
             job = queue(con, d[10:], "process", {"pages": [row]})
-        (tmp_path / ".smartscan-tmp" / "unfinished").touch()
+        (tmp_path / STAGING_NAME / "unfinished").touch()
     with client(tmp_path) as c:
-        assert not (tmp_path / ".smartscan-tmp" / "unfinished").exists()
+        assert not (tmp_path / STAGING_NAME / "unfinished").exists()
         assert c.get(p).json()["source"] == row["source"]
         key = "jobs/" + job["id"]
         assert c.get(key).json()["state"] == "interrupted"
@@ -467,7 +467,7 @@ def test_multilingual_search_after_restart(tmp_path):
 def test_recreate_upload_folder(api, tmp_path):
     doc = new(api)
     for body in (PHOTO, Path("docs/samples/searchable/eng.pdf").read_bytes()):
-        (tmp_path / ".smartscan-tmp").rmdir()
+        (tmp_path / STAGING_NAME).rmdir()
         assert upload(api, doc, body)
 
 
@@ -476,14 +476,14 @@ def test_upload_folder_denied(api, tmp_path, monkeypatch, caplog):
     mkdir = Path.mkdir
 
     def deny(self, *args, **kwargs):
-        if self.parent == tmp_path / ".smartscan-tmp":
+        if self.parent == tmp_path / STAGING_NAME:
             raise PermissionError(13, "SECRET")
         return mkdir(self, *args, **kwargs)
 
     monkeypatch.setattr(Path, "mkdir", deny)
     response = api.post(doc + "/files", files={"files": ("SECRET.png", PHOTO)})
     assert response.status_code == 503
-    assert "upload-folder:OS-13" in response.text
+    assert "upload-workdir:OS-13" in response.text
     assert "Access denied" in response.text
     assert "SECRET" not in response.text + caplog.text
 

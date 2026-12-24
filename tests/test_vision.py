@@ -15,7 +15,7 @@ from cam_scanner.detection import detect
 from cam_scanner.models import Options
 from cam_scanner.presets import Enhancement
 from cam_scanner.scanner import scan
-from cam_scanner.web.storage import init
+from cam_scanner.web.storage import STAGING_NAME, init
 
 
 def apply(im, mode, **kw):
@@ -90,7 +90,7 @@ def test_storage_links(tmp_path):
     outside.mkdir()
     root = tmp_path / "doc"
     root.mkdir()
-    (root / ".smartscan-tmp").symlink_to(outside, target_is_directory=True)
+    (root / STAGING_NAME).symlink_to(outside, target_is_directory=True)
     with pytest.raises(RuntimeError, match="Symbolic"):
         init(root)
     assert not list(outside.iterdir())
