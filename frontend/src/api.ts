@@ -13,6 +13,7 @@ export type Enhancement = {
 export type Settings = {
   rotation: number;
   automatic: boolean;
+  allow_clipped_crop?: boolean;
   deskew: boolean;
   rasterize: boolean;
   corners: Point[] | null;
@@ -33,6 +34,7 @@ export type Prefs = {
   preset: string;
   trim: boolean;
   automatic: boolean;
+  allow_clipped_crop?: boolean;
   profile: string;
   dpi: number | null;
   concurrency: number;

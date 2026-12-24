@@ -29,6 +29,7 @@ class Options(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid", allow_inf_nan=False)
     document_type: Kind | Literal["auto"] = "auto"
     auto_crop: bool = True
+    allow_clipped_crop: bool = False
     deskew: bool = False
     rotation: Literal[0, 90, 180, 270, "auto"] = 0
     detection_edge: int = Field(1600, ge=128, le=2400)

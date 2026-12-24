@@ -438,6 +438,7 @@ export function Editor({
                 edit({
                   ...draft,
                   automatic: true,
+                  allow_clipped_crop: prefs.allow_clipped_crop ?? false,
                   deskew: true,
                   corners: null,
                   enhancement: { ...draft.enhancement, preset: "auto" },

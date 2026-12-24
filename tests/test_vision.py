@@ -149,3 +149,37 @@ def test_rectified_warm_paper_preserves_distinct_ink_color():
     assert result[10, 10].min() >= 199
     assert np.ptp(result[10, 10]) < 5
     assert np.array_equal(result[30, 30], im[30, 30])
+
+
+def test_visible_crop_requires_opt_in_and_an_unambiguous_boundary(monkeypatch):
+    from cam_scanner import scanner
+    from cam_scanner.models import Candidate, Factors, Report
+
+    points = [(10, 10), (145, 20), (150, 220), (0, 210)]
+    candidate = Candidate(
+        corners=points,
+        score=0.92,
+        components=Factors(content=1),
+        risks=["Boundary touches frame"],
+        path="silhouette",
+    )
+    candidates = [candidate]
+    monkeypatch.setattr(scanner, "detect", lambda *_: (candidates, False))
+    rgb = np.full((240, 180, 3), 200, dtype=np.uint8)
+
+    def select(allow):
+        report = Report(
+            settings=Options(allow_clipped_crop=allow),
+            original=(180, 240),
+            output=(180, 240),
+        )
+        return scanner.select(rgb, report, None, False, None), report
+
+    crop, report = select(False)
+    assert crop is None and report.review_required
+    crop, report = select(True)
+    assert np.array_equal(crop, points) and not report.review_required
+
+    candidates.append(candidate.model_copy(update={"score": 0.87}))
+    crop, report = select(True)
+    assert crop is None and report.review_required

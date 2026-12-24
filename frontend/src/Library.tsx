@@ -316,6 +316,15 @@ export function Preferences({
           onChange={(automatic) => set({ ...v, automatic })}
         />
         <Toggle
+          label="Auto Crop visible page edges"
+          value={v.allow_clipped_crop ?? false}
+          onChange={(allow_clipped_crop) => set({ ...v, allow_clipped_crop })}
+        />
+        <p>
+          Allow Auto Scan to use a clear visible outline when a corner is
+          outside the frame. The original is kept.
+        </p>
+        <Toggle
           label="Trim whitespace on import"
           value={v.trim}
           onChange={(trim) => set({ ...v, trim })}

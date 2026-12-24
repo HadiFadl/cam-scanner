@@ -111,6 +111,7 @@ def import_files(root: Path, job: dict, password: str | None, tick, limit: int) 
                     or bool(entry.get("annotations")),
                 }
                 settings = Controls(
+                    allow_clipped_crop=prefs.allow_clipped_crop,
                     automatic=prefs.automatic
                     and not native
                     and not info["signed"]

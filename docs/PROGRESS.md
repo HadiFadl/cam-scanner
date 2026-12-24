@@ -211,3 +211,14 @@ Private acceptance checks found one automatic crop and three reviewable
 crop suggestions. All four rendered with optical enhancement after crop
 confirmation where required. Perspective correction leaves some distortion
 on curled or clipped pages.
+
+### RC8 optional automatic visible-page crop
+
+Desktop Settings includes Auto Crop visible page edges. When enabled for Auto
+Scan, a strong silhouette without a competing page or weak paper separation
+can be cropped to the visible image. The original stays available. Uncertain
+boundaries still request review. On the four private camera photos this
+produced four automatic crops, and all twelve combinations of photo and
+Auto Enhance, Optical Scan or Book Scan rendered without a tone fallback.
+Book Scan accepts the warm paper correction after crop. Optical Scan can
+lift a dim background even when the illumination is even.

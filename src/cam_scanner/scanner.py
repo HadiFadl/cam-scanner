@@ -57,12 +57,32 @@ def select(
         r.status = "failed"
         r.warnings.append("No reliable boundary. Original retained")
         return None
+    competing = any(
+        c.score >= cfg.review and c.components.content >= 0.65 for c in r.candidates[1:]
+    )
+    if (
+        cfg.allow_clipped_crop
+        and best.path == "silhouette"
+        and best.score >= cfg.accept
+        and best.components.content >= 0.8
+        and not competing
+        and set(best.risks)
+        <= {
+            "Boundary touches frame",
+            "Incomplete boundary",
+            "Review the visible page boundary before cropping.",
+        }
+    ):
+        r.review_required = False
+        r.classification = "document"
+        r.warnings.append(
+            "Cropped to the visible page. Check edges and use Crop to adjust."
+        )
+        return order(best.corners, r.original)
     r.warnings.extend(best.risks)
     if best.score < cfg.accept:
         r.warnings.append("Score below automatic threshold")
-    if any(
-        c.score >= cfg.review and c.components.content >= 0.65 for c in r.candidates[1:]
-    ):
+    if competing:
         r.warnings.append("Multiple plausible boundaries")
     if r.warnings or r.classification == "unknown":
         return None

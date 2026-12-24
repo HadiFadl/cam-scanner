@@ -243,7 +243,7 @@ def create_app(
 
     app = FastAPI(
         title="SmartScan",
-        version="1.0.0-rc.7",
+        version="1.0.0-rc.8",
         lifespan=lifespan,
         docs_url=None,
         redoc_url=None,

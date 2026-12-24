@@ -22,7 +22,7 @@ def enhance(rgb: np.ndarray, r: Report, debug: Debug = None) -> np.ndarray:
     start = perf_counter()
     original = rgb
     # A confirmed page boundary provides the context needed to estimate paper color.
-    if r.perspective and req.preset in ("auto", "optical"):
+    if r.perspective and req.preset in ("auto", "optical", "book"):
         rgb = ops.neutralize_warm_paper(rgb)
     neutralized = rgb is not original
     requested = (

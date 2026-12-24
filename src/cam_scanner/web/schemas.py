@@ -24,6 +24,7 @@ class Prefs(Strict):
     dpi: int | None = Field(None, ge=36, le=600)
     edge: int = Field(1200, ge=480, le=1800)
     automatic: bool = True
+    allow_clipped_crop: bool = False
     trim: bool = False
     concurrency: int = Field(2, ge=1, le=4)
 
@@ -33,6 +34,7 @@ class Controls(Strict):
     rotation: Rotation = 0
     deskew: bool = False
     automatic: bool = False
+    allow_clipped_crop: bool = False
     rasterize: bool = False
     corners: list[tuple[float, float]] | None = None
 

@@ -71,6 +71,7 @@ def translate(page: dict) -> Edit:
         processing=Options(
             document_type="auto" if ctrl.automatic and not ctrl.corners else "scan",
             auto_crop=ctrl.automatic,
+            allow_clipped_crop=ctrl.allow_clipped_crop,
             rotation=ctrl.rotation,
             deskew=ctrl.deskew,
             enhancement=e,
@@ -91,7 +92,7 @@ def preview(src: Path, page: dict, edge: int, folder: Path) -> dict:
     info = page["info"]
     key = sha256(
         json.dumps(
-            [info["checksum"], page["idx"], page["settings"], edge, "engine-7.1"],
+            [info["checksum"], page["idx"], page["settings"], edge, "engine-7.2"],
             sort_keys=True,
         ).encode()
     ).hexdigest()
