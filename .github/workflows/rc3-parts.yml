@@ -1,0 +1,106 @@
+name: Split verified RC3 installer
+on:
+  push:
+    branches: [delivery/rc3-parts]
+    paths: [.github/workflows/rc3-parts.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  parts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51464864624
+          name: SmartScan-Windows-Setup-only
+      - name: Verify original and split into 24 MiB volumes
+        run: |
+          echo "44e25b9949609f906ce6fa2bc86dfe4491832aa2753843b94d80c3c8b3bac621  SmartScan-1.0.0-rc.3-Windows-x64-Full-Offline-Setup.exe" | sha256sum -c -
+          split -b 24M -d -a 2 --numeric-suffixes=1 *.exe SmartScan.exe.
+          cat SmartScan.exe.?? | cmp - *.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RC3-part-01
+          path: SmartScan.exe.01
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RC3-part-02
+          path: SmartScan.exe.02
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RC3-part-03
+          path: SmartScan.exe.03
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RC3-part-04
+          path: SmartScan.exe.04
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RC3-part-05
+          path: SmartScan.exe.05
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RC3-part-06
+          path: SmartScan.exe.06
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RC3-part-07
+          path: SmartScan.exe.07
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RC3-part-08
+          path: SmartScan.exe.08
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RC3-part-09
+          path: SmartScan.exe.09
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RC3-part-10
+          path: SmartScan.exe.10
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RC3-part-11
+          path: SmartScan.exe.11
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RC3-part-12
+          path: SmartScan.exe.12
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
