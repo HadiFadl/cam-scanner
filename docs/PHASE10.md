@@ -29,3 +29,16 @@ excluded from the repository and CI.
 FairScan's model repository declares GPLv3. Its dataset declares CC BY-NC-SA
 4.0. Neither is shipped, used for training or licensed here. A representative
 real-world benchmark, reading orientation and real-device validation remain open.
+
+Auto Enhance uses optical normalization and keeps saturated color pixels.
+Black & White has a separate local mean and variance threshold with bounded
+rolling rows. Use View original for comparison. Fine rotation is adjustable in
+0.1° steps. The camera requests video only on demand. Three stable boundary
+observations and center detail are needed for automatic capture. Next page
+rearms the shutter. Device camera and file import remain available on denial.
+
+Dense scans can use the already approved local Tesseract orientation pack.
+Low confidence retains the current turn. Browser quarter turns can also use
+evidence from column gutters. Desktop orientation runs during eligible imports
+only. Physical camera behavior, extremely curved pages, significant glare,
+handwriting and cross-page color calibration require further validation.

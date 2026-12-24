@@ -1,3 +1,4 @@
+import { upright } from "./orient";
 import { raster, type Page } from "./model";
 import { vision, valid, type Corners } from "./vision";
 
@@ -126,7 +127,7 @@ export async function scan(page: Page, explicit = false): Promise<Page> {
     if (result !== null || explicit)
       return {
         ...source,
-        rotation: page.rotation,
+        rotation: explicit ? page.rotation : await upright(crop),
         corners: points,
         mode: "Optical Scan",
       };
@@ -135,7 +136,7 @@ export async function scan(page: Page, explicit = false): Promise<Page> {
   if (!explicit && (candidate || angle === null)) return page;
   return {
     ...source,
-    rotation: page.rotation,
+    rotation: explicit ? page.rotation : await upright(canvas),
     skew: angle ?? 0,
     mode: "Optical Scan",
   };

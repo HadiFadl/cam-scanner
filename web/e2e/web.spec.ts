@@ -426,13 +426,11 @@ test("single scanned PDF auto straightens, preserves paper size and keeps native
     source.context.obj([scan.ref, "Fit"]),
   );
   source.addPage([612, 792]).drawText("Keep this native");
-  await page
-    .locator("input[multiple]")
-    .setInputFiles({
-      name: "pages.pdf",
-      mimeType: "application/pdf",
-      buffer: Buffer.from(await source.save()),
-    });
+  await page.locator("input[multiple]").setInputFiles({
+    name: "pages.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from(await source.save()),
+  });
   const status = page.getByText(/Straightened/);
   await expect(status).toBeVisible();
   expect(
@@ -448,4 +446,104 @@ test("single scanned PDF auto straightens, preserves paper size and keeps native
   expect(out.getPage(0).getSize()).toEqual({ width: 595, height: 841 });
   expect(out.getPage(1).node.Resources()?.has(PDFName.of("Font"))).toBe(true);
   expect(out.catalog.get(PDFName.of("OpenAction"))).toBeUndefined();
+});
+
+test("camera permission failure leaves file import available", async ({
+  page,
+}) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "mediaDevices", {
+      value: { getUserMedia: () => Promise.reject(new Error("denied")) },
+    }),
+  );
+  await page.goto("./");
+  await page.getByRole("button", { name: "Camera", exact: true }).click();
+  await expect(page.getByText(/Camera unavailable/)).toBeVisible();
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await expect(
+    page.getByRole("button", { name: "Import files", exact: true }),
+  ).toBeEnabled();
+});
+test("camera auto captures once and stops its stream on import", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(
+    browserName !== "chromium",
+    "Synthetic camera uses canvas captureStream in Chromium",
+  );
+  await page.addInitScript(() => {
+    const c = document.createElement("canvas");
+    c.width = 800;
+    c.height = 720;
+    const ctx = c.getContext("2d")!;
+    function paint() {
+      ctx.fillStyle = "#302920";
+      ctx.fillRect(0, 0, 800, 720);
+      ctx.fillStyle = "#eee";
+      ctx.fillRect(110, 60, 580, 600);
+      ctx.font = "20px sans-serif";
+      ctx.fillStyle = "#222";
+      for (let i = 120; i < 600; i += 28)
+        ctx.fillText("Document camera 1234 sample capture", 150, i);
+    }
+    paint();
+    Object.defineProperty(navigator, "mediaDevices", {
+      value: {
+        getUserMedia: async () => {
+          const stream = c.captureStream(10);
+          const timer = setInterval(() => {
+            paint();
+            if (!stream.active) {
+              clearInterval(timer);
+              document.title = "Camera stopped";
+            }
+          }, 100);
+          return stream;
+        },
+      },
+    });
+  });
+  await page.goto("./");
+  await page.getByRole("button", { name: "Camera", exact: true }).click();
+  const accept = page.getByRole("button", { name: "Import 1 captured" });
+  await expect(accept).toBeVisible({ timeout: 30000 });
+  await accept.click();
+  await expect(page.locator(".preview canvas")).toBeVisible({ timeout: 20000 });
+  await expect(page).toHaveTitle("Camera stopped");
+});
+
+test("sideways dense scanned text returns upright", async ({ page }) => {
+  await page.goto("./");
+  const png = await page.evaluate(() => {
+    const c = document.createElement("canvas");
+    c.width = 1100;
+    c.height = 800;
+    const g = c.getContext("2d")!;
+    g.fillStyle = "white";
+    g.fillRect(0, 0, 1100, 800);
+    g.translate(1100, 0);
+    g.rotate(Math.PI / 2);
+    g.fillStyle = "#111";
+    g.font = "20px serif";
+    for (let y = 80; y < 1040; y += 27)
+      g.fillText(
+        "Every printed page contains several readable words for orientation testing.",
+        60,
+        y,
+      );
+    return c.toDataURL().split(",")[1];
+  });
+  await page
+    .locator("input[multiple]")
+    .setInputFiles({
+      name: "sideways.png",
+      mimeType: "image/png",
+      buffer: Buffer.from(png, "base64"),
+    });
+  await expect(page.locator(".preview canvas")).toHaveAttribute(
+    "height",
+    "1100",
+    { timeout: 30000 },
+  );
 });

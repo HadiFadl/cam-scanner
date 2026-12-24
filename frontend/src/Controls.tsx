@@ -183,6 +183,9 @@ export function Controls({
                       return;
                     set({
                       ...s,
+                      ...(page.result?.review_required
+                        ? { automatic: false }
+                        : {}),
                       ...(k === "photo"
                         ? { corners: null, automatic: false, deskew: false }
                         : {}),

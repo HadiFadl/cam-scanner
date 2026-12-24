@@ -61,3 +61,7 @@ for (const name of ["LICENSE.md", "THIRD_PARTY_NOTICES.md"])
     "node_modules/@hyzyla/pdfium/" + name,
     "public/ocr/PDFium-" + name,
   );
+copyFileSync(
+  "node_modules/tesseract.js-core/tesseract-core.wasm.js",
+  dest + "/tesseract-core.wasm.js",
+);

@@ -1,3 +1,4 @@
+import { Capture } from "./Capture";
 import { scan } from "./scan";
 import { Thumbnail } from "./Thumbnail";
 import { scanIndices, sessionEpoch } from "./model";
@@ -42,6 +43,8 @@ function Preview({ page }: { page: Page }) {
   return <div className="preview" ref={ref} />;
 }
 export function Workspace({ route, title }: { route: string; title: string }) {
+  const [capturing, capture] = useState(false);
+  const [compare, comparing] = useState(false);
   const [auto, enable] = useState(true),
     [activity, status] = useState("");
   const epoch = sessionEpoch;
@@ -63,6 +66,7 @@ export function Workspace({ route, title }: { route: string; title: string }) {
     p = doc?.pages[i];
   async function run(fn: () => Promise<void>) {
     if (busy) return;
+    comparing(false);
     lock(true);
     report("");
     try {
@@ -177,7 +181,19 @@ export function Workspace({ route, title }: { route: string; title: string }) {
         <FilePlus2 size={18} />
         {doc ? "Add pages" : "Import files"}
       </button>
-      <button onClick={() => camera.current?.click()}>
+      {capturing && (
+        <Capture
+          finish={(files) => {
+            capture(false);
+            add(files);
+          }}
+          fallback={() => {
+            capture(false);
+            camera.current?.click();
+          }}
+        />
+      )}
+      <button onClick={() => capture(true)}>
         <Camera size={18} />
         Camera
       </button>
@@ -341,6 +357,35 @@ export function Workspace({ route, title }: { route: string; title: string }) {
                     ? "Native PDF"
                     : "Full image · review edges"}
             </span>
+            <label>
+              Fine rotation
+              <input
+                aria-label="Fine rotation"
+                type="number"
+                step="0.1"
+                min="-10"
+                max="10"
+                key={p.id + doc.updated}
+                defaultValue={p.skew ?? 0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") e.currentTarget.blur();
+                }}
+                onBlur={(e) => {
+                  const angle = e.currentTarget.valueAsNumber;
+                  if (!Number.isFinite(angle) || Math.abs(angle) > 10) {
+                    e.currentTarget.value = String(p.skew ?? 0);
+                    return;
+                  }
+                  if (angle !== (p.skew ?? 0))
+                    change(
+                      doc.pages.map((v) =>
+                        v === p ? { ...p, skew: angle } : v,
+                      ),
+                    );
+                }}
+              />{" "}
+              °
+            </label>
             <Crop
               key={p.id + doc.updated}
               run={run}
@@ -578,7 +623,32 @@ export function Workspace({ route, title }: { route: string; title: string }) {
                 </button>
               )}
             </aside>
-            <Preview page={p} />
+            <div className="review">
+              <div className="row">
+                <button
+                  aria-pressed={!compare}
+                  onClick={() => comparing(false)}
+                >
+                  Edited
+                </button>
+                <button aria-pressed={compare} onClick={() => comparing(true)}>
+                  View original
+                </button>
+                {compare && <span>Preview only · export uses edits</span>}
+              </div>
+              <Preview
+                page={
+                  compare
+                    ? {
+                        id: p.id,
+                        index: p.index,
+                        source: p.source,
+                        rotation: 0,
+                      }
+                    : p
+                }
+              />
+            </div>
           </div>
           <button
             onClick={() => download(backup(doc), doc.name + ".smartscan")}

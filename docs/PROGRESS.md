@@ -165,3 +165,13 @@ unconfirmed. RC3 recreates missing upload staging directories and shows the
 operation and sanitized error code for unexpected local failures. The desktop
 diagnostics retain the latest such code for the session. Local Python checks
 passed (234 tests), including staging recovery and permission denial.
+
+### Phase 10 development branch
+
+Merged RC3 and added automatic image-only PDF processing, sampled tilt
+regression tests, native-page safeguards and paper-size-aware export. The
+desktop editor now allows an explicit filter to operate on a full image when
+edge detection requests review. The desktop browser suite passed 25 scenarios
+after that fix. Python passed 238 tests. Web camera acceptance uses a generated
+stream and a denied-permission scenario. It does not verify physical devices.
+See PHASE10.md for acceptance limits and model licensing.

@@ -10,10 +10,11 @@ from time import monotonic, time
 from zipfile import ZipFile
 
 import cv2
+import numpy as np
 
 from ..engine import resized
 from ..ocr.document import extract, serialize
-from ..ocr.provider import RecognitionError, normalize
+from ..ocr.provider import RecognitionError, Tesseract, normalize
 from ..pdf.analysis import inventory
 from ..pdf.export import export
 from ..pdf.settings import Export
@@ -22,6 +23,17 @@ from .processing import final, original, preview
 from .recognition import recognize
 from .schemas import Controls, Prefs
 from .storage import Problem, db, one, touch, uid, usage
+
+
+def reading_turn(path: Path) -> int:
+    """Apply strong local evidence only. Never guess when OSD is missing."""
+    result = Tesseract().orientation(path, 6)
+    try:
+        turn = int(result.get("Rotate", "0"))
+        confidence = float(result.get("Orientation confidence", "0"))
+    except ValueError:
+        return 0
+    return turn if confidence >= 12 and turn in (90, 180, 270) else 0
 
 
 class Cancelled(Exception):
@@ -126,6 +138,21 @@ def import_files(root: Path, job: dict, password: str | None, tick, limit: int) 
                             ),
                         }
                     )
+                if (
+                    settings.automatic
+                    and not settings.rotation
+                    and not native
+                    and not info["signed"]
+                    and not info["features"]
+                    and not data.get("defaults")
+                ):
+                    # Skip sparse content before starting the optional OCR process.
+                    gray = np.asarray(im.convert("L"))
+                    if (gray > 145).mean() > 0.68 and (
+                        (gray[:, 1:] < 128) & (gray[:, :-1] >= 160)
+                    ).sum() >= 3200:
+                        turn = reading_turn(folder / f"{item['id']}-{idx}-original.png")
+                        settings = settings.model_copy(update={"rotation": turn})
                 rows.append(
                     (
                         uid(),

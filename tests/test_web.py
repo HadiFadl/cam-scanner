@@ -486,3 +486,27 @@ def test_upload_folder_denied(api, tmp_path, monkeypatch, caplog):
     assert "upload-folder:OS-13" in response.text
     assert "Access denied" in response.text
     assert "SECRET" not in response.text + caplog.text
+
+
+def test_auto_import_controls(api, tmp_path):
+    doc = new(api)
+    image = api.get(upload(api, doc)).json()["settings"]
+    assert image["automatic"] and image["deskew"]
+    assert image["enhancement"]["preset"] == "auto"
+    native = tmp_path / "native.pdf"
+    document(native, ["digital"])
+    digital = api.get(upload(api, doc, native.read_bytes())).json()["settings"]
+    assert not digital["automatic"] and not digital["deskew"]
+    assert digital["enhancement"]["preset"] == "original"
+
+
+@pytest.mark.parametrize("confidence,expected", [("14.4", 270), ("8", 0), ("bad", 0)])
+def test_orientation_threshold(monkeypatch, confidence, expected):
+    from cam_scanner.web.workers import Tesseract, reading_turn
+
+    monkeypatch.setattr(
+        Tesseract,
+        "orientation",
+        lambda *_: {"Rotate": "270", "Orientation confidence": confidence},
+    )
+    assert reading_turn(Path("test.png")) == expected

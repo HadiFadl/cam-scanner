@@ -28,3 +28,18 @@ test("optical scan balances uneven light without erasing ink or colored stamps",
   expect(pixels[4]).toBeLessThan(50);
   expect([...pixels.slice(8, 12)]).toEqual([150, 20, 60, 255]);
 });
+
+test("adaptive black and white retains thin strokes on dark and bright paper", () => {
+  const w = 180,
+    h = 100,
+    data = new Uint8ClampedArray(w * h * 4);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const v = x % 24 === 12 ? 65 : 125 + Math.round((125 * x) / w);
+      data.set([v, v, v, 255], 4 * (y * w + x));
+    }
+  enhance(data, w, h, "Black & White");
+  for (const y of [0, 49, 99])
+    for (let x = 0; x < w; x++)
+      expect(data[4 * (y * w + x)]).toBe(x % 24 === 12 ? 0 : 255);
+});

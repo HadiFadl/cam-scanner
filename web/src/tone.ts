@@ -1,3 +1,4 @@
+import { binary } from "./binary";
 export const modes = [
   "Original",
   "Optical Scan",
@@ -17,6 +18,7 @@ export function enhance(
   h: number,
   mode: Mode,
 ) {
+  if (mode === "Black & White") return binary(data, w, h);
   const local = ![
     "Original",
     "Grayscale",
@@ -89,18 +91,19 @@ export function enhance(
         b = data[i + 2],
         v = (r + 2 * g + b) / 4;
       if (mode === "Original") continue;
-      if (mode === "Grayscale" || mode === "Black & White") {
-        data[i] =
-          data[i + 1] =
-          data[i + 2] =
-            mode === "Grayscale" ? v : v < bg(x, y) * 0.8 ? 0 : 255;
+      if (mode === "Grayscale") {
+        data[i] = data[i + 1] = data[i + 2] = v;
         continue;
       }
       if (local && Math.max(r, g, b) - Math.min(r, g, b) > 22) continue;
       if (mode === "Optical Scan") {
         const paper = Math.max(140, bg(x, y));
         const ratio = Math.min(1, v / paper);
-        const value = 252 * ratio ** 1.32;
+        // Preserve white highlights and faint strokes on clean pages.
+        const value = Math.min(
+          255,
+          Math.max(v > 245 ? v : 0, 254 * ratio ** 1.42),
+        );
         for (let j = i; j < i + 3; j++) data[j] = value + data[j] - v;
         continue;
       }

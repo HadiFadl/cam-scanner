@@ -1,7 +1,7 @@
 name: SmartScan browser checks
 on:
   push:
-    branches: [phase-9-web-edition, main]
+    branches: [phase-9-web-edition, phase-10-intelligent-auto-scan, main]
     paths: ['web/**', 'desktop/checksums.txt', '.github/workflows/web*.yml']
   pull_request:
     branches: [main]
