@@ -72,16 +72,11 @@ header {
   opacity: 0;
   pointer-events: none;
   content: "";
+  animation: brand-scan 1.05s ease-in-out 150ms;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .brand-mark::after {
-    animation: brand-scan 1.05s ease-in-out 150ms;
-  }
-
-  .brand:is(:hover, :focus-visible) .brand-mark::after {
-    animation: brand-rescan 1.05s ease-in-out;
-  }
+.brand:is(:hover, :focus-visible) .brand-mark::after {
+  animation: brand-rescan 1.05s ease-in-out;
 }
 
 @keyframes brand-scan {
@@ -491,7 +486,7 @@ input[aria-label="Fine rotation"] {
   width: 30px;
   height: 30px;
   color: #fff;
-  background: #455568;
+  background: #a4262c;
 }
 
 .edition-status.included {
