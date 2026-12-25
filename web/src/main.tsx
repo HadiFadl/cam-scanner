@@ -1,5 +1,6 @@
 import { setTemporary } from "./model";
 import { Editions } from "./Editions";
+import { HowItWorks } from "./HowItWorks";
 import { Offline } from "./Offline";
 import { Workspace } from "./Workspace";
 import { Component, useState, useEffect, type ReactNode } from "react";
@@ -65,6 +66,7 @@ function App() {
             {title}
           </a>
           <a href="#/editions">Compare editions</a>
+          <a href="#/how-it-works">How it works</a>
           <a href="#/settings">
             <Settings size={18} />
             {settings}
@@ -80,6 +82,8 @@ function App() {
         )}
         {route === "#/editions" ? (
           <Editions />
+        ) : route === "#/how-it-works" ? (
+          <HowItWorks />
         ) : route === "#/settings" ? (
           <>
             <h1>{settings}</h1>

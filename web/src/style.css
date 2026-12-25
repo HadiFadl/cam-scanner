@@ -156,6 +156,31 @@ h2,
 strong {
   overflow-wrap: anywhere;
 }
+.scan-guide {
+  max-width: 780px;
+}
+.scan-guide-steps {
+  display: grid;
+  gap: 12px;
+  padding-inline-start: 32px;
+}
+.scan-guide-steps li {
+  padding: 16px 20px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.scan-guide-steps li::marker {
+  color: var(--accent);
+  font-weight: 700;
+}
+.scan-guide-steps h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.scan-guide-steps p {
+  margin: 6px 0 0;
+}
 fieldset {
   min-width: 0;
   border: 0;
