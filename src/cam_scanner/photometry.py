@@ -125,7 +125,8 @@ def neutralize_warm_paper(rgb: np.ndarray) -> np.ndarray:
     sample = cv2.cvtColor(resize(rgb, 400), cv2.COLOR_RGB2LAB)
     light = sample[:, :, 0]
     threshold = max(160, float(np.percentile(light, 60)))
-    paper = sample[light >= threshold, 1:].astype(np.float32)
+    # Perspective and rotation can introduce white pixels outside the sheet.
+    paper = sample[(light >= threshold) & (light < 249), 1:].astype(np.float32)
     if len(paper) < 0.25 * light.size:
         return rgb
     cast = np.median(paper, axis=0)

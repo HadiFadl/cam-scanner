@@ -199,3 +199,14 @@ def test_refine_bowed_paper_edge_preserves_ink():
     assert refined[:5].min() > 205
     assert (refined[:, 100:450, 0] < 90).sum() >= 1750
     assert refine_paper_edges(np.full_like(image, 225)).shape == image.shape
+
+
+def test_warm_paper_estimate_ignores_white_rotation_padding():
+    from cam_scanner.photometry import neutralize_warm_paper
+
+    image = np.full((500, 400, 3), (228, 208, 173), dtype=np.uint8)
+    image[:45] = 255
+    image[-45:] = 255
+    corrected = neutralize_warm_paper(image)
+    assert np.ptp(corrected[250, 200]) < 4
+    assert np.all(corrected[:45] == 255)
