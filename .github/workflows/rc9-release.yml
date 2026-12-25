@@ -1,0 +1,41 @@
+name: Publish verified SmartScan RC9
+on:
+  push:
+    branches: [delivery/rc9-parts]
+    paths: [.github/workflows/rc9-release.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51762926113
+          name: SmartScan-Windows-Setup-only
+      - name: Verify and publish RC9 with 24 MiB volumes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          exe=SmartScan-1.0.0-rc.9-Windows-x64-Full-Offline-Setup.exe
+          echo "772bbb4bc633e71f6717d423dc27eb8b5e6d18fbca48be62483a51629109f071  $exe" | sha256sum -c -
+          split -b 24M -d -a 3 --numeric-suffixes=1 "$exe" SmartScan-RC9.exe.
+          cat SmartScan-RC9.exe.??? | cmp - "$exe"
+          sha256sum "$exe" SmartScan-RC9.exe.??? > SHA256SUMS.txt
+          cat >notes.md <<'NOTES'
+          Unsigned Windows x64 offline test build. Back up your library before testing.
+
+          Download the full Setup.exe **or** all 12 smaller files named SmartScan-RC9.exe.001 through .012. Keep the parts in one empty folder. In 7-Zip File Manager select the first part, then use **File → Combine files**.
+
+          Verify the combined file matches the full installer SHA-256 before opening it.
+
+          `772bbb4bc633e71f6717d423dc27eb8b5e6d18fbca48be62483a51629109f071`
+
+          RC9 improves visible page cropping, mild flattening and Optical Scan tone. Clean offline Windows 11 acceptance is pending.
+          https://github.com/HadiFadl/cam-scanner/actions/runs/51762926113
+          NOTES
+          gh release create v1.0.0-rc.9 --target 6396d5f469829bf84713e48caee8ce188c4c9a35 --prerelease --latest=false --title 'SmartScan 1.0.0 RC9 · Windows x64' --notes-file notes.md "$exe" SmartScan-RC9.exe.??? SHA256SUMS.txt
