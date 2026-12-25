@@ -3,6 +3,7 @@ import { Editions } from "./Editions";
 import { HowItWorks } from "./HowItWorks";
 import { Offline } from "./Offline";
 import { Workspace } from "./Workspace";
+import { ConfirmDialog } from "./Modal";
 import { Component, useState, useEffect, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -33,6 +34,7 @@ class Boundary extends Component<{ children: ReactNode }> {
 }
 function App() {
   const [temporary, toggle] = useState(false);
+  const [discardSession, askDiscardSession] = useState(false);
   const [route, setRoute] = useState(location.hash);
   useEffect(() => {
     const change = () => setRoute(location.hash);
@@ -106,17 +108,31 @@ function App() {
                   type="checkbox"
                   checked={temporary}
                   onChange={(e) => {
-                    if (
-                      !e.target.checked &&
-                      !confirm("Discard every temporary document?")
-                    )
+                    if (!e.target.checked) {
+                      askDiscardSession(true);
                       return;
-                    setTemporary(e.target.checked);
-                    toggle(e.target.checked);
+                    }
+                    setTemporary(true);
+                    toggle(true);
                   }}
                 />{" "}
                 Temporary session
               </label>
+              {discardSession && (
+                <ConfirmDialog
+                  confirmation={{
+                    title: "End temporary session?",
+                    message:
+                      "Discard every temporary document? Your saved library remains separate.",
+                    action: "Discard temporary documents",
+                    proceed: () => {
+                      setTemporary(false);
+                      toggle(false);
+                    },
+                  }}
+                  close={() => askDiscardSession(false)}
+                />
+              )}
               <p>
                 Keep new documents in this tab only. Existing saved documents
                 stay separate.
@@ -147,6 +163,7 @@ function App() {
           </p>
         ) : (
           <>
+            <Workspace route={route} title={title} />
             {(!route || route === "#/" || route === "#/library") && (
               <aside className="edition-notice" aria-label="Desktop edition">
                 <span className="edition-notice-icon">
@@ -163,7 +180,6 @@ function App() {
                 </a>
               </aside>
             )}
-            <Workspace route={route} title={title} />
           </>
         )}
         <footer>

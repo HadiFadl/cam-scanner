@@ -9,7 +9,18 @@ import { modes, type Mode } from "./tone";
 import { Crop } from "./Crop";
 import { download, backup, restore } from "./model";
 import { useEffect, useRef, useState } from "react";
-import { FilePlus2, Camera, UploadCloud } from "lucide-react";
+import {
+  FilePlus2,
+  Camera,
+  UploadCloud,
+  Download,
+  ArrowLeft,
+  FileText,
+  SlidersHorizontal,
+  SearchX,
+} from "lucide-react";
+import { ConfirmDialog, Modal, type Confirmation } from "./Modal";
+import { ExportDialog, type ExportFormat } from "./ExportDialog";
 import {
   list,
   save,
@@ -44,6 +55,12 @@ function Preview({ page }: { page: Page }) {
 }
 export function Workspace({ route, title }: { route: string; title: string }) {
   const [capturing, capture] = useState(false);
+  const [confirmation, confirmAction] = useState<Confirmation | null>(null);
+  const [renaming, rename] = useState(false);
+  const [draftName, setDraftName] = useState("");
+  const [exporting, setExporting] = useState(false);
+  const [recognitionOpen, setRecognitionOpen] = useState<boolean | null>(null);
+  const recognitionHeading = useRef<HTMLButtonElement>(null);
   const [compare, comparing] = useState(false);
   const [visible, allowVisible] = useState(false);
   const [auto, enable] = useState(true),
@@ -62,6 +79,11 @@ export function Workspace({ route, title }: { route: string; title: string }) {
   const input = useRef<HTMLInputElement>(null),
     camera = useRef<HTMLInputElement>(null);
   const chosen = items.filter((d) => selected.includes(d.id));
+  const filtered = items.filter((d) =>
+    normalize([d.name, ...d.pages.map((p) => p.ocr?.text)].join(" ")).includes(
+      normalize(query),
+    ),
+  );
   const doc = items.find((d) => route.split("/")[2] === d.id);
   const i = Math.min(pos, (doc?.pages.length ?? 1) - 1),
     p = doc?.pages[i];
@@ -105,6 +127,11 @@ export function Workspace({ route, title }: { route: string; title: string }) {
     select(Math.max(0, Number.parseInt(route.split("/")[3]) || 0));
     undo([]);
     redo([]);
+    rename(false);
+    setExporting(false);
+    confirmAction(null);
+    comparing(false);
+    setRecognitionOpen(null);
   }, [route]);
   async function edit(next: Doc, history = true) {
     if (epoch !== sessionEpoch)
@@ -178,7 +205,10 @@ export function Workspace({ route, title }: { route: string; title: string }) {
           e.target.value = "";
         }}
       />
-      <button className="primary" onClick={() => input.current?.click()}>
+      <button
+        className={doc ? "" : "primary"}
+        onClick={() => input.current?.click()}
+      >
         <FilePlus2 size={18} />
         {doc ? "Add pages" : "Import files"}
       </button>
@@ -198,23 +228,33 @@ export function Workspace({ route, title }: { route: string; title: string }) {
         <Camera size={18} />
         Camera
       </button>
-      <label>
-        <input
-          type="checkbox"
-          checked={auto}
-          onChange={(e) => enable(e.target.checked)}
-        />{" "}
-        Auto Enhance
-      </label>
-      <label title="Use a supported visible outline even if a corner reaches the frame">
-        <input
-          type="checkbox"
-          checked={visible}
-          onChange={(e) => allowVisible(e.target.checked)}
-        />{" "}
-        Crop visible page edges
-      </label>
     </>
+  );
+  const importOptions = (
+    <details className="import-options">
+      <summary>
+        <SlidersHorizontal size={16} aria-hidden="true" /> Import options
+      </summary>
+      <div className="row">
+        {" "}
+        <label>
+          <input
+            type="checkbox"
+            checked={auto}
+            onChange={(e) => enable(e.target.checked)}
+          />{" "}
+          Auto Enhance
+        </label>
+        <label title="Use a supported visible outline even if a corner reaches the frame">
+          <input
+            type="checkbox"
+            checked={visible}
+            onChange={(e) => allowVisible(e.target.checked)}
+          />{" "}
+          Crop visible page edges
+        </label>
+      </div>
+    </details>
   );
   function change(pages: Page[], at = i) {
     if (doc)
@@ -242,398 +282,78 @@ export function Workspace({ route, title }: { route: string; title: string }) {
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
         e.preventDefault();
-        add(Array.from(e.dataTransfer.files));
+        if (
+          !busy &&
+          !capturing &&
+          !renaming &&
+          !exporting &&
+          !confirmation &&
+          !document.querySelector("dialog[open]")
+        )
+          add(Array.from(e.dataTransfer.files));
       }}
     >
       {busy && <p role="status">{activity || "Working…"}</p>}
       {error && <p role="alert">{error}</p>}
       {doc && p ? (
         <>
-          <div className="row">
-            <h1>{doc.name}</h1>
-            <button
-              onClick={() => {
-                const name = prompt("Document name", doc.name)?.trim();
-                if (name)
-                  void run(() => edit({ ...doc, name: name.slice(0, 180) }));
-              }}
-            >
-              Rename
-            </button>
-            {upload}
-          </div>
-          <section>
-            <button
-              disabled={!past.length}
-              onClick={() =>
-                run(async () => {
-                  await edit({ ...past.at(-1)!, updated: doc.updated }, false);
-                  undo(past.slice(0, -1));
-                  redo([...future, doc]);
-                })
-              }
-            >
-              Undo
-            </button>
-            <button
-              disabled={!future.length}
-              onClick={() =>
-                run(async () => {
-                  await edit(
-                    { ...future.at(-1)!, updated: doc.updated },
-                    false,
-                  );
-                  redo(future.slice(0, -1));
-                  undo([...past, doc]);
-                })
-              }
-            >
-              Redo
-            </button>
-            <button
-              onClick={() =>
-                change(
-                  doc.pages.map((v) =>
-                    v === p ? { ...p, rotation: (p.rotation + 90) % 360 } : v,
-                  ),
-                )
-              }
-            >
-              Rotate
-            </button>
-            <button disabled={i === 0} onClick={() => move(i - 1)}>
-              Move earlier
-            </button>
-            <button
-              disabled={i === doc.pages.length - 1}
-              onClick={() => move(i + 1)}
-            >
-              Move later
-            </button>
-            <button
-              onClick={() => {
-                const pages = [...doc.pages];
-                pages.splice(i + 1, 0, { ...p, id: crypto.randomUUID() });
-                change(pages, i + 1);
-              }}
-            >
-              Duplicate
-            </button>
-            <button
-              disabled={doc.pages.length === 1}
-              onClick={() => {
-                if (confirm("Remove this page?"))
-                  change(
-                    doc.pages.filter((v) => v !== p),
-                    Math.max(i - 1, 0),
-                  );
-              }}
-            >
-              Remove page
-            </button>
-          </section>
-          <div className="row pages">
-            {doc.pages.map((v, j) => (
+          <a className="back-library" href="#/library">
+            <ArrowLeft size={16} /> Back to library
+          </a>
+          <div className="editor-heading">
+            <div className="document-title">
+              <h1>{doc.name}</h1>
               <button
-                key={v.id}
-                aria-pressed={i === j}
-                onClick={() => select(j)}
+                onClick={() => {
+                  setDraftName(doc.name);
+                  rename(true);
+                }}
               >
-                Page {j + 1}
+                Rename
               </button>
-            ))}
+            </div>
+            <div className="editor-primary-actions">
+              {upload}
+              <button className="primary" onClick={() => setExporting(true)}>
+                <Download size={18} /> Export
+              </button>
+            </div>
           </div>
-          <div className="row">
-            <button
-              onClick={() =>
-                run(async () => {
-                  const result = await scan(p, true, visible);
-                  await edit({
-                    ...doc,
-                    pages: doc.pages.map((v) => (v === p ? result : v)),
-                  });
-                })
-              }
-            >
-              Auto Enhance page
-            </button>
-            <span>
-              {p.corners
-                ? "Perspective corrected"
-                : p.skew
-                  ? "Straightened " + p.skew + "°"
-                  : p.source.type === "application/pdf" && !p.mode
-                    ? "Native PDF"
-                    : "Full image · review edges"}
-            </span>
-            <label>
-              Fine rotation
-              <input
-                aria-label="Fine rotation"
-                type="number"
-                step="0.1"
-                min="-10"
-                max="10"
-                key={p.id + doc.updated}
-                defaultValue={p.skew ?? 0}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") e.currentTarget.blur();
-                }}
-                onBlur={(e) => {
-                  const angle = e.currentTarget.valueAsNumber;
-                  if (!Number.isFinite(angle) || Math.abs(angle) > 10) {
-                    e.currentTarget.value = String(p.skew ?? 0);
-                    return;
-                  }
-                  if (angle !== (p.skew ?? 0))
-                    change(
-                      doc.pages.map((v) =>
-                        v === p ? { ...p, skew: angle } : v,
-                      ),
-                    );
-                }}
-              />{" "}
-              °
-            </label>
-            <Crop
-              key={p.id + doc.updated}
-              run={run}
-              page={p}
-              apply={(next) =>
-                change(doc.pages.map((v) => (v === p ? next : v)))
-              }
-            />
-            <button
-              onClick={() =>
-                change(
-                  doc.pages.map((v) =>
-                    v === p
-                      ? {
-                          id: p.id,
-                          source: p.source,
-                          index: p.index,
-                          rotation: 0,
-                        }
-                      : v,
-                  ),
-                )
-              }
-            >
-              Restore original
-            </button>
-          </div>
-          <div className="actions">
-            <aside>
-              <label>
-                Enhancement{" "}
-                <select
-                  value={p.mode ?? "Original"}
-                  onChange={(e) =>
-                    change(
-                      doc.pages.map((v) =>
-                        v === p ? { ...v, mode: e.target.value as Mode } : v,
-                      ),
-                    )
-                  }
-                >
-                  {modes.map((m) => (
-                    <option key={m}>{m}</option>
-                  ))}
-                </select>
-              </label>
-              <p>
-                Review fine text and signatures before export. Black & White
-                discards color.
-              </p>
-              <div className="row">
-                {i > 0 && doc.pages[0].source.type === "application/pdf" && (
-                  <button
-                    onClick={() =>
-                      run(async () => {
-                        if (
-                          !confirm(
-                            "Export this page as a flattened PDF using page 1’s letterhead alignment and ink levels? Outer margins may be cropped. Review the copy before use.",
-                          )
-                        )
-                          return;
-                        const { matchLetterhead } = await import("./match");
-                        download(
-                          await matchLetterhead(doc.pages[0], p),
-                          "matched-page.pdf",
-                        );
-                      })
-                    }
-                  >
-                    Match page 1 letterhead
-                  </button>
-                )}
-                {["Export PDF", "Extract page", "Split ZIP", "PNG", "JPEG"].map(
-                  (action) => (
-                    <button
-                      key={action}
-                      className={action === "Export PDF" ? "primary" : ""}
-                      onClick={() =>
-                        run(async () => {
-                          const base = doc.name.replace(/\.[^.]+$/, "");
-                          if (action === "PNG" || action === "JPEG") {
-                            download(
-                              await encode(
-                                await raster(p, 4500),
-                                "image/" + action.toLowerCase(),
-                              ),
-                              base + "-" + (i + 1) + "." + action.toLowerCase(),
-                            );
-                            return;
-                          }
-                          const chosen =
-                            action === "Extract page" ? [p] : doc.pages;
-                          if (
-                            chosen.some(
-                              (v) =>
-                                v.source.type === "application/pdf" &&
-                                (v.corners ||
-                                  v.skew ||
-                                  (v.mode && v.mode !== "Original")),
-                            ) &&
-                            !confirm(
-                              "Edited PDF pages become images and lose selectable text and vectors. Continue?",
-                            )
-                          )
-                            return;
-                          if (action === "Split ZIP") {
-                            const { zipSync } = await import("fflate");
-                            const files: Record<string, Uint8Array> = {};
-                            let total = 0;
-                            for (const [index, v] of chosen.entries()) {
-                              const blob = await exportPdf([v]);
-                              total += blob.size;
-                              if (total > 104857600)
-                                throw Error(
-                                  "ZIP too large. Export fewer pages.",
-                                );
-                              files[index + 1 + ".pdf"] = new Uint8Array(
-                                await blob.arrayBuffer(),
-                              );
-                            }
-                            download(
-                              new Blob([
-                                new Uint8Array(zipSync(files, { level: 0 })),
-                              ]),
-                              base + ".zip",
-                            );
-                          } else
-                            download(
-                              await exportPdf(chosen),
-                              base +
-                                (action === "Extract page"
-                                  ? "-" + (i + 1)
-                                  : "") +
-                                ".pdf",
-                            );
-                        })
-                      }
-                    >
-                      {action}
-                    </button>
-                  ),
-                )}
-              </div>
-              <section>
-                <label>
-                  OCR language{" "}
-                  <select
-                    value={lang}
-                    onChange={(e) => language(e.target.value)}
-                  >
-                    <option value="eng">English</option>
-                    <option value="ara">العربية</option>
-                    <option value="fra">Français</option>
-                    <option value="eng+ara+fra">
-                      English + العربية + Français
-                    </option>
-                  </select>
-                </label>
-                {["Recognize page", "Recognize all"].map((label, j) => (
-                  <button
-                    key={label}
-                    onClick={() =>
-                      run(async () => {
-                        try {
-                          const pages = [...doc.pages];
-                          for (let k = 0; k < pages.length; k++) {
-                            if (j === 0 && k !== i) continue;
-                            progress(0);
-                            const ocr = await recognize(
-                              pages[k],
-                              lang,
-                              progress,
-                            );
-                            pages[k] = { ...pages[k], ocr };
-                          }
-                          await edit({ ...doc, pages });
-                        } finally {
-                          progress(null);
-                        }
-                      })
-                    }
-                  >
-                    {label}
-                  </button>
-                ))}
-                {percent !== null && <progress value={percent} max={100} />}
-                {p.ocr && (
-                  <>
-                    <small>Confidence {p.ocr.confidence}%</small>
-                    <textarea
-                      dir="auto"
-                      readOnly
-                      aria-label="Recognized text"
-                      value={p.ocr.text}
-                    />
-                    <button
-                      onClick={() =>
-                        download(new Blob([p.ocr!.text]), "text.txt")
-                      }
-                    >
-                      Save TXT
-                    </button>
-                    <button
-                      onClick={() =>
-                        download(new Blob([JSON.stringify(p.ocr)]), "ocr.json")
-                      }
-                    >
-                      Save JSON
-                    </button>
-                  </>
-                )}
-              </section>
-              {doc.pages.every((v) => v.ocr?.words.length) && (
+          {importOptions}
+          <div className="editor-layout">
+            <div className="review">
+              <div className="preview-toolbar row">
                 <button
-                  className="primary"
+                  disabled={!past.length}
                   onClick={() =>
                     run(async () => {
-                      if (
-                        doc.pages.some(
-                          (v) => v.source.type === "application/pdf",
-                        ) &&
-                        !confirm(
-                          "Searchable export flattens PDF pages, replacing existing text and vectors. Use Export PDF to preserve native content. Continue?",
-                        )
-                      )
-                        return;
-                      download(
-                        await exportPdf(doc.pages, true),
-                        "searchable.pdf",
+                      await edit(
+                        { ...past.at(-1)!, updated: doc.updated },
+                        false,
                       );
+                      undo(past.slice(0, -1));
+                      redo([...future, doc]);
                     })
                   }
                 >
-                  Searchable PDF
+                  Undo
                 </button>
-              )}
-            </aside>
-            <div className="review">
-              <div className="row">
+                <button
+                  disabled={!future.length}
+                  onClick={() =>
+                    run(async () => {
+                      await edit(
+                        { ...future.at(-1)!, updated: doc.updated },
+                        false,
+                      );
+                      redo(future.slice(0, -1));
+                      undo([...past, doc]);
+                    })
+                  }
+                >
+                  Redo
+                </button>
+
                 <button
                   aria-pressed={!compare}
                   onClick={() => comparing(false)}
@@ -645,6 +365,15 @@ export function Workspace({ route, title }: { route: string; title: string }) {
                 </button>
                 {compare && <span>Preview only · export uses edits</span>}
               </div>
+              <p className="page-status" role="status">
+                {p.corners
+                  ? "Perspective corrected"
+                  : p.skew
+                    ? "Straightened " + p.skew + "°"
+                    : p.source.type === "application/pdf" && !p.mode
+                      ? "Native PDF"
+                      : "Full image · review edges"}
+              </p>
               <Preview
                 page={
                   compare
@@ -658,25 +387,362 @@ export function Workspace({ route, title }: { route: string; title: string }) {
                 }
               />
             </div>
+            <aside className="page-panel" aria-label="Pages">
+              <h2>
+                Pages <small>({doc.pages.length})</small>
+              </h2>
+              <div className="pages" aria-label="Document pages">
+                {doc.pages.map((v, j) => (
+                  <button
+                    key={v.id}
+                    aria-pressed={i === j}
+                    onClick={() => {
+                      select(j);
+                      comparing(false);
+                    }}
+                  >
+                    <Thumbnail page={v} />
+                    <span>Page {j + 1}</span>
+                  </button>
+                ))}
+              </div>
+              <div className="page-operations">
+                <button disabled={i === 0} onClick={() => move(i - 1)}>
+                  Move earlier
+                </button>
+                <button
+                  disabled={i === doc.pages.length - 1}
+                  onClick={() => move(i + 1)}
+                >
+                  Move later
+                </button>
+                <button
+                  onClick={() => {
+                    const pages = [...doc.pages];
+                    pages.splice(i + 1, 0, { ...p, id: crypto.randomUUID() });
+                    change(pages, i + 1);
+                  }}
+                >
+                  Duplicate
+                </button>
+                <button
+                  disabled={doc.pages.length === 1}
+                  onClick={() => {
+                    confirmAction({
+                      title: "Remove page?",
+                      message:
+                        "Remove page " +
+                        (i + 1) +
+                        " from this document? You can undo this edit.",
+                      action: "Remove page",
+                      proceed: () =>
+                        change(
+                          doc.pages.filter((v) => v !== p),
+                          Math.max(i - 1, 0),
+                        ),
+                    });
+                  }}
+                >
+                  Remove page
+                </button>
+              </div>
+            </aside>
+            <aside className="tool-panel" aria-label="Editing tools">
+              <h2>Edit page {i + 1}</h2>
+              <details className="tool-group" open>
+                <summary>Crop &amp; rotate</summary>
+                <div className="tool-content">
+                  <button
+                    onClick={() =>
+                      change(
+                        doc.pages.map((v) =>
+                          v === p
+                            ? { ...p, rotation: (p.rotation + 90) % 360 }
+                            : v,
+                        ),
+                      )
+                    }
+                  >
+                    Rotate
+                  </button>
+                  <label>
+                    Fine rotation
+                    <input
+                      aria-label="Fine rotation"
+                      type="number"
+                      step="0.1"
+                      min="-10"
+                      max="10"
+                      key={p.id + doc.updated}
+                      defaultValue={p.skew ?? 0}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") e.currentTarget.blur();
+                      }}
+                      onBlur={(e) => {
+                        const angle = e.currentTarget.valueAsNumber;
+                        if (!Number.isFinite(angle) || Math.abs(angle) > 10) {
+                          e.currentTarget.value = String(p.skew ?? 0);
+                          return;
+                        }
+                        if (angle !== (p.skew ?? 0))
+                          change(
+                            doc.pages.map((v) =>
+                              v === p ? { ...p, skew: angle } : v,
+                            ),
+                          );
+                      }}
+                    />{" "}
+                    °
+                  </label>
+                  <Crop
+                    key={p.id + doc.updated}
+                    run={run}
+                    page={p}
+                    apply={(next) =>
+                      change(doc.pages.map((v) => (v === p ? next : v)))
+                    }
+                  />
+                  <button
+                    onClick={() =>
+                      change(
+                        doc.pages.map((v) =>
+                          v === p
+                            ? {
+                                id: p.id,
+                                source: p.source,
+                                index: p.index,
+                                rotation: 0,
+                              }
+                            : v,
+                        ),
+                      )
+                    }
+                  >
+                    Restore original
+                  </button>
+                </div>
+              </details>
+              <details className="tool-group" open>
+                <summary>Enhance</summary>
+                <div className="tool-content">
+                  <label>
+                    Enhancement{" "}
+                    <select
+                      value={p.mode ?? "Original"}
+                      onChange={(e) =>
+                        change(
+                          doc.pages.map((v) =>
+                            v === p
+                              ? { ...v, mode: e.target.value as Mode }
+                              : v,
+                          ),
+                        )
+                      }
+                    >
+                      {modes.map((m) => (
+                        <option key={m}>{m}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <p>
+                    Review fine text and signatures before export. Black & White
+                    discards color.
+                  </p>
+                  <button
+                    onClick={() =>
+                      run(async () => {
+                        const result = await scan(p, true, visible);
+                        await edit({
+                          ...doc,
+                          pages: doc.pages.map((v) => (v === p ? result : v)),
+                        });
+                      })
+                    }
+                  >
+                    Auto Enhance page
+                  </button>
+                </div>
+              </details>
+              <div className="tool-group">
+                <button
+                  className="tool-toggle"
+                  aria-label="Text recognition"
+                  ref={recognitionHeading}
+                  aria-expanded={recognitionOpen ?? !!p.ocr}
+                  onClick={() =>
+                    setRecognitionOpen(!(recognitionOpen ?? !!p.ocr))
+                  }
+                >
+                  Text recognition
+                </button>
+                {(recognitionOpen ?? !!p.ocr) && (
+                  <div className="tool-content">
+                    <label>
+                      OCR language{" "}
+                      <select
+                        value={lang}
+                        onChange={(e) => language(e.target.value)}
+                      >
+                        <option value="eng">English</option>
+                        <option value="ara">العربية</option>
+                        <option value="fra">Français</option>
+                        <option value="eng+ara+fra">
+                          English + العربية + Français
+                        </option>
+                      </select>
+                    </label>
+                    {["Recognize page", "Recognize all"].map((label, j) => (
+                      <button
+                        key={label}
+                        onClick={() =>
+                          run(async () => {
+                            try {
+                              const pages = [...doc.pages];
+                              for (let k = 0; k < pages.length; k++) {
+                                if (j === 0 && k !== i) continue;
+                                progress(0);
+                                const ocr = await recognize(
+                                  pages[k],
+                                  lang,
+                                  progress,
+                                );
+                                pages[k] = { ...pages[k], ocr };
+                              }
+                              await edit({ ...doc, pages });
+                            } finally {
+                              progress(null);
+                            }
+                          })
+                        }
+                      >
+                        {label}
+                      </button>
+                    ))}
+                    {percent !== null && <progress value={percent} max={100} />}
+                    {p.ocr && (
+                      <>
+                        <small>Confidence {p.ocr.confidence}%</small>
+                        <textarea
+                          dir="auto"
+                          readOnly
+                          aria-label="Recognized text"
+                          value={p.ocr.text}
+                        />
+                        <button
+                          onClick={() =>
+                            download(new Blob([p.ocr!.text]), "text.txt")
+                          }
+                        >
+                          Save TXT
+                        </button>
+                        <button
+                          onClick={() =>
+                            download(
+                              new Blob([JSON.stringify(p.ocr)]),
+                              "ocr.json",
+                            )
+                          }
+                        >
+                          Save JSON
+                        </button>
+                      </>
+                    )}
+                  </div>
+                )}
+                <small className="ocr-summary">
+                  {doc.pages.filter((v) => v.ocr?.words.length).length} of{" "}
+                  {doc.pages.length} pages recognized
+                </small>
+              </div>
+              <div className="tool-group export-shortcut">
+                <button onClick={() => setExporting(true)}>
+                  <Download size={16} /> Export document
+                </button>
+                <button
+                  onClick={() => download(backup(doc), doc.name + ".smartscan")}
+                >
+                  Back up document
+                </button>
+              </div>
+            </aside>
           </div>
-          <button
-            onClick={() => download(backup(doc), doc.name + ".smartscan")}
-          >
-            Back up document
-          </button>
+          {renaming && (
+            <Modal title="Rename document" close={() => rename(false)}>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const name = draftName.trim().slice(0, 180);
+                  if (!name) return;
+                  rename(false);
+                  if (name !== doc.name) void run(() => edit({ ...doc, name }));
+                }}
+              >
+                <label className="rename-label">
+                  Document name
+                  <input
+                    autoFocus
+                    value={draftName}
+                    maxLength={180}
+                    onChange={(e) => setDraftName(e.target.value)}
+                    required
+                  />
+                </label>
+                <div className="dialog-actions">
+                  <button type="button" onClick={() => rename(false)}>
+                    Cancel
+                  </button>
+                  <button
+                    className="primary"
+                    type="submit"
+                    disabled={!draftName.trim()}
+                  >
+                    Save name
+                  </button>
+                </div>
+              </form>
+            </Modal>
+          )}
+          {exporting && (
+            <ExportDialog
+              doc={doc}
+              pageIndex={i}
+              close={() => setExporting(false)}
+              execute={(format) => {
+                setExporting(false);
+                void run(() => exportDocument(doc, p, i, format));
+              }}
+              openRecognition={() => {
+                setExporting(false);
+                setRecognitionOpen(true);
+                requestAnimationFrame(() => {
+                  recognitionHeading.current?.focus();
+                  recognitionHeading.current?.scrollIntoView({
+                    block: "nearest",
+                  });
+                });
+              }}
+            />
+          )}
         </>
       ) : (
         <>
           <h1>{title}</h1>
-          <section className="drop">
-            <UploadCloud size={38} />
-            <h2>Drop documents here</h2>
-            <span>JPEG, PNG, WebP or PDF · 50 MB per file</span>
-            <div className="row">{upload}</div>
+          <section className={"drop" + (items.length ? " drop-compact" : "")}>
+            <div className="import-intro">
+              <UploadCloud size={36} aria-hidden="true" />
+              <div>
+                <h2>Start a new scan</h2>
+                <p>Drop files here or use your camera.</p>
+                <small>JPEG, PNG, WebP or PDF · 50 MB per file</small>
+              </div>
+            </div>
+            <div className="import-actions">{upload}</div>
+            {importOptions}
           </section>
           <div className="row">
             <h2>Documents · {items.length}</h2>
             <input
+              disabled={!items.length}
               type="search"
               placeholder="Find a document"
               aria-label="Search"
@@ -685,27 +751,43 @@ export function Workspace({ route, title }: { route: string; title: string }) {
             />
           </div>
           {chosen.length > 0 && <Batch docs={chosen} />}
-          {items
-            .filter((d) =>
-              normalize(
-                [d.name, ...d.pages.map((p) => p.ocr?.text)].join(" "),
-              ).includes(normalize(query)),
-            )
-            .map((d) => (
-              <section className="item" key={d.id}>
-                <Thumbnail page={d.pages[0]} />
-                <input
-                  type="checkbox"
-                  aria-label={"Select " + d.name}
-                  checked={selected.includes(d.id)}
-                  onChange={(e) =>
-                    choose(
-                      e.target.checked
-                        ? [...selected, d.id]
-                        : selected.filter((id) => id !== d.id),
-                    )
-                  }
-                />
+          {!items.length && (
+            <div className="library-empty">
+              <FileText size={30} aria-hidden="true" />
+              <strong>No documents yet</strong>
+              <p>
+                Import a file or take a photo to create your first document.
+              </p>
+            </div>
+          )}
+          {items.length > 0 && !filtered.length && (
+            <div className="library-empty">
+              <SearchX size={30} aria-hidden="true" />
+              <strong>No matching documents</strong>
+              <button onClick={() => search("")}>Clear search</button>
+            </div>
+          )}
+          {filtered.map((d) => (
+            <section className="item" key={d.id}>
+              <Thumbnail page={d.pages[0]} />
+              <input
+                type="checkbox"
+                aria-label={"Select " + d.name}
+                checked={selected.includes(d.id)}
+                onChange={(e) =>
+                  choose(
+                    e.target.checked
+                      ? [...selected, d.id]
+                      : selected.filter((id) => id !== d.id),
+                  )
+                }
+              />
+              <div className="item-info">
+                <a href={"#/editor/" + d.id}>{d.name}</a>
+                <small>
+                  {d.pages.length} {d.pages.length === 1 ? "page" : "pages"} ·{" "}
+                  {new Date(d.updated).toLocaleDateString()}
+                </small>
                 {normalize(query) &&
                   d.pages.map((v, j) =>
                     normalize(v.ocr?.text ?? "").includes(normalize(query)) ? (
@@ -714,24 +796,29 @@ export function Workspace({ route, title }: { route: string; title: string }) {
                       </a>
                     ) : null,
                   )}
-                <a href={"#/editor/" + d.id}>{d.name}</a>
-                <small>
-                  {d.pages.length} pages ·{" "}
-                  {new Date(d.updated).toLocaleDateString()}
-                </small>
-                <button
-                  onClick={() => {
-                    if (confirm("Delete this document permanently?"))
+              </div>
+              <button
+                onClick={() => {
+                  confirmAction({
+                    title: "Delete document?",
+                    message:
+                      "Permanently delete " +
+                      d.name +
+                      " from this browser? This cannot be undone.",
+                    action: "Delete document",
+                    proceed: () =>
                       void run(async () => {
                         await save(d, true);
+                        choose((old) => old.filter((id) => id !== d.id));
                         await refresh();
-                      });
-                  }}
-                >
-                  Delete
-                </button>
-              </section>
-            ))}
+                      }),
+                  });
+                }}
+              >
+                Delete
+              </button>
+            </section>
+          ))}
           <details>
             <summary>Storage and restore</summary> <p>{usage}</p>
             <label>
@@ -749,26 +836,86 @@ export function Workspace({ route, title }: { route: string; title: string }) {
                 }}
               />
             </label>
+            {items.length > 0 && (
+              <button
+                className="storage-clear"
+                onClick={() =>
+                  confirmAction({
+                    title: "Clear library?",
+                    message:
+                      "Permanently erase all SmartScan documents in this browser session? Back up important documents first. This cannot be undone.",
+                    action: "Clear library",
+                    proceed: () =>
+                      void run(async () => {
+                        await clear();
+                        choose([]);
+                        await refresh();
+                      }),
+                  })
+                }
+              >
+                Clear library
+              </button>
+            )}
           </details>
-          {items.length > 0 && (
-            <button
-              onClick={() => {
-                if (
-                  confirm(
-                    "Permanently erase ALL SmartScan documents in this browser?",
-                  )
-                )
-                  void run(async () => {
-                    await clear();
-                    await refresh();
-                  });
-              }}
-            >
-              Clear library
-            </button>
-          )}
         </>
       )}
+      {confirmation && (
+        <ConfirmDialog
+          confirmation={confirmation}
+          close={() => confirmAction(null)}
+        />
+      )}
     </fieldset>
+  );
+}
+
+async function exportDocument(
+  doc: Doc,
+  page: Page,
+  index: number,
+  format: ExportFormat,
+) {
+  const base = doc.name.replace(/\.[^.]+$/, "") || "document";
+  if (format === "png" || format === "jpeg") {
+    download(
+      await encode(await raster(page, 4500), "image/" + format),
+      base + "-" + (index + 1) + "." + format,
+    );
+    return;
+  }
+  if (format === "match") {
+    const { matchLetterhead } = await import("./match");
+    download(await matchLetterhead(doc.pages[0], page), "matched-page.pdf");
+    return;
+  }
+  if (format === "zip") {
+    const { zipSync } = await import("fflate");
+    const files: Record<string, Uint8Array> = {};
+    let total = 0;
+    for (const [j, v] of doc.pages.entries()) {
+      const blob = await exportPdf([v]);
+      total += blob.size;
+      if (total > 104857600) throw Error("ZIP too large. Export fewer pages.");
+      files[j + 1 + ".pdf"] = new Uint8Array(await blob.arrayBuffer());
+    }
+    download(
+      new Blob([new Uint8Array(zipSync(files, { level: 0 }))]),
+      base + ".zip",
+    );
+    return;
+  }
+  download(
+    await exportPdf(
+      format === "page" ? [page] : doc.pages,
+      format === "searchable",
+    ),
+    base +
+      (format === "page"
+        ? "-" + (index + 1)
+        : format === "searchable"
+          ? "-searchable"
+          : "") +
+      ".pdf",
   );
 }

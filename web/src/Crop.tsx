@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Modal } from "./Modal";
 import { raster, type Page } from "./model";
 import { vision, valid, type Corners } from "./vision";
 export function Crop({
@@ -51,85 +52,88 @@ export function Crop({
       Detect & crop
     </button>
   ) : (
-    <div className="crop">
-      <p>
-        {message} Drag handles or use arrow keys. Rotation follows cropping.
-      </p>
-      <div className="bounds">
-        <img src={src} alt="Source before rotation" />
-        <svg viewBox="0 0 1 1" preserveAspectRatio="none">
-          <polygon
-            points={points.join(" ")}
-            fill="#00766833"
-            stroke="#00cba9"
-            strokeWidth=".005"
-          />
-        </svg>
-        {points.map(([x, y], j) => {
-          function update(a: number, b: number) {
-            const clip = (n: number) => Math.min(1, Math.max(0, n));
-            set(points!.map((v, k) => (k === j ? [clip(a), clip(b)] : v)));
-          }
-          return (
-            <button
-              key={j}
-              aria-label={"Corner " + (j + 1)}
-              style={{ left: x * 100 + "%", top: y * 100 + "%" }}
-              onPointerDown={(e) =>
-                e.currentTarget.setPointerCapture(e.pointerId)
-              }
-              onPointerMove={(e) => {
-                if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-                  const box =
-                    e.currentTarget.parentElement!.getBoundingClientRect();
-                  update(
-                    (e.clientX - box.left) / box.width,
-                    (e.clientY - box.top) / box.height,
-                  );
+    <Modal title="Review crop" wide close={() => set(null)}>
+      <div className="crop">
+        <p>
+          {message} Drag handles or use arrow keys. Rotation follows cropping.
+        </p>
+        <div className="bounds">
+          <img src={src} alt="Source before rotation" />
+          <svg viewBox="0 0 1 1" preserveAspectRatio="none">
+            <polygon
+              points={points.join(" ")}
+              fill="#00766833"
+              stroke="#00cba9"
+              strokeWidth=".005"
+            />
+          </svg>
+          {points.map(([x, y], j) => {
+            function update(a: number, b: number) {
+              const clip = (n: number) => Math.min(1, Math.max(0, n));
+              set(points!.map((v, k) => (k === j ? [clip(a), clip(b)] : v)));
+            }
+            return (
+              <button
+                key={j}
+                aria-label={"Corner " + (j + 1)}
+                style={{ left: x * 100 + "%", top: y * 100 + "%" }}
+                onPointerDown={(e) =>
+                  e.currentTarget.setPointerCapture(e.pointerId)
                 }
-              }}
-              onKeyDown={(e) => {
-                if (e.key.startsWith("Arrow")) {
-                  e.preventDefault();
-                  update(
-                    x +
-                      (e.key === "ArrowRight"
-                        ? 0.005
-                        : e.key === "ArrowLeft"
-                          ? -0.005
-                          : 0),
-                    y +
-                      (e.key === "ArrowDown"
-                        ? 0.005
-                        : e.key === "ArrowUp"
-                          ? -0.005
-                          : 0),
-                  );
-                }
-              }}
-            >
-              {j + 1}
-            </button>
-          );
-        })}
+                onPointerMove={(e) => {
+                  if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+                    const box =
+                      e.currentTarget.parentElement!.getBoundingClientRect();
+                    update(
+                      (e.clientX - box.left) / box.width,
+                      (e.clientY - box.top) / box.height,
+                    );
+                  }
+                }}
+                onKeyDown={(e) => {
+                  if (e.key.startsWith("Arrow")) {
+                    e.preventDefault();
+                    update(
+                      x +
+                        (e.key === "ArrowRight"
+                          ? 0.005
+                          : e.key === "ArrowLeft"
+                            ? -0.005
+                            : 0),
+                      y +
+                        (e.key === "ArrowDown"
+                          ? 0.005
+                          : e.key === "ArrowUp"
+                            ? -0.005
+                            : 0),
+                    );
+                  }
+                }}
+              >
+                {j + 1}
+              </button>
+            );
+          })}
+        </div>
+        <div className="row">
+          <button
+            className="primary"
+            disabled={!valid(points)}
+            onClick={() => {
+              apply({
+                ...page,
+                skew: undefined,
+                corners: points,
+                refineEdges: false,
+              });
+              set(null);
+            }}
+          >
+            Apply crop
+          </button>
+          <button onClick={() => set(null)}>Cancel</button>
+        </div>
       </div>
-      <div className="row">
-        <button
-          disabled={!valid(points)}
-          onClick={() => {
-            apply({
-              ...page,
-              skew: undefined,
-              corners: points,
-              refineEdges: false,
-            });
-            set(null);
-          }}
-        >
-          Apply crop
-        </button>
-        <button onClick={() => set(null)}>Cancel</button>
-      </div>
-    </div>
+    </Modal>
   );
 }
