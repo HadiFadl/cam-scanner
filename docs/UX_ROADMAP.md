@@ -1,0 +1,18 @@
+# Unified SmartScan UX roadmap
+
+Supersedes the web-only UX plan, not historical engine phases. Existing web Phase 1 is retained. Each phase uses a development branch, small reviewable commits, feature-matrix review and applicable checks. Release web and desktop separately.
+
+| Phase | Scope | Deliverable / gate |
+|---|---|---|
+| 0 | Both | Source audit, feature matrix, design specification, acceptance protocol; current runtime baseline still required before shared styling |
+| 1 | Both | Shared tokens, navigation, library/import, dialogs and themes; preserve camera and batch entry points |
+| 2 | Both | Page rail, preview, grouped editing; preserve desktop comparison, sliders, margins, selected-page operations; web responsive layout |
+| 3 | Both | OCR selection/progress/review and format-first export; preserve word boxes, profiles, resolution, native safeguards |
+| 4A | Web | Capture review/retake, temporary mode, offline/storage, mobile and memory |
+| 4B | Desktop | Refine existing batches, profiles, retry/cancel, diagnostics and backup |
+| 5 | Both | Complete localization, RTL, keyboard, screen reader, contrast and motion; accessibility requirements apply from Phase 1 |
+| 6 | Both | Synthetic guidance, edition comparison, docs, regression and release checks |
+
+Dependencies: 0 runtime baseline -> 1 -> 2 -> 3 -> 4A/4B independently -> 5 -> 6. Fix critical accessibility/privacy regressions immediately, not only in Phase 5. No engine rewrite, new model downloads, cloud accounts, sync or feature parity mandate. Do not remove existing capabilities. See FEATURE_MATRIX.md and UX_ACCEPTANCE.md.
+
+Phase 0 status: documentation/source review complete to the extent recorded in UX_AUDIT.md; rendered comparison, runtime measurements and full walkthrough pending. Do not claim full Phase 0 acceptance until evidence is recorded.

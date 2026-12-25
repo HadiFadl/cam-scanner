@@ -228,3 +228,7 @@ were excluded locally. Desktop light/dark and 360px mobile
 layouts were visually reviewed with synthetic fixtures; physical devices and
 other browser engines still need verification. The existing CI workflow is
 responsible for full language/offline and cross-browser checks before release.
+
+### Unified UX Phase 0 — source audit and planning (2026-12-26)
+
+Reviewed both frontend source structures, documented feature preservation, proposed shared design tokens and edition-specific workflows, and defined a reproducible acceptance protocol. See UX_AUDIT.md, FEATURE_MATRIX.md, UX_DESIGN_SYSTEM.md, UX_ROADMAP.md and UX_ACCEPTANCE.md. Documentation only; no application or engine changes. Current paired screenshots, runtime measurements, full feature walkthrough and fresh test execution remain pending. Phase 0 is not fully accepted until those gates are recorded.
