@@ -147,3 +147,12 @@ def neutralize_warm_paper(rgb: np.ndarray) -> np.ndarray:
         cv2.copyTo(rgb[rows], (weight == 0).astype(np.uint8), corrected)
         output[rows] = corrected
     return output
+
+
+def scan_levels(y: np.ndarray, field: np.ndarray) -> np.ndarray:
+    """Map local paper to white and increase contrast below the paper level."""
+    lighting = cv2.resize(field, y.shape[::-1], interpolation=cv2.INTER_LINEAR)
+    # Bound the lift in deep shadows and leave dark strokes with proportionate contrast.
+    floor = np.maximum(lighting.astype(np.float32), 190)
+    relative = np.minimum(y / (0.976 * floor), 1)
+    return np.rint(255 * relative**1.90).astype(np.uint8)

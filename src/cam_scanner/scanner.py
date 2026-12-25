@@ -10,6 +10,7 @@ from .enhancement import enhance
 from .geometry import check_size, order, rectify, rotate
 from .models import DEFAULT, Options, Points, Report
 from .orientation import orientation, skew
+from .paper_edges import refine_paper_edges
 
 
 def select(
@@ -115,6 +116,14 @@ def process(
     if p is not None:
         r.selected = p.tolist()
         rgb, r.perspective = rectify(rgb, p, cfg)
+        if (
+            corners is None
+            and cfg.enhancement
+            and cfg.enhancement.preset in ("auto", "optical")
+        ):
+            refined = refine_paper_edges(rgb)
+            r.paper_edges_refined = refined is not rgb
+            rgb = refined
     if debug:
         debug("perspective", rgb)
     r.rotation = (

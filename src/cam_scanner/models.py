@@ -79,6 +79,7 @@ class Transform(BaseModel):
 class Report(BaseModel):
     enhancement: Assessment | None = None
     cumulative: Transform | None = None
+    paper_edges_refined: bool = False
     model_config = ConfigDict(validate_assignment=True)
     settings: Options
     original: Size

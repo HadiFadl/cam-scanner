@@ -64,7 +64,7 @@ wheels = [
 
 [[package]]
 name = "cam-scanner"
-version = "1.0.0rc8"
+version = "1.0.0rc9"
 source = { editable = "." }
 dependencies = [
     { name = "fastapi" },

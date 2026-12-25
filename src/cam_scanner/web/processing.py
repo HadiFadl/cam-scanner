@@ -92,7 +92,7 @@ def preview(src: Path, page: dict, edge: int, folder: Path) -> dict:
     info = page["info"]
     key = sha256(
         json.dumps(
-            [info["checksum"], page["idx"], page["settings"], edge, "engine-7.2"],
+            [info["checksum"], page["idx"], page["settings"], edge, "engine-7.3"],
             sort_keys=True,
         ).encode()
     ).hexdigest()

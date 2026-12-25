@@ -183,3 +183,19 @@ def test_visible_crop_requires_opt_in_and_an_unambiguous_boundary(monkeypatch):
     candidates.append(candidate.model_copy(update={"score": 0.87}))
     crop, report = select(True)
     assert crop is None and report.review_required
+
+
+def test_refine_bowed_paper_edge_preserves_ink():
+    from cam_scanner.paper_edges import refine_paper_edges
+
+    image = np.full((750, 550, 3), 225, np.uint8)
+    x = np.linspace(-1, 1, image.shape[1])
+    for col, depth in enumerate((44 - 28 * x**2).astype(int)):
+        image[:depth, col] = (55, 85, 60)
+    image[115:122, 50:500] = 25
+    refined = refine_paper_edges(image)
+    assert 690 < refined.shape[0] < 725
+    assert refined.shape[1] == image.shape[1]
+    assert refined[:5].min() > 205
+    assert (refined[:, 100:450, 0] < 90).sum() >= 1750
+    assert refine_paper_edges(np.full_like(image, 225)).shape == image.shape

@@ -222,3 +222,14 @@ produced four automatic crops, and all twelve combinations of photo and
 Auto Enhance, Optical Scan or Book Scan rendered without a tone fallback.
 Book Scan accepts the warm paper correction after crop. Optical Scan can
 lift a dim background even when the illumination is even.
+
+### RC9 optical finish
+
+After supported automatic crops, SmartScan can fit smooth, shallow paper
+borders within the rectified image and remove visible exterior strips during
+the edge warp. Optical Scan maps the local paper level closer to white and
+increases ink contrast. If the stronger mapping fails existing aligned
+detail checks, it tries gentler settings before restoring the input.
+Manual crops retain their requested geometry. The edge warp addresses mild
+distortion inferred from visible edges. Curled text near a binding and
+content outside the capture remain separate limitations.
