@@ -48,25 +48,52 @@ header {
   padding-right: max(152px, (100% - 1140px)/2);
   justify-content: space-between;
 }
-.github-ribbon {
+.github-corner {
   position: absolute;
   top: 0;
   right: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.github-ribbon {
+  justify-content: center;
+  flex-wrap: nowrap;
   min-height: 44px;
   padding: 0 13px;
   gap: 6px;
   border-radius: 0 0 0 12px;
-  background: var(--ink);
-  color: var(--paper);
+  background: #95e7d5;
+  color: #10443a;
   font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+  pointer-events: auto;
 }
 .github-ribbon:hover {
-  background: var(--accent);
-  color: var(--paper);
+  background: #b8f4e6;
+  text-decoration: underline;
 }
 .github-ribbon:focus-visible {
-  outline: 2px solid var(--paper);
+  outline: 2px solid currentColor;
   outline-offset: -4px;
+}
+@media (min-width: 1001px) {
+  .github-corner {
+    width: 146px;
+    height: 146px;
+    overflow: hidden;
+  }
+  .github-ribbon {
+    position: absolute;
+    top: 39px;
+    right: -48px;
+    width: 216px;
+    min-height: 34px;
+    border-block: 1px solid #10443a33;
+    border-radius: 0;
+    box-shadow: 0 2px 5px #0003;
+    transform: rotate(45deg);
+  }
 }
 .brand {
   font-weight: 800;

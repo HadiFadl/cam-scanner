@@ -73,15 +73,17 @@ function App() {
             {settings}
           </a>
         </nav>
-        <a
-          className="github-ribbon"
-          href="https://github.com/HadiFadl/cam-scanner"
-          lang="en"
-          dir="ltr"
-        >
-          <Star size={14} fill="currentColor" aria-hidden="true" />
-          Star on GitHub
-        </a>
+        <div className="github-corner">
+          <a
+            className="github-ribbon"
+            href="https://github.com/HadiFadl/cam-scanner"
+            lang="en"
+            dir="ltr"
+          >
+            <Star size={14} aria-hidden="true" />
+            Star on GitHub
+          </a>
+        </div>
       </header>
       <main>
         {temporary && (
