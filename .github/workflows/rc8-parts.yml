@@ -1,0 +1,106 @@
+name: Split verified RC8 installer
+on:
+  push:
+    branches: [delivery/rc8-parts]
+    paths: [.github/workflows/rc8-parts.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  parts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51690339566
+          name: SmartScan-Windows-Setup-only
+      - name: Verify original and split into 24 MiB volumes
+        run: |
+          echo "4066da6f5d11841a696140fc0b4ae2edfcb631a5057fb8242c92ab8f34988336  SmartScan-1.0.0-rc.8-Windows-x64-Full-Offline-Setup.exe" | sha256sum -c -
+          split -b 24M -d -a 3 --numeric-suffixes=1 *.exe SmartScan-RC8.exe.
+          cat SmartScan-RC8.exe.??? | cmp - *.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RC8-part-01
+          path: SmartScan-RC8.exe.001
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RC8-part-02
+          path: SmartScan-RC8.exe.002
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RC8-part-03
+          path: SmartScan-RC8.exe.003
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RC8-part-04
+          path: SmartScan-RC8.exe.004
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RC8-part-05
+          path: SmartScan-RC8.exe.005
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RC8-part-06
+          path: SmartScan-RC8.exe.006
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RC8-part-07
+          path: SmartScan-RC8.exe.007
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RC8-part-08
+          path: SmartScan-RC8.exe.008
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RC8-part-09
+          path: SmartScan-RC8.exe.009
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RC8-part-10
+          path: SmartScan-RC8.exe.010
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RC8-part-11
+          path: SmartScan-RC8.exe.011
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RC8-part-12
+          path: SmartScan-RC8.exe.012
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 30
