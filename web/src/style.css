@@ -57,6 +57,45 @@ header {
   width: 30px;
   height: 30px;
 }
+.brand-mark {
+  position: relative;
+  display: inline-flex;
+}
+
+.brand-mark::after {
+  position: absolute;
+  inset-inline: 5px;
+  top: 5px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  opacity: 0;
+  pointer-events: none;
+  content: "";
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .brand-mark::after {
+    animation: brand-scan 1.05s ease-in-out 150ms;
+  }
+
+  .brand:is(:hover, :focus-visible) .brand-mark::after {
+    animation: brand-rescan 1.05s ease-in-out;
+  }
+}
+
+@keyframes brand-scan {
+  0% { opacity: 0; transform: translateY(0); }
+  20%, 80% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(18px); }
+}
+
+@keyframes brand-rescan {
+  0% { opacity: 0; transform: translateY(0); }
+  20%, 80% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(18px); }
+}
+
 main {
   width: 92%;
   max-width: 1140px;
@@ -449,14 +488,14 @@ input[aria-label="Fine rotation"] {
 }
 
 .edition-status {
-  width: 28px;
-  height: 28px;
-  background: color-mix(in srgb, var(--ink) 7%, var(--paper));
+  width: 30px;
+  height: 30px;
+  color: #fff;
+  background: #455568;
 }
 
 .edition-status.included {
-  color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, var(--paper));
+  background: #006653;
 }
 
 .edition-comparison :is(td, th:not(:first-child)) {

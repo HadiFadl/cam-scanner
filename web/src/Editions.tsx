@@ -1,4 +1,4 @@
-import { Check, Minus } from "lucide-react";
+import { Check, X } from "lucide-react";
 
 const features = [
   ["Local document processing", true, true],
@@ -24,7 +24,7 @@ const features = [
 ] as const;
 
 function Availability({ available }: { available: boolean }) {
-  const Icon = available ? Check : Minus;
+  const Icon = available ? Check : X;
   const label = available ? "Included" : "Unavailable";
   return (
     <span
@@ -33,7 +33,7 @@ function Availability({ available }: { available: boolean }) {
       aria-label={label}
       title={label}
     >
-      <Icon size={18} aria-hidden="true" />
+      <Icon size={19} strokeWidth={3} aria-hidden="true" />
     </span>
   );
 }

@@ -54,7 +54,9 @@ function App() {
     <>
       <header>
         <a href="#/library" className="brand">
-          <ScanLine />
+          <span className="brand-mark" aria-hidden="true">
+            <ScanLine />
+          </span>
           SmartScan
         </a>
         <nav>
