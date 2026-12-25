@@ -41,10 +41,32 @@ section,
   flex-wrap: wrap;
 }
 header {
+  position: relative;
   background: var(--paper);
   border-bottom: 1px solid var(--line);
   padding: 15px max(4%, (100% - 1140px)/2);
+  padding-right: max(152px, (100% - 1140px)/2);
   justify-content: space-between;
+}
+.github-ribbon {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-height: 44px;
+  padding: 0 13px;
+  gap: 6px;
+  border-radius: 0 0 0 12px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 12px;
+}
+.github-ribbon:hover {
+  background: var(--accent);
+  color: var(--paper);
+}
+.github-ribbon:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: -4px;
 }
 .brand {
   font-weight: 800;
@@ -357,7 +379,14 @@ summary {
   }
   header {
     padding-block: 10px;
+    padding-right: 4%;
     gap: 14px;
+  }
+  header .brand {
+    margin-right: 132px;
+  }
+  header nav {
+    flex-basis: 100%;
   }
   nav {
     gap: 15px;

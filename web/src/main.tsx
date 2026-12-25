@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   Monitor,
   ArrowRight,
+  Star,
 } from "lucide-react";
 import "@fontsource-variable/inter";
 import "./style.css";
@@ -72,6 +73,15 @@ function App() {
             {settings}
           </a>
         </nav>
+        <a
+          className="github-ribbon"
+          href="https://github.com/HadiFadl/cam-scanner"
+          lang="en"
+          dir="ltr"
+        >
+          <Star size={14} fill="currentColor" aria-hidden="true" />
+          Star on GitHub
+        </a>
       </header>
       <main>
         {temporary && (
