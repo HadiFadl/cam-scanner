@@ -45,6 +45,7 @@ function Preview({ page }: { page: Page }) {
 export function Workspace({ route, title }: { route: string; title: string }) {
   const [capturing, capture] = useState(false);
   const [compare, comparing] = useState(false);
+  const [visible, allowVisible] = useState(false);
   const [auto, enable] = useState(true),
     [activity, status] = useState("");
   const epoch = sessionEpoch;
@@ -137,7 +138,7 @@ export function Workspace({ route, title }: { route: string; title: string }) {
                 eligible.set(source, await scanIndices(source));
               if (!eligible.get(source)?.has(index)) continue;
             }
-            pages[n] = await scan(pages[n]);
+            pages[n] = await scan(pages[n], false, visible);
           } catch {
             report("Automatic scan unavailable. Original kept.");
           }
@@ -204,6 +205,14 @@ export function Workspace({ route, title }: { route: string; title: string }) {
           onChange={(e) => enable(e.target.checked)}
         />{" "}
         Auto Enhance
+      </label>
+      <label title="Use a supported visible outline even if a corner reaches the frame">
+        <input
+          type="checkbox"
+          checked={visible}
+          onChange={(e) => allowVisible(e.target.checked)}
+        />{" "}
+        Crop visible page edges
       </label>
     </>
   );
@@ -338,7 +347,7 @@ export function Workspace({ route, title }: { route: string; title: string }) {
             <button
               onClick={() =>
                 run(async () => {
-                  const result = await scan(p, true);
+                  const result = await scan(p, true, visible);
                   await edit({
                     ...doc,
                     pages: doc.pages.map((v) => (v === p ? result : v)),

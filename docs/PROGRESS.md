@@ -175,3 +175,18 @@ edge detection requests review. The desktop browser suite passed 25 scenarios
 after that fix. Python passed 238 tests. Web camera acceptance uses a generated
 stream and a denied-permission scenario. It does not verify physical devices.
 See PHASE10.md for acceptance limits and model licensing.
+
+### Web photo scan finish
+
+Automatic photo crops now refine shallow bends when the paper edge has a
+consistent, measurable transition. Optical Scan neutralizes warm lighting
+and strengthens ink contrast on cropped paper. Crop visible page edges is
+an optional fallback for photos that reach the frame or lack a full outline.
+It requires evidence of paper and ink. Manual crop coordinates remain editable,
+and the original photo can be restored. Native PDF pages still retain text
+and vectors on standard export.
+
+The four private camera photos produced perspective-corrected Optical Scan
+previews in local Chromium with the visible-edge option enabled. Three still
+needed a manual rotation. The refinement cannot recover areas outside the frame
+or fully flatten tightly curled pages.

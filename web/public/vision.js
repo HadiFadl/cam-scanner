@@ -1,5 +1,5 @@
 // One disposable classic worker per scan. OpenCV's UMD loader requires importScripts.
-self.onmessage = async ({ data: { url, image, corners } }) => {
+self.onmessage = async ({ data: { url, image, corners, visible } }) => {
   const memory = [];
   const own = (m) => {
     memory.push(m);
@@ -21,8 +21,11 @@ self.onmessage = async ({ data: { url, image, corners } }) => {
       cv.GaussianBlur(gray, gray, new cv.Size(5, 5), 0);
       let best = 0.15 * w * h,
         found = null;
-      const kernel = own(cv.Mat.ones(5, 5, cv.CV_8U));
-      for (const mask of ["edges", "paper"]) {
+      const width = visible
+        ? Math.max(7, Math.round(Math.min(w, h) * 0.016)) | 1
+        : 5;
+      const kernel = own(cv.Mat.ones(width, width, cv.CV_8U));
+      for (const mask of visible ? ["paper"] : ["edges", "paper"]) {
         if (mask === "edges") cv.Canny(gray, edges, 28, 90);
         else
           cv.threshold(gray, edges, 0, 255, cv.THRESH_BINARY | cv.THRESH_OTSU);
@@ -41,7 +44,12 @@ self.onmessage = async ({ data: { url, image, corners } }) => {
           try {
             if (cv.contourArea(c) <= best || cv.contourArea(c) > 0.96 * w * h)
               continue;
-            cv.approxPolyDP(c, p, 0.025 * cv.arcLength(c, true), true);
+            cv.approxPolyDP(
+              c,
+              p,
+              (visible ? 0.018 : 0.025) * cv.arcLength(c, true),
+              true,
+            );
             const area = cv.contourArea(p);
             if (p.rows !== 4 || area <= best || !cv.isContourConvex(p))
               continue;
@@ -51,6 +59,7 @@ self.onmessage = async ({ data: { url, image, corners } }) => {
             ]);
             // A threshold mask that runs into the frame often traces a shadow.
             if (
+              !visible &&
               mask === "paper" &&
               pts.some(
                 ([u, v]) => u < 0.004 || u > 0.996 || v < 0.004 || v > 0.996,

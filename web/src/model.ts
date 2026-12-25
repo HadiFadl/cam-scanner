@@ -12,6 +12,7 @@ export type Page = {
   ocr?: Recognition;
   mode?: Mode;
   corners?: Corners;
+  refineEdges?: boolean;
 };
 export type Doc = { id: string; name: string; updated: number; pages: Page[] };
 type StoredSource = Blob | { bytes: ArrayBuffer; type: string };
@@ -267,7 +268,7 @@ export async function raster(p: Page, edge = 1500) {
     canvas.height = warped.height;
     canvas.getContext("2d")!.putImageData(warped, 0, 0);
   }
-  if (p.mode && p.mode !== "Original") {
+  if ((p.mode && p.mode !== "Original") || (p.corners && p.refineEdges)) {
     const ctx = canvas.getContext("2d")!,
       image = ctx.getImageData(0, 0, canvas.width, canvas.height);
     const worker = new Worker(new URL("./tone.worker.ts", import.meta.url), {
@@ -277,8 +278,18 @@ export async function raster(p: Page, edge = 1500) {
       const result = await new Promise<ImageData>((resolve, reject) => {
         worker.onerror = reject;
         worker.onmessage = (e) => resolve(e.data);
-        worker.postMessage({ image, mode: p.mode }, [image.data.buffer]);
+        worker.postMessage(
+          {
+            image,
+            mode: p.mode,
+            refine: !!p.corners && p.refineEdges,
+            cropped: !!p.corners,
+          },
+          [image.data.buffer],
+        );
       });
+      canvas.width = result.width;
+      canvas.height = result.height;
       ctx.putImageData(result, 0, 0);
     } finally {
       worker.terminate();
@@ -322,6 +333,7 @@ export function backup(doc: Doc) {
       p.corners,
       p.mode,
       p.skew,
+      p.refineEdges,
     ]),
   };
   return new Blob([JSON.stringify(meta) + "\n", ...sources]);
@@ -352,13 +364,14 @@ export async function restore(file: File): Promise<Doc> {
   }
   if (offset !== file.size) throw invalid;
   const pages = meta.pages.map(
-    ([s, i, r, corners, mode, skew]: [
+    ([s, i, r, corners, mode, skew, refineEdges]: [
       number,
       number,
       number,
       Corners?,
       Mode?,
       number?,
+      boolean?,
     ]) => {
       if (
         !Number.isInteger(s) ||
@@ -373,6 +386,7 @@ export async function restore(file: File): Promise<Doc> {
       return {
         ...groups[s][i],
         corners: corners ?? undefined,
+        refineEdges: corners && refineEdges === true ? true : undefined,
         mode: mode && modes.includes(mode) ? mode : undefined,
         rotation: r,
         skew: skew ?? undefined,

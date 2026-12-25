@@ -20,6 +20,7 @@ export function valid(c: Corners) {
 export function vision(
   canvas: HTMLCanvasElement,
   corners?: Corners,
+  visible = false,
 ): Promise<ImageData | Corners | null> {
   return new Promise((resolve, reject) => {
     const worker = new Worker(import.meta.env.BASE_URL + "vision.js");
@@ -42,7 +43,7 @@ export function vision(
       .getContext("2d")!
       .getImageData(0, 0, canvas.width, canvas.height);
     worker.postMessage(
-      { image, corners, url: new URL(url, location.href).href },
+      { image, corners, visible, url: new URL(url, location.href).href },
       [image.data.buffer],
     );
   });

@@ -1,5 +1,8 @@
 import { enhance } from "./tone";
-self.onmessage = ({ data: { image, mode } }) => {
-  enhance(image.data, image.width, image.height, mode);
-  self.postMessage(image, { transfer: [image.data.buffer] });
+import { refinePaper } from "./paper";
+self.onmessage = ({ data: { image, mode, refine, cropped } }) => {
+  const output = refine ? refinePaper(image) : image;
+  if (mode && mode !== "Original")
+    enhance(output.data, output.width, output.height, mode, cropped);
+  self.postMessage(output, { transfer: [output.data.buffer] });
 };

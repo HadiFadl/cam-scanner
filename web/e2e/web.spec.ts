@@ -296,9 +296,11 @@ test("fallback preserves shared sources when IndexedDB rejects Blob storage", as
   await expect(page.locator(".preview canvas")).toBeVisible();
 });
 
-for (const scene of ["perspective", "skew", "blank"]) {
+for (const scene of ["perspective", "warm paper", "skew", "blank"]) {
   test("automatic scan " + scene, async ({ page }) => {
     await page.goto("./");
+    if (scene === "warm paper")
+      await page.getByLabel("Crop visible page edges").check();
     const png = await page.evaluate((scene) => {
       const c = document.createElement("canvas");
       c.width = 800;
@@ -307,20 +309,21 @@ for (const scene of ["perspective", "skew", "blank"]) {
       ctx.fillStyle = "#383332";
       ctx.fillRect(0, 0, 800, 700);
       const paper = ctx.createLinearGradient(0, 0, 800, 0);
-      paper.addColorStop(0, "#aaa");
-      paper.addColorStop(1, "#eee");
+      paper.addColorStop(0, scene === "warm paper" ? "#c4a780" : "#aaa");
+      paper.addColorStop(1, scene === "warm paper" ? "#eed8b5" : "#eee");
       ctx.fillStyle = paper;
-      if (scene === "perspective") {
+      if (scene === "perspective" || scene === "warm paper") {
         ctx.beginPath();
         ctx.moveTo(130, 55);
-        ctx.lineTo(665, 90);
+        if (scene === "warm paper") ctx.quadraticCurveTo(380, 110, 665, 90);
+        else ctx.lineTo(665, 90);
         ctx.lineTo(720, 650);
         ctx.lineTo(85, 620);
         ctx.fill();
       } else ctx.fillRect(0, 0, 800, 700);
       ctx.translate(400, 350);
       ctx.rotate((4 * Math.PI) / 180);
-      ctx.fillStyle = "#222";
+      ctx.fillStyle = scene === "warm paper" ? "#6a5843" : "#222";
       ctx.font = "20px sans-serif";
       if (scene !== "blank")
         for (let y = -190; y < 200; y += 36)
@@ -337,11 +340,30 @@ for (const scene of ["perspective", "skew", "blank"]) {
     await expect(page.getByLabel("Enhancement")).toHaveValue(
       scene === "blank" ? "Original" : "Optical Scan",
     );
-    if (scene === "perspective") {
+    if (scene === "perspective" || scene === "warm paper") {
       await expect(page.getByText("Perspective corrected")).toBeVisible();
       const width = await preview.evaluate((c: HTMLCanvasElement) => c.width);
       expect(width).toBeGreaterThan(610);
       expect(width).toBeLessThan(650);
+      if (scene === "warm paper") {
+        const { white, ink } = await preview.evaluate(
+          (c: HTMLCanvasElement) => {
+            const pixels = c
+              .getContext("2d")!
+              .getImageData(0, 0, c.width, c.height).data;
+            let white = 0;
+            let ink = 0;
+            for (let i = 0; i < pixels.length; i += 4) {
+              const [r, g, b] = [pixels[i], pixels[i + 1], pixels[i + 2]];
+              if (Math.min(r, g, b) >= 248) white++;
+              if (Math.max(r, g, b) <= 110) ink++;
+            }
+            return { white: white / (c.width * c.height), ink };
+          },
+        );
+        expect(white).toBeGreaterThan(0.7);
+        expect(ink).toBeGreaterThan(1000);
+      }
     } else if (scene === "skew")
       await expect(page.getByText(/Straightened -4/)).toBeVisible();
     await page.getByText("Restore original").click();

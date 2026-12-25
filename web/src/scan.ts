@@ -2,8 +2,8 @@ import { upright } from "./orient";
 import { raster, type Page } from "./model";
 import { vision, valid, type Corners } from "./vision";
 
-// Require a lighter sheet along every side, not just a rectangular object.
-export function supported(image: ImageData, points: Corners) {
+// Require contrast along the outline, with a lower edge count for visible crops.
+export function supported(image: ImageData, points: Corners, visible = false) {
   const { width: w, height: h, data } = image;
   const pixel = (x: number, y: number) => {
     const i = 4 * (Math.floor(y * h) * w + Math.floor(x * w));
@@ -11,7 +11,8 @@ export function supported(image: ImageData, points: Corners) {
       ? NaN
       : (data[i] + 2 * data[i + 1] + data[i + 2]) / 4;
   };
-  let area = 0;
+  let area = 0,
+    strong = 0;
   for (let i = 0; i < 4; i++) {
     const [x, y] = points[i],
       [a, b] = points[(i + 1) % 4];
@@ -31,13 +32,17 @@ export function supported(image: ImageData, points: Corners) {
       )
         votes++;
     }
-    if (votes < 14) return false;
+    if (votes >= 14) strong++;
+    else if (!visible) return false;
   }
-  return area / 2 > 0.23;
+  return area / 2 > 0.23 && (!visible || strong >= 2);
 }
 
 // Score alignment of dark ink along text rows. Ignore weak or isolated peaks.
-export function analyze({ width: w, height: h, data }: ImageData) {
+export function analyze(
+  { width: w, height: h, data }: ImageData,
+  paperCrop = false,
+) {
   const xs: number[] = [],
     ys: number[] = [];
   let paper = 0,
@@ -53,8 +58,12 @@ export function analyze({ width: w, height: h, data }: ImageData) {
       total++;
       if (data[i + 3] < 240) continue;
       const value = (r + 2 * g + b) / 4;
-      if (value > 145 && Math.max(r, g, b) - Math.min(r, g, b) < 38) paper++;
-      if (value < 120) {
+      if (
+        value > 145 &&
+        Math.max(r, g, b) - Math.min(r, g, b) < (paperCrop ? 75 : 38)
+      )
+        paper++;
+      if (value < (paperCrop ? 145 : 120)) {
         xs.push(x);
         ys.push(y);
       }
@@ -101,12 +110,17 @@ export function analyze({ width: w, height: h, data }: ImageData) {
     : 0;
 }
 
-export async function scan(page: Page, explicit = false): Promise<Page> {
+export async function scan(
+  page: Page,
+  explicit = false,
+  visible = false,
+): Promise<Page> {
   const source = {
     ...page,
     rotation: 0,
     mode: undefined,
     corners: undefined,
+    refineEdges: undefined,
     skew: undefined,
     ocr: undefined,
   };
@@ -114,21 +128,32 @@ export async function scan(page: Page, explicit = false): Promise<Page> {
   const image = canvas
     .getContext("2d")!
     .getImageData(0, 0, canvas.width, canvas.height);
-  const points =
+  const canCrop = page.source.type !== "application/pdf" || explicit;
+  let points =
     page.source.type === "application/pdf" && !explicit
       ? null
       : await vision(canvas);
+  const normal =
+    Array.isArray(points) && valid(points) && supported(image, points);
+  if (!normal && visible && canCrop)
+    points = await vision(canvas, undefined, true);
   const candidate = Array.isArray(points) && valid(points);
-  if (candidate && supported(image, points)) {
+  if (
+    Array.isArray(points) &&
+    candidate &&
+    (normal || (visible && supported(image, points, true)))
+  ) {
     const crop = await raster({ ...source, corners: points }, 950);
     const result = analyze(
       crop.getContext("2d")!.getImageData(0, 0, crop.width, crop.height),
+      true,
     );
-    if (result !== null || explicit)
+    if (result !== null || (explicit && normal))
       return {
         ...source,
         rotation: explicit ? page.rotation : await upright(crop),
         corners: points,
+        refineEdges: true,
         mode: "Optical Scan",
       };
   }

@@ -117,7 +117,12 @@ export function Crop({
         <button
           disabled={!valid(points)}
           onClick={() => {
-            apply({ ...page, skew: undefined, corners: points });
+            apply({
+              ...page,
+              skew: undefined,
+              corners: points,
+              refineEdges: false,
+            });
             set(null);
           }}
         >
