@@ -1,4 +1,20 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
+
+async function chooseExport(page: Page, format = "PDF") {
+  await page.getByRole("button", { name: "Export", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Export document" });
+  await dialog
+    .getByRole("radio", { name: new RegExp("^" + format + " ") })
+    .check();
+  return dialog;
+}
+async function downloadExport(page: Page, format = "PDF", acknowledge = false) {
+  const dialog = await chooseExport(page, format);
+  if (acknowledge)
+    await dialog.getByLabel("I understand and want to continue").check();
+  await dialog.getByRole("button", { name: "Download", exact: true }).click();
+}
+
 const appBase =
   process.env.SMARTSCAN_LIVE === "1"
     ? "https://hadifadl.github.io/cam-scanner/"
@@ -24,8 +40,12 @@ test("library notice links to the edition comparison", async ({ page }) => {
   await expect(
     page.getByRole("columnheader", { name: "Desktop edition" }),
   ).toBeVisible();
-  const profiles = page.getByRole("row", { name: /Saved batch processing profiles/ });
-  await expect(profiles.getByRole("img", { name: "Unavailable" })).toBeVisible();
+  const profiles = page.getByRole("row", {
+    name: /Saved batch processing profiles/,
+  });
+  await expect(
+    profiles.getByRole("img", { name: "Unavailable" }),
+  ).toBeVisible();
   await expect(profiles.getByRole("img", { name: "Included" })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("table")).toBeVisible();
@@ -50,10 +70,15 @@ test("import, edit, reload, delete with no uploads", async ({ page }) => {
   await page.getByText("Redo").click();
   await expect(page.locator(".preview canvas")).toBeVisible();
   await page.reload();
-  await expect(page.getByText("Page 2")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Page 2", exact: true }),
+  ).toBeVisible();
   await page.getByText("Library", { exact: true }).click();
-  page.on("dialog", (d) => d.accept());
   await page.getByText("Delete", { exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Delete document?" })
+    .getByRole("button", { name: "Delete document" })
+    .click();
   await expect(page.getByText("Documents · 0")).toBeVisible();
   expect(requests).toEqual([]);
 });
@@ -104,7 +129,7 @@ test("enhance then merge while preserving native text", async ({ page }) => {
   await page.getByLabel("Enhancement").selectOption("Optical Scan");
   await expect(page.locator(".preview canvas")).toBeVisible();
   const promise = page.waitForEvent("download", { timeout: 12000 });
-  await page.getByText("Export PDF", { exact: true }).click();
+  await downloadExport(page);
   const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
   const task = pdfjs.getDocument({
     data: new Uint8Array(await readFile(await (await promise).path())),
@@ -132,6 +157,9 @@ for (const [lang, word] of [
     await page
       .locator("input[multiple]")
       .setInputFiles("../desktop/fixtures/" + lang + ".png");
+    await page
+      .getByRole("button", { name: "Text recognition", exact: true })
+      .click();
     await page.getByLabel("OCR language").selectOption(lang);
     await page.getByText("Recognize page").click();
     await expect(page.getByLabel("Recognized text")).toHaveValue(
@@ -143,7 +171,7 @@ for (const [lang, word] of [
       new RegExp(word),
     );
     const download = page.waitForEvent("download", { timeout: 15000 });
-    await page.getByText("Searchable PDF", { exact: true }).click();
+    await downloadExport(page, "Searchable PDF");
     const { readFile } = await import("node:fs/promises");
     const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
     const task = pdfjs.getDocument({
@@ -193,13 +221,16 @@ test("verified cache supports offline reload, recognition and PDF export", async
   await page
     .locator("input[multiple]")
     .setInputFiles("../desktop/fixtures/ara.png");
+  await page
+    .getByRole("button", { name: "Text recognition", exact: true })
+    .click();
   await page.getByLabel("OCR language").selectOption("ara");
   await page.getByText("Recognize page").click();
   await expect(page.getByLabel("Recognized text")).toHaveValue(/فاتورة/, {
     timeout: 15000,
   });
   const download = page.waitForEvent("download", { timeout: 12000 });
-  await page.getByText("Searchable PDF", { exact: true }).click();
+  await downloadExport(page, "Searchable PDF");
   expect(await (await download).failure()).toBeNull();
 });
 test("narrow viewport editor fits and malformed files are rejected", async ({
@@ -309,17 +340,21 @@ test("fallback preserves shared sources when IndexedDB rejects Blob storage", as
     .setInputFiles("../desktop/fixtures/ara.png");
   await expect(page.locator(".preview canvas")).toBeVisible();
   await page.getByText("Duplicate", { exact: true }).click();
-  await expect(page.getByText("Page 2")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Page 2", exact: true }),
+  ).toBeVisible();
   await page.reload();
-  await page.getByText("Page 2").click();
+  await page.getByRole("button", { name: "Page 2", exact: true }).click();
   await expect(page.locator(".preview canvas")).toBeVisible();
 });
 
 for (const scene of ["perspective", "warm paper", "skew", "blank"]) {
   test("automatic scan " + scene, async ({ page }) => {
     await page.goto("./");
-    if (scene === "warm paper")
+    if (scene === "warm paper") {
+      await page.getByText("Import options", { exact: true }).click();
       await page.getByLabel("Crop visible page edges").check();
+    }
     const png = await page.evaluate((scene) => {
       const c = document.createElement("canvas");
       c.width = 800;
@@ -424,9 +459,8 @@ test("alternate PDF rendering and matched paper size", async ({ page }) => {
     "width",
     /106[01]/,
   );
-  page.once("dialog", (d) => d.accept());
   const download = page.waitForEvent("download", { timeout: 35000 });
-  await page.getByText("Match page 1 letterhead").click();
+  await downloadExport(page, "Match page 1 letterhead", true);
   const { readFile } = await import("node:fs/promises");
   const output = await PDFDocument.load(
     await readFile(await (await download).path()),
@@ -480,9 +514,8 @@ test("single scanned PDF auto straightens, preserves paper size and keeps native
   ).toBeLessThan(0.2);
   await page.getByText("Page 2", { exact: true }).click();
   await expect(page.getByText("Native PDF")).toBeVisible();
-  page.once("dialog", (d) => d.accept());
   const file = page.waitForEvent("download", { timeout: 40000 });
-  await page.getByText("Export PDF", { exact: true }).click();
+  await downloadExport(page, "PDF", true);
   const { readFile } = await import("node:fs/promises");
   const out = await PDFDocument.load(await readFile(await (await file).path()));
   expect(out.getPage(0).getSize()).toEqual({ width: 595, height: 841 });
@@ -576,16 +609,162 @@ test("sideways dense scanned text returns upright", async ({ page }) => {
       );
     return c.toDataURL().split(",")[1];
   });
-  await page
-    .locator("input[multiple]")
-    .setInputFiles({
-      name: "sideways.png",
-      mimeType: "image/png",
-      buffer: Buffer.from(png, "base64"),
-    });
+  await page.locator("input[multiple]").setInputFiles({
+    name: "sideways.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(png, "base64"),
+  });
   await expect(page.locator(".preview canvas")).toHaveAttribute(
     "height",
     "1100",
     { timeout: 30000 },
   );
+});
+
+test("first-run library, rename and safe deletion dialogs", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await expect(page.getByText("No documents yet")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Import files" }),
+  ).toBeVisible();
+  await expect(
+    page.getByLabel("Auto Enhance", { exact: true }),
+  ).not.toBeVisible();
+  await page.getByText("Import options", { exact: true }).click();
+  await expect(page.getByLabel("Auto Enhance", { exact: true })).toBeChecked();
+  await page.getByLabel("Auto Enhance", { exact: true }).uncheck();
+  await page
+    .locator("input[multiple]")
+    .setInputFiles("../desktop/fixtures/eng.png");
+  await expect(page.locator(".preview canvas")).toBeVisible();
+  await page.getByRole("button", { name: "Rename", exact: true }).click();
+  const rename = page.getByRole("dialog", { name: "Rename document" });
+  await rename.getByLabel("Document name").fill("Travel records");
+  await rename.getByRole("button", { name: "Save name" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Travel records" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Duplicate" }).click();
+  await page.getByRole("button", { name: "Remove page", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Remove page?" })
+    .getByRole("button", { name: "Cancel" })
+    .click();
+  await expect(page.getByRole("button", { name: "Page 2" })).toBeVisible();
+  await page.getByRole("button", { name: "Remove page", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Remove page?" })
+    .getByRole("button", { name: "Remove page" })
+    .click();
+  await expect(page.getByRole("button", { name: "Page 2" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Back to library" }).click();
+  await page.getByRole("searchbox", { name: "Search" }).fill("missing");
+  await expect(page.getByText("No matching documents")).toBeVisible();
+  await page.getByRole("button", { name: "Clear search" }).click();
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  const confirm = page.getByRole("dialog", { name: "Delete document?" });
+  await confirm.getByRole("button", { name: "Cancel" }).click();
+  await expect(
+    page.getByRole("link", { name: "Travel records" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await confirm.getByRole("button", { name: "Delete document" }).click();
+  await expect(page.getByText("No documents yet")).toBeVisible();
+});
+
+test("export is discoverable before OCR and downloads the requested format on mobile", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 760 });
+  await page.goto("./");
+  await page
+    .locator("input[multiple]")
+    .setInputFiles("../desktop/fixtures/eng.png");
+  await expect(page.locator(".preview canvas")).toBeVisible();
+  const dialog = await chooseExport(page, "Searchable PDF");
+  await expect(dialog.getByText(/1 page needs text recognition/)).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Download" })).toBeDisabled();
+  await dialog.getByRole("button", { name: "Go to text recognition" }).click();
+  await expect(
+    page.getByRole("button", { name: "Recognize all" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Text recognition" }),
+  ).toBeFocused();
+  const image = page.waitForEvent("download");
+  await downloadExport(page, "PNG");
+  expect((await image).suggestedFilename()).toBe("eng-1.png");
+  const pdf = page.waitForEvent("download");
+  await downloadExport(page);
+  expect((await pdf).suggestedFilename()).toBe("eng.pdf");
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(360);
+});
+
+test("export warns before flattening an edited native PDF", async ({
+  page,
+}) => {
+  await page.goto("./");
+  await page
+    .locator("input[multiple]")
+    .setInputFiles("../docs/samples/searchable/eng.pdf");
+  await expect(page.locator(".preview canvas")).toBeVisible();
+  let dialog = await chooseExport(page);
+  await expect(dialog.getByRole("button", { name: "Download" })).toBeEnabled();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await page.getByLabel("Enhancement").selectOption("Optical Scan");
+  dialog = await chooseExport(page);
+  await expect(
+    dialog.getByText(/lose selectable text and vectors/),
+  ).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Download" })).toBeDisabled();
+  await dialog.getByLabel("I understand and want to continue").check();
+  await expect(dialog.getByRole("button", { name: "Download" })).toBeEnabled();
+  await dialog.getByRole("radio", { name: /^Extract page/ }).check();
+  await expect(dialog.getByRole("button", { name: "Download" })).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  const again = await chooseExport(page);
+  await expect(again.getByRole("button", { name: "Download" })).toBeDisabled();
+  await again.getByRole("button", { name: "Cancel" }).click();
+});
+
+test("unified export retains page extraction, split ZIP and JPEG", async ({
+  page,
+}) => {
+  const { PDFDocument } = await import("pdf-lib");
+  const { unzipSync } = await import("fflate");
+  const { readFile } = await import("node:fs/promises");
+  await page.goto("./");
+  await page
+    .locator("input[multiple]")
+    .setInputFiles("../desktop/fixtures/eng.png");
+  await expect(page.locator(".preview canvas")).toBeVisible();
+  await page.getByRole("button", { name: "Duplicate" }).click();
+  await expect(page.getByRole("button", { name: "Page 2" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  const single = page.waitForEvent("download");
+  await downloadExport(page, "Extract page");
+  expect((await single).suggestedFilename()).toBe("eng-2.pdf");
+  expect(
+    (
+      await PDFDocument.load(await readFile(await (await single).path()))
+    ).getPageCount(),
+  ).toBe(1);
+  const archive = page.waitForEvent("download");
+  await downloadExport(page, "Split ZIP");
+  const files = unzipSync(await readFile(await (await archive).path()));
+  expect(Object.keys(files)).toEqual(["1.pdf", "2.pdf"]);
+  for (const bytes of Object.values(files))
+    expect((await PDFDocument.load(bytes)).getPageCount()).toBe(1);
+  const jpeg = page.waitForEvent("download");
+  await downloadExport(page, "JPEG");
+  expect((await jpeg).suggestedFilename()).toBe("eng-2.jpeg");
+  const bytes = await readFile(await (await jpeg).path());
+  expect([...bytes.subarray(0, 2)]).toEqual([255, 216]);
 });

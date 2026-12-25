@@ -1,7 +1,10 @@
 import { useRef, useState } from "react";
 import { type Doc, download } from "./model";
 import { exportPdf } from "./export";
+import { Modal } from "./Modal";
+import { flattensNative } from "./ExportDialog";
 export function Batch({ docs }: { docs: Doc[] }) {
+  const [warning, warn] = useState(false);
   const [status, say] = useState(""),
     stop = useRef(false);
   const [busy, set] = useState(false),
@@ -64,27 +67,34 @@ export function Batch({ docs }: { docs: Doc[] }) {
       <button
         disabled={busy}
         onClick={() => {
-          if (
-            docs.some((d) =>
-              d.pages.some(
-                (p) =>
-                  p.source.type === "application/pdf" &&
-                  (searchable ||
-                    p.corners ||
-                    p.skew ||
-                    (p.mode && p.mode !== "Original")),
-              ),
-            ) &&
-            !confirm(
-              "Some PDFs will be flattened, losing text and vectors. Continue?",
-            )
-          )
+          if (docs.some((d) => flattensNative(d.pages, searchable))) {
+            warn(true);
             return;
+          }
           void execute();
         }}
       >
         Export {docs.length} selected as ZIP
       </button>
+      {warning && (
+        <Modal title="Review batch export" close={() => warn(false)}>
+          <p>Some PDFs will be flattened, losing text and vectors. Continue?</p>
+          <div className="dialog-actions">
+            <button autoFocus onClick={() => warn(false)}>
+              Cancel
+            </button>
+            <button
+              className="primary"
+              onClick={() => {
+                warn(false);
+                void execute();
+              }}
+            >
+              Continue export
+            </button>
+          </div>
+        </Modal>
+      )}
       {busy && (
         <button onClick={() => (stop.current = true)}>
           Stop after document

@@ -196,3 +196,35 @@ or fully flatten tightly curled pages.
 The web library links to an edition comparison covering local storage,
 scanning, OCR, PDF exports, and batch processing. The comparison also links to
 the Windows RC9 prerelease.
+
+### Browser UX improvements — Phase 1 (core usability)
+
+Development branch `feature/web-ux-phase-1`. This is the first phase of
+the browser UX improvement plan, distinct from the original ingestion phase.
+
+The library prioritizes file import and the camera, with import settings behind
+an expandable control and clear empty/search states. The desktop comparison
+remains available below the library. The editor uses a thumbnail rail, a central
+preview and grouped page tools; on narrow screens the preview comes first.
+Manual crop review uses a larger modal with the existing keyboard-adjustable
+handles. Export consolidates document PDF, searchable PDF, individual-page PDF,
+split ZIP, PNG, JPEG and conditional letterhead matching. Missing OCR is
+explained with a way to open recognition, and explicit acknowledgement is
+required before potentially flattening native PDF content. Document rename,
+removal, deletion, clearing, temporary-session discard and batch flattening
+use in-app dialogs. Camera-capture discard behavior remains unchanged for the
+later camera-focused phase. No processing, storage, OCR model, package, or
+native-PDF export policy changes are required.
+
+Local validation: Python 3.12.16, Node 24.24; Ruff check and format check passed,
+pytest 234 passed and 4 skipped, web lint, TypeScript and 15 web unit tests passed.
+Vite production bundling passed. The offline manifest step cannot run locally
+without the checksum-pinned Arabic and French OCR packs; no new model was
+downloaded. The browser suite uses the production bundle and locally available
+checksum-matching English and OSD packs: 26 browser tests passed, including
+English OCR, native PDF preservation, camera simulation, all export formats and
+the new dialogs. Four browser tests (French, Arabic, mixed-language and offline)
+were excluded locally. Desktop light/dark and 360px mobile
+layouts were visually reviewed with synthetic fixtures; physical devices and
+other browser engines still need verification. The existing CI workflow is
+responsible for full language/offline and cross-browser checks before release.
