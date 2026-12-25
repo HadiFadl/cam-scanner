@@ -1,4 +1,5 @@
 import { setTemporary } from "./model";
+import { Editions } from "./Editions";
 import { Offline } from "./Offline";
 import { Workspace } from "./Workspace";
 import { Component, useState, useEffect, type ReactNode } from "react";
@@ -54,6 +55,7 @@ function App() {
             <Library size={18} />
             {title}
           </a>
+          <a href="#/editions">Compare editions</a>
           <a href="#/settings">
             <Settings size={18} />
             {settings}
@@ -67,7 +69,9 @@ function App() {
             documents.
           </p>
         )}
-        {route === "#/settings" ? (
+        {route === "#/editions" ? (
+          <Editions />
+        ) : route === "#/settings" ? (
           <>
             <h1>{settings}</h1>
             <Offline />
@@ -117,7 +121,16 @@ function App() {
             Use a modern browser with storage enabled over HTTPS or localhost.
           </p>
         ) : (
-          <Workspace route={route} title={title} />
+          <>
+            {(!route || route === "#/" || route === "#/library") && (
+              <p className="edition-notice">
+                The desktop edition includes more features, including advanced
+                batch processing and PDF export controls.{" "}
+                <a href="#/editions">Compare editions</a>
+              </p>
+            )}
+            <Workspace route={route} title={title} />
+          </>
         )}
         <footer>
           <ShieldCheck size={17} /> Files stay in this browser. Keep your

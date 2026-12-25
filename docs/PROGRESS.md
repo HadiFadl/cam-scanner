@@ -190,3 +190,9 @@ The four private camera photos produced perspective-corrected Optical Scan
 previews in local Chromium with the visible-edge option enabled. Three still
 needed a manual rotation. The refinement cannot recover areas outside the frame
 or fully flatten tightly curled pages.
+
+### Edition comparison
+
+The web library links to an edition comparison covering local storage,
+scanning, OCR, PDF exports, and batch processing. The comparison also links to
+the Windows RC9 prerelease.

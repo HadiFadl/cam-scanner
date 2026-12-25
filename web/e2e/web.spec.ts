@@ -13,6 +13,24 @@ test("static hash routes and preferences", async ({ page }) => {
   await page.getByText("المكتبة").click();
   await expect(page.getByRole("heading", { name: "المكتبة" })).toBeVisible();
 });
+test("library notice links to the edition comparison", async ({ page }) => {
+  await page.goto("./");
+  const notice = page.getByText("The desktop edition includes more features", {
+    exact: false,
+  });
+  await expect(notice).toBeVisible();
+  await notice.getByRole("link", { name: "Compare editions" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Compare editions" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("columnheader", { name: "Desktop edition" }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("table")).toBeVisible();
+  await page.getByRole("link", { name: "Library", exact: true }).click();
+  await expect(notice).toBeVisible();
+});
 test("import, edit, reload, delete with no uploads", async ({ page }) => {
   const requests: string[] = [];
   page.on("request", (r) => {

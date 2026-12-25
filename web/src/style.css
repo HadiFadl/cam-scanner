@@ -376,3 +376,27 @@ input[aria-label="Fine rotation"] {
   height: 100%;
   pointer-events: none;
 }
+
+.edition-notice {
+  border-inline-start: 3px solid var(--accent);
+  background: var(--paper);
+  padding: 12px 16px;
+}
+
+.edition-comparison {
+  overflow-x: auto;
+}
+
+.edition-comparison table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.edition-comparison th,
+.edition-comparison td {
+  border-bottom: 1px solid var(--line);
+  padding: 10px;
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}

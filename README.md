@@ -25,7 +25,7 @@ This development alpha has been tested in Playwright Chromium, Firefox and WebKi
 
 ## Desktop builds
 
-The [unsigned RC3 prerelease](https://github.com/HadiFadl/cam-scanner/releases/tag/v1.0.0-rc.3) predates Phase 10. The RC4 test builds bundle the editor, processing engine, Tesseract and all three OCR languages plus orientation detection. They require no runtime model downloads. The Windows installer passed tests on Windows Server 2025. The Debian 13 x64 portable build passed with only loopback available. Clean offline Windows 11 installation and upgrades remain unverified.
+The [unsigned Windows RC9 prerelease](https://github.com/HadiFadl/cam-scanner/releases/tag/v1.0.0-rc.9) bundles the editor, processing engine, Tesseract and all three OCR languages plus orientation detection. [Compare the web and desktop editions](https://hadifadl.github.io/cam-scanner/#/editions). The Windows package requires no runtime model downloads and passed installer checks on GitHub Actions. Clean offline Windows 11 installation and upgrades remain unverified.
 
 See [test results and checksums](docs/OFFLINE_TEST_REPORT.md), [build instructions](docs/PACKAGING.md), [backup and restore](docs/BACKUP_RESTORE.md) and [troubleshooting](docs/TROUBLESHOOTING.md).
 
