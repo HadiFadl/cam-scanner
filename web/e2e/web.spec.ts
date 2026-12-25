@@ -15,9 +15,7 @@ test("static hash routes and preferences", async ({ page }) => {
 });
 test("library notice links to the edition comparison", async ({ page }) => {
   await page.goto("./");
-  const notice = page.getByText("The desktop edition includes more features", {
-    exact: false,
-  });
+  const notice = page.getByRole("complementary", { name: "Desktop edition" });
   await expect(notice).toBeVisible();
   await notice.getByRole("link", { name: "Compare editions" }).click();
   await expect(
@@ -26,6 +24,9 @@ test("library notice links to the edition comparison", async ({ page }) => {
   await expect(
     page.getByRole("columnheader", { name: "Desktop edition" }),
   ).toBeVisible();
+  const profiles = page.getByRole("row", { name: /Saved batch processing profiles/ });
+  await expect(profiles.getByRole("img", { name: "Unavailable" })).toBeVisible();
+  await expect(profiles.getByRole("img", { name: "Included" })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("table")).toBeVisible();
   await page.getByRole("link", { name: "Library", exact: true }).click();

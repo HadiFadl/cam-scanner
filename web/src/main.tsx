@@ -4,7 +4,14 @@ import { Offline } from "./Offline";
 import { Workspace } from "./Workspace";
 import { Component, useState, useEffect, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { ScanLine, Settings, Library, ShieldCheck } from "lucide-react";
+import {
+  ScanLine,
+  Settings,
+  Library,
+  ShieldCheck,
+  Monitor,
+  ArrowRight,
+} from "lucide-react";
 import "@fontsource-variable/inter";
 import "./style.css";
 class Boundary extends Component<{ children: ReactNode }> {
@@ -123,11 +130,20 @@ function App() {
         ) : (
           <>
             {(!route || route === "#/" || route === "#/library") && (
-              <p className="edition-notice">
-                The desktop edition includes more features, including advanced
-                batch processing and PDF export controls.{" "}
-                <a href="#/editions">Compare editions</a>
-              </p>
+              <aside className="edition-notice" aria-label="Desktop edition">
+                <span className="edition-notice-icon">
+                  <Monitor size={22} aria-hidden="true" />
+                </span>
+                <div>
+                  <strong>The desktop edition includes more features</strong>
+                  <p>
+                    Get advanced batch processing and more PDF export controls.
+                  </p>
+                </div>
+                <a href="#/editions">
+                  Compare editions <ArrowRight size={16} aria-hidden="true" />
+                </a>
+              </aside>
             )}
             <Workspace route={route} title={title} />
           </>

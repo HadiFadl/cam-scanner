@@ -1,43 +1,54 @@
+import { Check, Minus } from "lucide-react";
+
 const features = [
-  [
-    "Setup",
-    "Open in a modern browser. Prepare offline use in Settings.",
-    "Install the Windows x64 offline package.",
-  ],
-  [
-    "Photo scanning",
-    "Auto Enhance, visible-edge crops, perspective correction and Optical Scan.",
-    "Auto Scan, perspective correction, margin trimming and adjustable enhancement controls.",
-  ],
-  [
-    "OCR and search",
-    "Local English, Arabic and French OCR, text search and searchable PDFs.",
-    "Local English, Arabic and French OCR with word boxes, text export and indexed library search.",
-  ],
-  [
-    "PDF export",
-    "Merge, extract, split and export pages. Standard export preserves native PDF content.",
-    "Native PDF editing and export with output profiles, resolution and layout controls.",
-  ],
-  [
-    "Batch work",
-    "Select library documents and download them as a ZIP.",
-    "Save processing profiles, monitor batch jobs and retry unfinished items.",
-  ],
-  [
-    "Storage",
-    "Browser library, project backups and a temporary session.",
-    "Local desktop library with backup and restore tools.",
-  ],
-];
+  ["Local document processing", true, true],
+  ["Offline use", true, true],
+  ["Install-free browser access", true, false],
+  ["Full offline Windows installer", false, true],
+  ["Automatic page detection and cropping", true, true],
+  ["Manual crop and perspective correction", true, true],
+  ["Optical Scan enhancement", true, true],
+  ["Adjustable enhancement sliders", false, true],
+  ["Page margin trimming", false, true],
+  ["English, Arabic and French OCR", true, true],
+  ["Document text search", true, true],
+  ["OCR word boxes", false, true],
+  ["Searchable PDF export", true, true],
+  ["PDF merge, split and extraction", true, true],
+  ["PDF export profiles and resolution controls", false, true],
+  ["Batch export to ZIP", true, true],
+  ["Saved batch processing profiles", false, true],
+  ["Batch progress and retry", false, true],
+  ["Library backups", true, true],
+  ["Temporary browser session", true, false],
+] as const;
+
+function Availability({ available }: { available: boolean }) {
+  const Icon = available ? Check : Minus;
+  const label = available ? "Included" : "Unavailable";
+  return (
+    <span
+      className={available ? "edition-status included" : "edition-status"}
+      role="img"
+      aria-label={label}
+      title={label}
+    >
+      <Icon size={18} aria-hidden="true" />
+    </span>
+  );
+}
 
 export function Editions() {
   return (
     <>
       <h1>Compare editions</h1>
-      <p>
-        Both editions process documents locally. Choose the edition that fits
-        your workflow.
+      <p className="edition-legend">
+        <span>
+          <Availability available /> Included
+        </span>
+        <span>
+          <Availability available={false} /> Unavailable
+        </span>
       </p>
       <section className="edition-comparison" aria-label="Feature comparison">
         <table>
@@ -52,8 +63,12 @@ export function Editions() {
             {features.map(([feature, web, desktop]) => (
               <tr key={feature}>
                 <th scope="row">{feature}</th>
-                <td>{web}</td>
-                <td>{desktop}</td>
+                <td>
+                  <Availability available={web} />
+                </td>
+                <td>
+                  <Availability available={desktop} />
+                </td>
               </tr>
             ))}
           </tbody>
