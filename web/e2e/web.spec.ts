@@ -361,7 +361,8 @@ for (const scene of ["perspective", "warm paper", "skew", "blank"]) {
             return { white: white / (c.width * c.height), ink };
           },
         );
-        expect(white).toBeGreaterThan(0.7);
+        // Leave room for differences in canvas text rasterization.
+        expect(white).toBeGreaterThan(0.68);
         expect(ink).toBeGreaterThan(1000);
       }
     } else if (scene === "skew")
