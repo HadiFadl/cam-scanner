@@ -129,14 +129,28 @@ export async function scan(
     .getContext("2d")!
     .getImageData(0, 0, canvas.width, canvas.height);
   const canCrop = page.source.type !== "application/pdf" || explicit;
-  let points =
-    page.source.type === "application/pdf" && !explicit
-      ? null
-      : await vision(canvas);
+  let points: Awaited<ReturnType<typeof vision>> = null;
+  let detectionFailed = false;
+  if (page.source.type !== "application/pdf" || explicit) {
+    try {
+      points = await vision(canvas);
+    } catch (error) {
+      if (!explicit) throw error;
+      detectionFailed = true;
+    }
+  }
   const normal =
     Array.isArray(points) && valid(points) && supported(image, points);
-  if (!normal && visible && canCrop)
-    points = await vision(canvas, undefined, true);
+  if (!normal && visible && canCrop && !detectionFailed) {
+    try {
+      points = await vision(canvas, undefined, true);
+    } catch (error) {
+      if (!explicit) throw error;
+      detectionFailed = true;
+    }
+  }
+  if (detectionFailed && page.corners)
+    return { ...page, ocr: undefined, mode: "Optical Scan" };
   const candidate = Array.isArray(points) && valid(points);
   if (
     Array.isArray(points) &&
