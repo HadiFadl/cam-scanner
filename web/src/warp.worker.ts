@@ -1,10 +1,17 @@
 // Perspective mapping remains usable when the OpenCV detector is unavailable.
-self.onmessage = ({ data: { image, corners } }) => {
+import type { Corners } from "./vision";
+
+const worker = self as unknown as {
+  onmessage: ((event: MessageEvent<{ image: ImageData; corners: Corners }>) => void) | null;
+  postMessage: (message: unknown, transfer?: Transferable[]) => void;
+};
+
+worker.onmessage = ({ data: { image, corners } }) => {
   try {
     const { width: w, height: h, data: source } = image;
-    if (!Array.isArray(corners) || corners.length !== 4) throw Error("Corners");
+    if (w < 2 || h < 2 || !Array.isArray(corners) || corners.length !== 4) throw Error("Corners");
     const points = corners.map(([x, y]) => [x * (w - 1), y * (h - 1)]);
-    const length = (a, b) => Math.hypot(points[a][0] - points[b][0], points[a][1] - points[b][1]);
+    const length = (a: number, b: number) => Math.hypot(points[a][0] - points[b][0], points[a][1] - points[b][1]);
     let W = Math.max(length(0, 1), length(2, 3));
     let H = Math.max(length(0, 3), length(1, 2));
     const scale = Math.min(1, Math.sqrt((w * h) / (W * H)));
@@ -45,8 +52,8 @@ self.onmessage = ({ data: { image, corners } }) => {
             (source[bottom + channel] * (1 - tx) + source[bottom + 4 + channel] * tx) * ty;
       }
     }
-    self.postMessage({ pixels, width: W, height: H }, [pixels.buffer]);
+    worker.postMessage({ pixels, width: W, height: H }, [pixels.buffer]);
   } catch {
-    self.postMessage({ error: "Invalid crop" });
+    worker.postMessage({ error: "Invalid crop" });
   }
 };

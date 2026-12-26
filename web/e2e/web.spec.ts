@@ -108,6 +108,37 @@ test("review then warp in a local worker", async ({ page }) => {
   await page.reload();
   await expect(page.locator(".preview canvas")).toBeVisible({ timeout: 15000 });
 });
+test("manual crop and optical enhancement survive detector failure", async ({ page }) => {
+  await page.route("**/vision.js", (route) =>
+    route.fulfill({
+      contentType: "application/javascript",
+      body: 'self.onmessage = () => self.postMessage("failed");',
+    }),
+  );
+  await page.goto("./");
+  await page.getByText("Import options", { exact: true }).click();
+  await page.getByLabel("Auto Enhance", { exact: true }).uncheck();
+  await page.locator("input[multiple]").setInputFiles("../desktop/fixtures/eng.png");
+  const preview = page.locator(".preview canvas");
+  await expect(preview).toBeVisible();
+  const original = await preview.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+  await page.getByText("Detect & crop").click();
+  const review = page.getByRole("dialog", { name: "Review crop" });
+  await expect(review).toBeVisible();
+  await expect(review.getByText(/Automatic detection unavailable/)).toBeVisible();
+  await review.getByRole("button", { name: "Auto-detect edges" }).click();
+  await expect(review.getByText(/Automatic detection unavailable/)).toBeVisible();
+  for (let i = 0; i < 20; i++)
+    await review.getByLabel("Corner 1").press("ArrowRight");
+  await review.getByRole("button", { name: "Apply crop" }).click();
+  await expect(review).toHaveCount(0);
+  await expect.poll(() => preview.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL())).not.toBe(original);
+  await page.getByText("Restore original", { exact: true }).click();
+  await expect.poll(() => preview.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL())).toBe(original);
+  await page.getByRole("button", { name: "Auto Enhance page" }).click();
+  await expect(page.getByLabel("Enhancement")).toHaveValue("Optical Scan");
+  await expect.poll(() => preview.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL())).not.toBe(original);
+});
 test("enhance then merge while preserving native text", async ({ page }) => {
   const { PDFDocument } = await import("pdf-lib");
   const doc = await PDFDocument.create();

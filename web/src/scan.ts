@@ -150,7 +150,7 @@ export async function scan(
     }
   }
   if (detectionFailed && page.corners)
-    return { ...page, mode: "Optical Scan" };
+    return { ...page, ocr: undefined, mode: "Optical Scan" };
   const candidate = Array.isArray(points) && valid(points);
   if (
     Array.isArray(points) &&
