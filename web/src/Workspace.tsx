@@ -182,6 +182,7 @@ export function Workspace({
       const eligible = new Map<Blob, Set<number>>();
       if (auto)
         for (let n = doc?.pages.length ?? 0; n < pages.length; n++) {
+          if (epoch !== sessionEpoch) return;
           status("Scanning page " + (n + 1) + " of " + pages.length + "…");
           try {
             const { source, index } = pages[n];
@@ -303,6 +304,7 @@ export function Workspace({
       const targets = allPages ? pages.map((_, index) => index) : [i];
       try {
         for (const index of targets) {
+          if (epoch !== sessionEpoch) return;
           status(
             "Recognizing page " + (index + 1) + " of " + pages.length + "…",
           );

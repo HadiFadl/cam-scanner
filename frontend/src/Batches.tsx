@@ -290,12 +290,13 @@ export function Batches() {
     setDocs(rows);
   }
   useEffect(() => {
-    Promise.all([documents(), loadProfiles(defaultId), refresh()]).catch((e) =>
+    void Promise.all([documents(), loadProfiles(defaultId)]).catch((e) =>
       fail(e.message),
     );
+    void refresh().catch(() => setRefreshIssue(true));
   }, []);
   useEffect(() => {
-    if (busy || !batches.some(active)) return;
+    if (busy || (!refreshIssue && !batches.some(active))) return;
     let stopped = false;
     let timer: ReturnType<typeof setTimeout>;
     async function update() {
@@ -315,7 +316,7 @@ export function Batches() {
       stopped = true;
       clearTimeout(timer);
     };
-  }, [batches, busy]);
+  }, [batches, busy, refreshIssue]);
   async function task(fn: () => Promise<void>) {
     if (busy) return;
     lock(true);
@@ -323,10 +324,14 @@ export function Batches() {
     say("");
     try {
       await fn();
-      await refresh();
-      setRefreshIssue(false);
     } catch (e) {
       fail(String(e));
+    }
+    try {
+      await refresh();
+      setRefreshIssue(false);
+    } catch {
+      setRefreshIssue(true);
     } finally {
       lock(false);
       say("");
@@ -345,15 +350,17 @@ export function Batches() {
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
       say("Importing " + (i + 1) + " of " + files.length);
-      const doc = await api<Card>("/documents", "POST", {
-        name: file.name.slice(0, 120),
-      });
+      let key: string | undefined;
       try {
+        const doc = await api<Card>("/documents", "POST", {
+          name: file.name.slice(0, 120),
+        });
+        key = doc.id;
         await poll(await upload(doc.id, [file], () => {}), () => {}, 250);
         pick((prev) => [...prev, doc.id]);
       } catch (e) {
         errors.push(file.name + " " + String(e));
-        await api("/documents/" + doc.id, "DELETE").catch(() => {});
+        if (key) await api("/documents/" + key, "DELETE").catch(() => {});
       }
     }
     await documents();
