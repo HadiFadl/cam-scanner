@@ -20,3 +20,5 @@ Phase 0 runtime evidence is recorded in the [audit](UX_AUDIT.md) and [acceptance
 Phase 1 applies the shared theme, navigation, library and dialog contracts. Keyboard export focus return now passes in both editions. See [Phase 1 verification](ux-phase-1/RESULTS.md) for feature checks and comparison with the Phase 0 baseline.
 
 Phases 2 and 3 align the editor, recognition and export workflows across editions. Desktop retains side-by-side and divider comparison, selected-page tools and advanced PDF options. The web retains preview-first narrow layouts and its existing export choices. See [Phases 2 and 3 verification](ux-phases-2-3/RESULTS.md).
+
+Phases 4A and 4B refine browser capture, temporary sessions and offline feedback, and desktop batches, profile selection, recovery and maintenance. See [Phase 4 verification](ux-phase-4/RESULTS.md).
