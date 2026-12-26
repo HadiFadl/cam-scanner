@@ -7,6 +7,10 @@
     "fr": "· Page actuelle",
     "ar": "· الصفحة الحالية"
   },
+  "· missing": {
+    "fr": "· indisponible",
+    "ar": "· غير متاحة"
+  },
   "· Validated": {
     "fr": "· Validé",
     "ar": "· تم التحقق"
@@ -2304,8 +2308,8 @@
     "ar": "مسح مستند قياسي"
   },
   "Star on GitHub": {
-    "fr": "Ajouter une étoile sur GitHub",
-    "ar": "أضف نجمة على GitHub"
+    "fr": "Étoile sur GitHub",
+    "ar": "نجمة على GitHub"
   },
   "Start a new scan": {
     "fr": "Commencer une numérisation",

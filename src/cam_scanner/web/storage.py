@@ -69,6 +69,13 @@ def init(root: Path) -> None:
             from .recognition import MIGRATION
 
             c.executescript(MIGRATION)
+        # Older releases can still read the unchanged processing preferences row.
+        c.execute(
+            """CREATE TABLE IF NOT EXISTS interface_locale(
+                id INTEGER PRIMARY KEY CHECK(id=1),
+                value TEXT NOT NULL CHECK(value IN ('en','fr','ar'))
+            )"""
+        )
         c.execute(
             "UPDATE jobs SET state='interrupted',finished=? WHERE state IN ('running','queued')",
             (time(),),

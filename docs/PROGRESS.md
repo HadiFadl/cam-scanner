@@ -264,3 +264,9 @@ Completed 40 timed workflows and 70 matched rechecks. The one-page cold desktop 
 Added web capture review and retake, bounded capture buffering, direct temporary-session exit and clearer offline and storage feedback. Desktop batch history reconnects after transient errors, confirms cancellation, preserves completed outputs and exposes unfinished retries. Profile selection checks whether the effective formats can be combined. Desktop Settings surfaces the existing backup, restore and diagnostics paths.
 
 Verified 238 Python tests, Ruff, both production builds, 25 frontend unit tests, focused camera, storage and batch regressions, desktop backup/restore and the frozen Linux backend. The Cloud sandbox blocked verification of the packaged Electron window. In five warm three-page runs per edition and revision, no median timing increase exceeded 10%. Peak sampled RSS held at 963 MiB on desktop and rose from 796 to 823 MiB on web. See the [Phase 4 verification](ux-phase-4/RESULTS.md).
+
+### Unified UX Phases 5 and 6 — localization, accessibility and guidance
+
+Added English, French and Arabic interface settings for both editions, with RTL navigation and independent OCR languages. Both frontends include a keyboard skip link, clearer form boundaries, and reduced-motion and forced-color behavior. The guides share a bundled synthetic invoice and describe the distinct web and desktop workflows.
+
+Verified lint, both production builds, 25 frontend unit tests, 239 Python tests, keyboard and browser regression checks, and eight automated accessibility states. The Linux freeze, portable archive checksum, backup/restore and frozen locale persistence passed. The Cloud sandbox prevented verification of the packaged Electron window. See the [Phase 5 and 6 results](ux-phases-5-6/RESULTS.md).

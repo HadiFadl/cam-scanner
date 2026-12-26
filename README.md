@@ -43,6 +43,8 @@ The browser edition has its own processing pipeline. It checks contrast along pr
 
 This development alpha has been tested in Playwright Chromium, Firefox and WebKit. Use synthetic inputs while evaluating it. See [build instructions](docs/WEB_DEVELOPMENT.md), [browser privacy](docs/WEB_PRIVACY.md), [storage and backups](docs/WEB_STORAGE.md) and [limitations](docs/WEB_LIMITATIONS.md). The localhost editor described below remains the separate Python-powered application.
 
+Both editions offer English, French and Arabic interfaces independently of recognition language. Use **How it works** on the web or **Help** on desktop to download a synthetic invoice and practice the scan workflow. See the [user guide](docs/USER_GUIDE.md).
+
 ## Desktop builds
 
 The [unsigned Windows RC9 prerelease](https://github.com/HadiFadl/cam-scanner/releases/tag/v1.0.0-rc.9) bundles the editor, processing engine, Tesseract and all three OCR languages plus orientation detection. [Compare the web and desktop editions](https://hadifadl.github.io/cam-scanner/#/editions). The Windows package requires no runtime model downloads and passed installer checks on GitHub Actions. Clean offline Windows 11 installation and upgrades remain unverified.

@@ -44,3 +44,5 @@ The [Phase 1 verification](ux-phase-1/RESULTS.md) covers the shared theme, navig
 ### Phases 2 and 3 preservation review
 
 [Editor, recognition and export verification](ux-phases-2-3/RESULTS.md) covers page navigation, desktop comparisons and selected-page tools, web narrow-screen presentation, OCR language/scope/review, and both editions' export safeguards. Web output scope is announced after the format choice. Desktop resolution, profile, advanced layout and page selection remain available in the format-first dialog.
+
+[Phase 5 and 6 verification](ux-phases-5-6/RESULTS.md) covers the English, French and Arabic interfaces, including independent OCR language selection, keyboard access and the shared synthetic example. The guide fits the offline desktop packaging workflow.

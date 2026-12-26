@@ -10,9 +10,15 @@
 8. Wait for Saved and inspect the result. In Export, choose the format first, then export all pages or limit the scope to the selection. Set the quality profile and resolution. Expand **Advanced layout and image options** for paper, margins, color and encoding. Native PDF content remains native unless rasterization was enabled. JPEG quality applies to lossy encoding. Multiple images download as ZIP. Read the warnings and download after validation. Review final files for clipping, small text and color accuracy.
 9. Settings controls import defaults, preview resolution, output profile, theme and worker count. Restart after changing concurrency. Clear unused previews to free space.
 
+## Interface language and sample workflow
+
+In web Settings, select English, French or Arabic under **Language**. In desktop Settings, change **Interface language** and save the settings. Changing the interface language leaves OCR language choices independent. Arabic reverses the reading order of navigation and controls while document images and crop coordinates retain their original orientation.
+
+Use **How it works** on the web or **Help** on desktop to download a synthetic invoice and practice cropping, recognition and searchable PDF export. The desktop guide is bundled with the app.
+
 ## Keyboard
 
-Use Ctrl (Cmd on macOS) with O to import, S to flush pending settings, E to export, Z to undo and Shift+Z to redo. Use left/right arrows for pages, +/− to zoom and Escape to cancel crop or close an idle dialog. Standard Tab and Enter work with controls. Slider changes within 320 ms share a history step. History covers the current page's settings during editing and resets when reloading or changing pages. Saved settings and order survive restarts. Deletion has no undo.
+Use Ctrl (Cmd on macOS) with O to import, S to flush pending settings, E to export, Z to undo and Shift+Z to redo. Use left/right arrows for pages, +/− to zoom and Escape to cancel crop or close an idle dialog. Standard Tab and Enter work with controls. The first keyboard link skips navigation and moves focus to the page content. Slider changes within 320 ms share a history step. History covers the current page's settings during editing and resets when reloading or changing pages. Saved settings and order survive restarts. Deletion has no undo.
 
 ## Text, search and batches
 

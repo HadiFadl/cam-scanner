@@ -477,10 +477,9 @@ async function keyboard(edition) {
     if (edition === "web") {
       await readyToImport(page, edition);
       await expect(importButton).toBeEnabled();
-      await importButton.focus();
     }
     const chooser = page.waitForEvent("filechooser");
-    await page.keyboard.press(edition === "web" ? "Enter" : "Control+o");
+    await importButton.press("Enter");
     await (await chooser).setFiles(files[0]);
     if (edition === "desktop") {
       await button(page.getByRole("dialog"), "Import files").press("Enter");
