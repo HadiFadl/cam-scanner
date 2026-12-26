@@ -31,6 +31,13 @@ import {
   type Doc,
   type Page,
 } from "./model";
+const recognitionLanguages: Record<string, string> = {
+  eng: "English",
+  ara: "العربية",
+  fra: "Français",
+  "eng+ara+fra": "English + العربية + Français",
+};
+
 function Preview({ page }: { page: Page }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -648,12 +655,13 @@ export function Workspace({ route, title }: { route: string; title: string }) {
                           value={lang}
                           onChange={(e) => language(e.target.value)}
                         >
-                          <option value="eng">English</option>
-                          <option value="ara">العربية</option>
-                          <option value="fra">Français</option>
-                          <option value="eng+ara+fra">
-                            English + العربية + Français
-                          </option>
+                          {Object.entries(recognitionLanguages).map(
+                            ([value, label]) => (
+                              <option key={value} value={value}>
+                                {label}
+                              </option>
+                            ),
+                          )}
                         </select>
                       </label>
                       <div
@@ -688,8 +696,9 @@ export function Workspace({ route, title }: { route: string; title: string }) {
                     >
                       <strong>Recognized text</strong>
                       <small>
-                        Page {i + 1} · {p.ocr.lang} · Confidence{" "}
-                        {p.ocr.confidence}%
+                        Page {i + 1} ·{" "}
+                        {recognitionLanguages[p.ocr.lang] ?? p.ocr.lang} ·
+                        Confidence {p.ocr.confidence}%
                       </small>
                       {!p.ocr.words.length && (
                         <p>

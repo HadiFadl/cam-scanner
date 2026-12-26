@@ -515,6 +515,26 @@ footer {
   gap: 12px;
   margin-top: 20px;
 }
+dialog[open]:has(.export-body) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+dialog:has(.export-body) > header,
+.export-actions {
+  flex-shrink: 0;
+}
+.export-body {
+  min-height: 0;
+  overflow-y: auto;
+  padding-inline: 3px;
+  margin-inline: -3px;
+}
+.export-actions {
+  margin-block-start: var(--space-3);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--line);
+}
 .export-options {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

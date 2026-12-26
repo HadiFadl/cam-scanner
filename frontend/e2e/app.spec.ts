@@ -129,8 +129,18 @@ async function download(p: Page, n = 1, capture = false) {
     await expect(trigger).toBeFocused();
   }
   await trigger.click();
-  if (capture) await shot(p, "export");
-  await button(p, "Export " + n + " page" + (n === 1 ? "" : "s")).click();
+  const submit = button(p, "Export " + n + " page" + (n === 1 ? "" : "s"));
+  if (capture) {
+    await shot(p, "export");
+    const [action, dialog] = await Promise.all([
+      submit.boundingBox(),
+      p.getByRole("dialog", { name: "Export document" }).boundingBox(),
+    ]);
+    expect(action!.y + action!.height).toBeLessThanOrEqual(
+      dialog!.y + dialog!.height,
+    );
+  }
+  await submit.click();
   const [file] = await Promise.all([
     p.waitForEvent("download"),
     p.getByText("Download", { exact: true }).click(),
@@ -163,6 +173,7 @@ test("A photograph", async ({ page: p }) => {
   await button(p, "Compare").click();
   await p.setViewportSize({ width: 1920, height: 1080 });
   await shot(p, "compare");
+  await p.setViewportSize({ width: 1024, height: 768 });
   await download(p, 1, true);
 });
 test("B scans", async ({ page: p }) => {

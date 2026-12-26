@@ -448,8 +448,12 @@ export function Recognition({
                 {result.raw || "No text extracted."}
               </div>
               <small>
-                {result.status} · {result.settings.languages} ·{" "}
-                {result.cached ? "Cached" : Math.round(result.ms) + " ms"}{" "}
+                {result.status} ·{" "}
+                {result.settings.languages
+                  .split("+")
+                  .map((language) => labels[language] ?? language)
+                  .join(" + ")}{" "}
+                · {result.cached ? "Cached" : Math.round(result.ms) + " ms"}{" "}
                 {result.confidence != null &&
                   " · " + result.confidence + "% mean confidence"}
               </small>

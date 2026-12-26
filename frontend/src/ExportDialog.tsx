@@ -139,226 +139,234 @@ export function ExportDialog({
         </div>
       ) : (
         <>
-          <fieldset disabled={busy}>
-            <fieldset className="export-options">
-              <legend>Choose a format</legend>
-              {formats.map(({ value, label, description }) => (
-                <label className="export-option" key={value}>
-                  <input
-                    type="radio"
-                    name="desktop-export-format"
-                    value={value}
-                    checked={choice === value}
-                    onChange={() => {
-                      choose(value);
-                      resetAcknowledgements();
-                    }}
-                  />
-                  <span>
-                    <strong>{label}</strong>
-                    <small>{description}</small>
-                  </span>
-                </label>
-              ))}
-            </fieldset>
-            <h3>Output settings</h3>
-            <label className="control">
-              Filename
-              <input
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                maxLength={100}
-              />
-            </label>
-            {!!selected.length && (
-              <Toggle
-                label={"Only selected pages (" + selected.length + ")"}
-                value={only}
-                onChange={(next) => {
-                  scope(next);
-                  resetAcknowledgements();
-                }}
-              />
-            )}
-            <p className="export-scope" role="status">
-              {pages.length} of {project.pages.length} pages in this export
-            </p>
-            {searchable && (
-              <fieldset className="export-recognition">
-                <legend>Text recognition</legend>
-                <p>
-                  Preserve existing text and add an invisible layer to eligible
-                  scans. Check recognition accuracy before sharing.
-                </p>
-                <Options value={recognition} set={setRecognition} />
-                <Toggle
-                  label="Use saved page languages and layouts"
-                  value={savedOcr}
-                  onChange={reuse}
-                />
-                <Toggle
-                  label="Include TXT in ZIP"
-                  value={includeText}
-                  onChange={bundle}
-                />
+          <div className="export-body">
+            <fieldset disabled={busy}>
+              <fieldset className="export-options">
+                <legend>Choose a format</legend>
+                {formats.map(({ value, label, description }) => (
+                  <label className="export-option" key={value}>
+                    <input
+                      type="radio"
+                      name="desktop-export-format"
+                      value={value}
+                      checked={choice === value}
+                      onChange={() => {
+                        choose(value);
+                        resetAcknowledgements();
+                      }}
+                    />
+                    <span>
+                      <strong>{label}</strong>
+                      <small>{description}</small>
+                    </span>
+                  </label>
+                ))}
               </fieldset>
-            )}
-            <Choice
-              label="Quality profile"
-              choices={profiles}
-              value={profile}
-              onChange={setProfile}
-            />
-            <Choice
-              label="Resolution"
-              choices={{
-                "": "From profile",
-                source: "Source",
-                150: "150 DPI",
-                200: "200 DPI",
-                300: "300 DPI",
-                400: "400 DPI",
-                600: "600 DPI",
-              }}
-              value={dpi}
-              onChange={resolution}
-            />
-            <details className="export-advanced">
-              <summary>Advanced layout and image options</summary>
+              <h3>Output settings</h3>
+              <label className="control">
+                Filename
+                <input
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  maxLength={100}
+                />
+              </label>
+              {!!selected.length && (
+                <Toggle
+                  label={"Only selected pages (" + selected.length + ")"}
+                  value={only}
+                  onChange={(next) => {
+                    scope(next);
+                    resetAcknowledgements();
+                  }}
+                />
+              )}
+              <p className="export-scope" role="status">
+                {pages.length} of {project.pages.length} pages in this export
+              </p>
+              {searchable && (
+                <fieldset className="export-recognition">
+                  <legend>Text recognition</legend>
+                  <p>
+                    Preserve existing text and add an invisible layer to
+                    eligible scans. Check recognition accuracy before sharing.
+                  </p>
+                  <Options value={recognition} set={setRecognition} />
+                  <Toggle
+                    label="Use saved page languages and layouts"
+                    value={savedOcr}
+                    onChange={reuse}
+                  />
+                  <Toggle
+                    label="Include TXT in ZIP"
+                    value={includeText}
+                    onChange={bundle}
+                  />
+                </fieldset>
+              )}
               <Choice
-                label="Color mode"
-                choices={{
-                  auto: "Automatic",
-                  rgb: "RGB",
-                  gray: "Grayscale",
-                  binary: "Black & white",
-                }}
-                value={color}
-                onChange={colorize}
+                label="Quality profile"
+                choices={profiles}
+                value={profile}
+                onChange={setProfile}
               />
-              {format === "pdf" && (
-                <>
-                  <Choice
-                    label="Image encoding"
-                    choices={{
-                      auto: "Automatic",
-                      jpeg: "JPEG",
-                      flate: "Lossless",
-                    }}
-                    value={encoding}
-                    onChange={encode}
-                  />
-                  <Choice
-                    label="Paper size"
-                    choices={{
-                      original: "Original",
-                      fit: "Fit content",
-                      auto: "Auto",
-                      A3: "A3",
-                      A4: "A4",
-                      A5: "A5",
-                      letter: "US Letter",
-                      legal: "US Legal",
-                      custom: "Custom",
-                    }}
-                    value={paper}
-                    onChange={size}
-                  />
-                  {paper === "custom" &&
-                    custom.map((v, i) => (
-                      <label className="control" key={i}>
-                        {i ? "Height" : "Width"} (mm)
-                        <input
-                          type="number"
-                          min="1"
-                          value={v}
-                          onChange={(e) =>
-                            setCustom(
-                              custom.map((x, j) =>
-                                i === j ? +e.target.value : x,
-                              ),
-                            )
-                          }
-                        />
-                      </label>
-                    ))}
-                  <Choice
-                    label="Orientation"
-                    choices={{
-                      auto: "Automatic",
-                      portrait: "Portrait",
-                      landscape: "Landscape",
-                    }}
-                    value={orientation}
-                    onChange={rotate}
-                  />
+              <Choice
+                label="Resolution"
+                choices={{
+                  "": "From profile",
+                  source: "Source",
+                  150: "150 DPI",
+                  200: "200 DPI",
+                  300: "300 DPI",
+                  400: "400 DPI",
+                  600: "600 DPI",
+                }}
+                value={dpi}
+                onChange={resolution}
+              />
+              <details className="export-advanced">
+                <summary>Advanced layout and image options</summary>
+                <Choice
+                  label="Color mode"
+                  choices={{
+                    auto: "Automatic",
+                    rgb: "RGB",
+                    gray: "Grayscale",
+                    binary: "Black & white",
+                  }}
+                  value={color}
+                  onChange={colorize}
+                />
+                {format === "pdf" && (
+                  <>
+                    <Choice
+                      label="Image encoding"
+                      choices={{
+                        auto: "Automatic",
+                        jpeg: "JPEG",
+                        flate: "Lossless",
+                      }}
+                      value={encoding}
+                      onChange={encode}
+                    />
+                    <Choice
+                      label="Paper size"
+                      choices={{
+                        original: "Original",
+                        fit: "Fit content",
+                        auto: "Auto",
+                        A3: "A3",
+                        A4: "A4",
+                        A5: "A5",
+                        letter: "US Letter",
+                        legal: "US Legal",
+                        custom: "Custom",
+                      }}
+                      value={paper}
+                      onChange={size}
+                    />
+                    {paper === "custom" &&
+                      custom.map((v, i) => (
+                        <label className="control" key={i}>
+                          {i ? "Height" : "Width"} (mm)
+                          <input
+                            type="number"
+                            min="1"
+                            value={v}
+                            onChange={(e) =>
+                              setCustom(
+                                custom.map((x, j) =>
+                                  i === j ? +e.target.value : x,
+                                ),
+                              )
+                            }
+                          />
+                        </label>
+                      ))}
+                    <Choice
+                      label="Orientation"
+                      choices={{
+                        auto: "Automatic",
+                        portrait: "Portrait",
+                        landscape: "Landscape",
+                      }}
+                      value={orientation}
+                      onChange={rotate}
+                    />
+                    <label className="control">
+                      Margins (mm)
+                      <input
+                        type="number"
+                        min="0"
+                        value={margin}
+                        onChange={(e) => pad(+e.target.value)}
+                      />
+                    </label>
+                    <Toggle
+                      label="Remove personal metadata"
+                      value={strip}
+                      onChange={privacy}
+                    />
+                  </>
+                )}
+                {(format === "jpeg" ||
+                  (format === "pdf" && encoding !== "flate")) && (
                   <label className="control">
-                    Margins (mm)
+                    JPEG quality
                     <input
                       type="number"
-                      min="0"
-                      value={margin}
-                      onChange={(e) => pad(+e.target.value)}
+                      placeholder="From profile"
+                      min={1}
+                      max={100}
+                      value={quality}
+                      onChange={(e) => jpeg(e.target.value)}
                     />
                   </label>
+                )}
+              </details>
+              <div
+                className="notice"
+                role="group"
+                aria-label="Export safeguards"
+              >
+                <AlertTriangle />{" "}
+                {format === "pdf"
+                  ? "Digital content stays native unless rasterization is enabled on the page. PDF cropping hides content without redacting it."
+                  : "Images lose digital text and links. Multiple files download as ZIP."}
+                {profile === "minimum" && (
+                  <p>Small text may lose readability.</p>
+                )}
+                {risks && (
                   <Toggle
-                    label="Remove personal metadata"
-                    value={strip}
-                    onChange={privacy}
+                    label="Accept signature invalidation"
+                    value={signed}
+                    onChange={sign}
                   />
-                </>
-              )}
-              {(format === "jpeg" ||
-                (format === "pdf" && encoding !== "flate")) && (
-                <label className="control">
-                  JPEG quality
-                  <input
-                    type="number"
-                    placeholder="From profile"
-                    min={1}
-                    max={100}
-                    value={quality}
-                    onChange={(e) => jpeg(e.target.value)}
+                )}
+                {interactive && (
+                  <Toggle
+                    label="Allow loss of forms, links and bookmarks"
+                    value={features}
+                    onChange={allow}
                   />
-                </label>
-              )}
-            </details>
-            <div className="notice" role="group" aria-label="Export safeguards">
-              <AlertTriangle />{" "}
-              {format === "pdf"
-                ? "Digital content stays native unless rasterization is enabled on the page. PDF cropping hides content without redacting it."
-                : "Images lose digital text and links. Multiple files download as ZIP."}
-              {profile === "minimum" && <p>Small text may lose readability.</p>}
-              {risks && (
-                <Toggle
-                  label="Accept signature invalidation"
-                  value={signed}
-                  onChange={sign}
-                />
-              )}
-              {interactive && (
-                <Toggle
-                  label="Allow loss of forms, links and bookmarks"
-                  value={features}
-                  onChange={allow}
-                />
-              )}
-              {hidden && (
-                <Toggle
-                  label="Allow loss of existing OCR"
-                  value={ocr}
-                  onChange={loss}
-                />
-              )}
-            </div>
-          </fieldset>
-          <Progress job={job} label="Preparing export" />
-          <ErrorBox
-            message={error}
-            clear={() => fail("")}
-            retry={job?.state === "failed" ? () => start(true) : undefined}
-          />
-          <footer>
+                )}
+                {hidden && (
+                  <Toggle
+                    label="Allow loss of existing OCR"
+                    value={ocr}
+                    onChange={loss}
+                  />
+                )}
+              </div>
+            </fieldset>
+            <Progress job={job} label="Preparing export" />
+            <ErrorBox
+              message={error}
+              clear={() => fail("")}
+              retry={job?.state === "failed" ? () => start(true) : undefined}
+            />
+          </div>
+          <footer className="export-actions">
             <button onClick={close} disabled={busy}>
               Cancel
             </button>
