@@ -132,6 +132,9 @@ async function download(p: Page, n = 1, capture = false) {
   const submit = button(p, "Export " + n + " page" + (n === 1 ? "" : "s"));
   if (capture) {
     await shot(p, "export");
+    await expect(
+      p.getByRole("group", { name: "Export safeguards" }),
+    ).toBeInViewport();
     const [action, dialog] = await Promise.all([
       submit.boundingBox(),
       p.getByRole("dialog", { name: "Export document" }).boundingBox(),

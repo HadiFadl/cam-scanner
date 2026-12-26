@@ -184,6 +184,40 @@ export function ExportDialog({
               <p className="export-scope" role="status">
                 {pages.length} of {project.pages.length} pages in this export
               </p>
+              <div
+                className="notice"
+                role="group"
+                aria-label="Export safeguards"
+              >
+                <AlertTriangle />{" "}
+                {format === "pdf"
+                  ? "Digital content stays native unless rasterization is enabled on the page. PDF cropping hides content without redacting it."
+                  : "Images lose digital text and links. Multiple files download as ZIP."}
+                {profile === "minimum" && (
+                  <p>Small text may lose readability.</p>
+                )}
+                {risks && (
+                  <Toggle
+                    label="Accept signature invalidation"
+                    value={signed}
+                    onChange={sign}
+                  />
+                )}
+                {interactive && (
+                  <Toggle
+                    label="Allow loss of forms, links and bookmarks"
+                    value={features}
+                    onChange={allow}
+                  />
+                )}
+                {hidden && (
+                  <Toggle
+                    label="Allow loss of existing OCR"
+                    value={ocr}
+                    onChange={loss}
+                  />
+                )}
+              </div>
               {searchable && (
                 <fieldset className="export-recognition">
                   <legend>Text recognition</legend>
@@ -324,40 +358,6 @@ export function ExportDialog({
                   </label>
                 )}
               </details>
-              <div
-                className="notice"
-                role="group"
-                aria-label="Export safeguards"
-              >
-                <AlertTriangle />{" "}
-                {format === "pdf"
-                  ? "Digital content stays native unless rasterization is enabled on the page. PDF cropping hides content without redacting it."
-                  : "Images lose digital text and links. Multiple files download as ZIP."}
-                {profile === "minimum" && (
-                  <p>Small text may lose readability.</p>
-                )}
-                {risks && (
-                  <Toggle
-                    label="Accept signature invalidation"
-                    value={signed}
-                    onChange={sign}
-                  />
-                )}
-                {interactive && (
-                  <Toggle
-                    label="Allow loss of forms, links and bookmarks"
-                    value={features}
-                    onChange={allow}
-                  />
-                )}
-                {hidden && (
-                  <Toggle
-                    label="Allow loss of existing OCR"
-                    value={ocr}
-                    onChange={loss}
-                  />
-                )}
-              </div>
             </fieldset>
             <Progress job={job} label="Preparing export" />
             <ErrorBox
