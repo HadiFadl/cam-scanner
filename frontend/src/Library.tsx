@@ -4,13 +4,10 @@ import {
   UploadCloud,
   Search,
   ArrowDownWideNarrow,
-  Settings2,
   Pencil,
   Trash2,
   FolderOpen,
-  ShieldCheck,
   Plus,
-  ArrowLeft,
   Files,
   HardDrive,
 } from "lucide-react";
@@ -23,16 +20,14 @@ import {
   presets,
   bytes,
 } from "./api";
-import { Brand, Choice, Toggle } from "./ui";
+import { Choice, ErrorBox, Modal, Toggle } from "./ui";
 
 export function Library({
-  name,
   refresh,
   choose,
   create,
   fail,
 }: {
-  name: string;
   refresh: number;
   choose: () => void;
   create: () => void;
@@ -66,76 +61,63 @@ export function Library({
       live = false;
     };
   }, [refresh, query, sort, version, offset, fail]);
-  async function change(item: Card, del = false) {
-    const value = del
-      ? confirm("Permanently delete “" + item.name + "” and all its files?")
-      : prompt("Rename document", item.name)?.trim();
-    if (value)
-      try {
-        await api(
-          "/documents/" + item.id,
-          del ? "DELETE" : "PATCH",
-          del ? undefined : { name: value },
-        );
-        update((v) => v + 1);
-      } catch (e) {
-        fail(String(e));
-      }
+  const [action, selectAction] = useState<{
+    item: Card;
+    delete: boolean;
+  } | null>(null);
+  const [draft, rename] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  function openAction(item: Card, remove = false) {
+    rename(item.name);
+    setError("");
+    selectAction({ item, delete: remove });
   }
+  async function change() {
+    if (!action || busy || (!action.delete && !draft.trim())) return;
+    setBusy(true);
+    setError("");
+    try {
+      await api(
+        "/documents/" + action.item.id,
+        action.delete ? "DELETE" : "PATCH",
+        action.delete ? undefined : { name: draft.trim() },
+      );
+      selectAction(null);
+      update((v) => v + 1);
+    } catch (e) {
+      setError(String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  const closeAction = () => selectAction(null);
   return (
     <>
-      <nav>
-        <div className="navinner">
-          <Brand name={name} />
-          <a className="navlink active" href="#/">
-            <FolderOpen />
-            Library
-          </a>
-          <a href="#/batches">Batches</a>
-          <span className="grow" />
-          <span className="private">
-            <ShieldCheck />
-            Local only
-          </span>
-          <a className="icon" href="#/settings" aria-label="Settings">
-            <Settings2 />
-          </a>
-        </div>
-      </nav>
       <main className="library">
         <div className="row heading">
           <div>
             <h1>Document library</h1>
             <p>Scan, enhance and organize your documents.</p>
           </div>
-          <button className="primary" onClick={create}>
+          <button className="outline" onClick={create}>
             <Plus />
             New document
           </button>
         </div>
         <Finder />
         <section className="drop" aria-label="Import files">
-          <div className="art" aria-hidden="true">
-            <div className="sheet back"></div>
-            <div className="sheet front">
-              <i />
-              <b />
-              <b />
-              <b />
-              <em>✓</em>
+          <div className="import-intro">
+            <UploadCloud aria-hidden="true" />
+            <div>
+              <h2>Start a new scan</h2>
+              <p>Drop files here to import.</p>
+              <small>JPEG, PNG or PDF · 50 MB per file</small>
             </div>
-            <div className="scanline" />
-            <i className="brackets" />
           </div>
-          <div>
-            <h2>Drop files here to scan</h2>
-            <p>
-              PDF, JPG or PNG <span>·</span> Up to 50 MB per file
-            </p>
-          </div>
-          <button onClick={choose} className="outline">
-            <UploadCloud />
-            Browse files
+          <button onClick={choose} className="primary">
+            <Files aria-hidden="true" />
+            Import files
           </button>
         </section>
         <section>
@@ -205,29 +187,31 @@ export function Library({
                     </div>
                     <div className="caption">
                       <strong>{item.name}</strong>
-                      <small>
-                        {item.indexed_count
-                          ? item.indexed_count + " indexed"
-                          : "Unindexed"}
-                      </small>
-                      <small>
-                        {new Date(item.modified * 1000).toLocaleString(
-                          undefined,
-                          { dateStyle: "medium", timeStyle: "short" },
-                        )}
-                      </small>
+                      <div className="card-meta">
+                        <small>
+                          {item.indexed_count
+                            ? item.indexed_count + " indexed"
+                            : "Unindexed"}
+                        </small>
+                        <small>
+                          {new Date(item.modified * 1000).toLocaleString(
+                            undefined,
+                            { dateStyle: "medium", timeStyle: "short" },
+                          )}
+                        </small>
+                      </div>
                     </div>
                   </a>
                   <footer>
                     <button
                       aria-label={"Rename " + item.name}
-                      onClick={() => change(item)}
+                      onClick={() => openAction(item)}
                     >
                       <Pencil />
                     </button>
                     <button
                       aria-label={"Delete " + item.name}
-                      onClick={() => change(item, true)}
+                      onClick={() => openAction(item, true)}
                     >
                       <Trash2 />
                     </button>
@@ -246,6 +230,52 @@ export function Library({
           </div>
         </section>
       </main>
+      {action && (
+        <Modal
+          title={action.delete ? "Delete document?" : "Rename document"}
+          close={closeAction}
+          busy={busy}
+        >
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              void change();
+            }}
+          >
+            {action.delete ? (
+              <p>Permanently delete “{action.item.name}” and all its files?</p>
+            ) : (
+              <label className="control">
+                Document name
+                <input
+                  value={draft}
+                  onChange={(event) => rename(event.target.value)}
+                  maxLength={120}
+                  disabled={busy}
+                  data-dialog-focus
+                />
+              </label>
+            )}
+            <ErrorBox message={error} clear={() => setError("")} />
+            <footer className="dialog-actions">
+              <button
+                type="button"
+                disabled={busy}
+                data-dialog-focus={action.delete || undefined}
+                onClick={closeAction}
+              >
+                Cancel
+              </button>
+              <button
+                className={action.delete ? "danger" : "primary"}
+                disabled={busy || (!action.delete && !draft.trim())}
+              >
+                {action.delete ? "Delete document" : "Save name"}
+              </button>
+            </footer>
+          </form>
+        </Modal>
+      )}
     </>
   );
 }
@@ -269,9 +299,6 @@ export function Preferences({
   useEffect(load, [fail]);
   return (
     <main className="settings">
-      <a href="#/">
-        <ArrowLeft /> Library
-      </a>
       <h1>Settings</h1>
       <section className="box">
         <h2>Recognition defaults</h2>

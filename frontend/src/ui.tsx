@@ -1,5 +1,14 @@
-import { useEffect, useRef, type ReactNode } from "react";
-import { X, ScanLine, LoaderCircle, AlertCircle } from "lucide-react";
+import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
+import {
+  X,
+  ScanLine,
+  LoaderCircle,
+  AlertCircle,
+  FolderOpen,
+  Layers,
+  Settings2,
+  ShieldCheck,
+} from "lucide-react";
 import { api, type Job } from "./api";
 export function Brand({ name }: { name: string }) {
   return (
@@ -11,33 +20,89 @@ export function Brand({ name }: { name: string }) {
     </div>
   );
 }
+export function LibraryNav({ name, route }: { name: string; route: string }) {
+  return (
+    <nav className="library-nav" aria-label="Main navigation">
+      <div className="navinner">
+        <Brand name={name} />
+        <div className="navlinks">
+          <a
+            href="#/"
+            aria-current={
+              route !== "#/batches" && route !== "#/settings"
+                ? "page"
+                : undefined
+            }
+          >
+            <FolderOpen aria-hidden="true" /> Library
+          </a>
+          <a
+            href="#/batches"
+            aria-current={route === "#/batches" ? "page" : undefined}
+          >
+            <Layers aria-hidden="true" /> Batches
+          </a>
+          <a
+            href="#/settings"
+            aria-current={route === "#/settings" ? "page" : undefined}
+          >
+            <Settings2 aria-hidden="true" /> Settings
+          </a>
+        </div>
+        <span className="grow" />
+        <span className="private">
+          <ShieldCheck aria-hidden="true" /> Local only
+        </span>
+      </div>
+    </nav>
+  );
+}
 export function Modal({
   title,
   close,
   children,
+  busy = false,
 }: {
   title: string;
   close: () => void;
   children: ReactNode;
+  busy?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const el = ref.current!;
-    el.showModal();
-    return () => el.close();
+  const heading = useId();
+  useLayoutEffect(() => {
+    const dialog = ref.current!;
+    const opener = document.activeElement;
+    dialog.showModal();
+    dialog.querySelector<HTMLElement>("[data-dialog-focus]")?.focus();
+    return () => {
+      dialog.close();
+      // React can remove the dialog before native focus restoration completes.
+      queueMicrotask(() => {
+        if (
+          opener instanceof HTMLElement &&
+          opener.isConnected &&
+          document.activeElement === document.body &&
+          !document.querySelector("dialog[open]")
+        ) {
+          opener.focus({ preventScroll: true });
+        }
+      });
+    };
   }, []);
   return (
     <dialog
       ref={ref}
       onCancel={(e) => {
         e.preventDefault();
-        close();
+        if (!busy) close();
       }}
-      aria-label={title}
+      aria-labelledby={heading}
+      aria-busy={busy || undefined}
     >
       <header>
-        <h2>{title}</h2>
-        <button aria-label="Close" onClick={close}>
+        <h2 id={heading}>{title}</h2>
+        <button aria-label="Close" onClick={close} disabled={busy}>
           <X />
         </button>
       </header>

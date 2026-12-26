@@ -54,6 +54,7 @@ function App() {
     fr = lang === "fr";
   const title = ar ? "المكتبة" : fr ? "Bibliothèque" : "Library",
     settings = ar ? "الإعدادات" : fr ? "Paramètres" : "Settings";
+  const inLibrary = !route || route === "#/" || route === "#/library";
   return (
     <>
       <header>
@@ -63,14 +64,27 @@ function App() {
           </span>
           SmartScan
         </a>
-        <nav>
-          <a href="#/library">
+        <nav className="navlinks" aria-label="Main navigation">
+          <a href="#/library" aria-current={inLibrary ? "page" : undefined}>
             <Library size={18} />
             {title}
           </a>
-          <a href="#/editions">Compare editions</a>
-          <a href="#/how-it-works">How it works</a>
-          <a href="#/settings">
+          <a
+            href="#/editions"
+            aria-current={route === "#/editions" ? "page" : undefined}
+          >
+            Compare editions
+          </a>
+          <a
+            href="#/how-it-works"
+            aria-current={route === "#/how-it-works" ? "page" : undefined}
+          >
+            How it works
+          </a>
+          <a
+            href="#/settings"
+            aria-current={route === "#/settings" ? "page" : undefined}
+          >
             <Settings size={18} />
             {settings}
           </a>
@@ -164,7 +178,7 @@ function App() {
         ) : (
           <>
             <Workspace route={route} title={title} />
-            {(!route || route === "#/" || route === "#/library") && (
+            {inLibrary && (
               <aside className="edition-notice" aria-label="Desktop edition">
                 <span className="edition-notice-icon">
                   <Monitor size={22} aria-hidden="true" />

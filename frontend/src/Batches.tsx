@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, Layers, Download, Plus, FolderUp } from "lucide-react";
+import { Layers, Download, Plus, FolderUp } from "lucide-react";
 import {
   api,
   base,
@@ -344,9 +344,6 @@ export function Batches() {
     <main className="library batch">
       <div className="row heading">
         <div>
-          <a href="#/">
-            <ArrowLeft /> Library
-          </a>
           <h1>Batch processing</h1>
         </div>
         <button
