@@ -21,7 +21,7 @@ The first local OCR runs exposed a setup problem. The repository kit had model f
 
 Keyboard import, named Export dialog entry, Escape dismissal and keyboard PDF download worked in both editions. The harness explicitly focused Export before opening the dialog and checked the active element immediately after dismissal. Both editions returned focus to the document body instead of Export. The harness returns a failing exit status for this case. See [keyboard observations](keyboard.json).
 
-**Open acceptance gate.** Dialog focus return is part of the acceptance protocol. Both failures are present at the pinned application baseline. Correcting them requires an application change outside this documentation-only phase unless the user approves an exception.
+**Accepted baseline exception.** Dialog focus return failed in both editions at the pinned application revision. The repository owner approved accepting this known failure for the Phase 0 merge, subject to CI passing. The defect remains open for separate application work.
 
 ## Timings
 

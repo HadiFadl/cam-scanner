@@ -34,6 +34,6 @@ At 360 CSS pixels the web ribbon uses a flat tab, the navigation wraps to a seco
 
 The runtime walkthrough and automated regressions are complementary. The screenshot sequence exposes control placement and state transitions. The regression suite checks result integrity, persistence, recognized text, search, recovery and batch behavior. The small OCR fixtures do not make a claim about full-page throughput or real-world recognition accuracy.
 
-### Open acceptance gate
+### Accepted baseline exception
 
 In both editions, keyboard activation opens and focuses the named Export dialog. Escape dismisses it, but focus moves to the document body instead of returning to Export. Keyboard import and PDF download otherwise completed. The [keyboard evidence](ux-phase-0/keyboard.json) records the active element for each edition. This is an existing behavior at the pinned baseline. Phase 0 keeps the application code intact.

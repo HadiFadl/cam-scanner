@@ -14,7 +14,7 @@ Use the pinned application revision in [UX_AUDIT.md](UX_AUDIT.md), a disposable 
 | Desktop advanced controls and batches | Desktop photo, vision, selected-page processing, partial failure, retry and cancellation tests. Source audit also records folder import, sliders, margins and batch history. |
 | Web camera and temporary session | Generated camera stream, denial fallback, track cleanup and session discard browser scenarios. |
 | Storage and offline | Web offline cache, quota failure, restart, IndexedDB fallback and restore scenarios. Desktop frozen-resource smoke and backup/restore/rollback tests. |
-| Keyboard, accessibility and localization | Keyboard import and PDF download passed in both editions. Both export dialogs had accessible names and took focus on entry. **Focus-return gate failed:** Escape closed the dialog and left focus on `BODY` in both editions. Crop keyboard handles and the Arabic RTL route passed. Screen-reader device certification remains separate. |
+| Keyboard, accessibility and localization | Keyboard import and PDF download passed in both editions. Both export dialogs had accessible names and took focus on entry. **Accepted baseline exception:** Escape closed the dialog and left focus on `BODY` in both editions. The focus-return check failed and the defect remains open. Crop keyboard handles and the Arabic RTL route passed. Screen-reader device certification remains separate. |
 | Responsive | Inspect the measured screenshot viewports and document scroll widths. The installed 700 × 731 Linux window has a 700 × 703 content viewport. |
 
 ## Baseline environment and protocol
