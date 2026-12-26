@@ -271,6 +271,13 @@ test("temporary session does not replace saved documents", async ({ page }) => {
     .getByRole("button", { name: "Discard temporary documents" })
     .click();
   await expect(page.getByText("eng.png", { exact: true })).toBeVisible();
+  await page.getByText("Settings", { exact: true }).click();
+  await page.getByLabel("Temporary session").check();
+  await page.getByText("Library", { exact: true }).click();
+  await page
+    .locator("input[multiple]")
+    .setInputFiles("../desktop/fixtures/ara.png");
+  await expect(page.locator(".preview canvas")).toBeVisible();
   await page.goto("./#/library");
   await page.reload();
   await expect(page.getByText("eng.png", { exact: true })).toBeVisible();
