@@ -729,3 +729,32 @@ for i in range(6): sample()[0].save(d/f'stress{i}.png')`);
   await expect(row).toContainText("6 / 6 complete", { timeout: 50000 });
   await shot(p, "vision-batch");
 });
+
+test("Desktop interface language persists and localizes the guide", async ({
+  page: p,
+}) => {
+  const original = (await (await p.request.get("/api/v1/settings")).json())
+    .values;
+  try {
+    await p.goto("/#/settings");
+    await p.getByLabel("Interface language").selectOption("ar");
+    await button(p, "Save settings").click();
+    await expect(p.locator("html")).toHaveAttribute("dir", "rtl");
+    await p.reload();
+    await expect(p.locator("html")).toHaveAttribute("lang", "ar");
+    await p.getByRole("link", { name: "مساعدة", exact: true }).click();
+    await expect(p.getByRole("heading", { name: "مسح مثال" })).toBeVisible();
+    const link = p.getByRole("link", { name: "الانتقال إلى المحتوى" });
+    await link.focus();
+    await link.press("Enter");
+    await expect(p.getByRole("main")).toBeFocused();
+    await expect(p.getByRole("img", { name: "مستند اصطناعي" })).toBeVisible();
+    const sample = p.getByRole("link", { name: "تنزيل صورة المثال" });
+    const response = await p.request.get(
+      new URL((await sample.getAttribute("href"))!, p.url()).href,
+    );
+    expect(response.ok()).toBe(true);
+  } finally {
+    await p.request.put("/api/v1/settings", { data: original });
+  }
+});

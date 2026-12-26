@@ -1,0 +1,2446 @@
+{
+  "· Confidence": {
+    "fr": "· Confiance",
+    "ar": "· الثقة"
+  },
+  "· Current page": {
+    "fr": "· Page actuelle",
+    "ar": "· الصفحة الحالية"
+  },
+  "· Validated": {
+    "fr": "· Validé",
+    "ar": "· تم التحقق"
+  },
+  "” and all its files?": {
+    "fr": " » et tous ses fichiers ?",
+    "ar": "» وجميع ملفاته نهائيًا؟"
+  },
+  "(mm)": {
+    "fr": "(mm)",
+    "ar": "(مم)"
+  },
+  "{count} of {total} pages in this export": {
+    "fr": "{count} pages sur {total} dans cet export",
+    "ar": "{count} من {total} صفحات في هذا التصدير"
+  },
+  "{count} page needs text recognition before searchable export.": {
+    "fr": "Reconnaissez le texte d’une page avant l’export avec recherche.",
+    "ar": "تحتاج صفحة واحدة إلى التعرّف على النص قبل التصدير القابل للبحث."
+  },
+  "{count} pages kept.": {
+    "fr": "Pages conservées : {count}.",
+    "ar": "الصفحات المحتفظ بها: {count}."
+  },
+  "{count} pages need text recognition before searchable export.": {
+    "fr": "Reconnaissez le texte de {count} pages avant l’export avec recherche.",
+    "ar": "الصفحات التي تحتاج إلى التعرّف قبل التصدير القابل للبحث: {count}."
+  },
+  "{text} · Confidence {score}%": {
+    "fr": "{text} · Confiance : {score} %",
+    "ar": "{text} · الثقة {score}٪"
+  },
+  "% score": {
+    "fr": "% de confiance",
+    "ar": "٪ ثقة"
+  },
+  "About SmartScan": {
+    "fr": "À propos de SmartScan",
+    "ar": "حول SmartScan"
+  },
+  "Accept signature invalidation": {
+    "fr": "Accepter l’invalidation des signatures",
+    "ar": "قبول إبطال التوقيعات"
+  },
+  "Actual preview size": {
+    "fr": "Taille réelle de l’aperçu",
+    "ar": "الحجم الفعلي للمعاينة"
+  },
+  "Add a text layer to eligible scans": {
+    "fr": "Ajouter une couche texte aux scans compatibles",
+    "ar": "إضافة طبقة نصية إلى الصفحات المؤهلة"
+  },
+  "Add pages": {
+    "fr": "Ajouter des pages",
+    "ar": "إضافة صفحات"
+  },
+  "Add your first page": {
+    "fr": "Ajoutez votre première page",
+    "ar": "أضف صفحتك الأولى"
+  },
+  "Adjust corners": {
+    "fr": "Ajuster les coins",
+    "ar": "ضبط الأركان"
+  },
+  "Adjust margins": {
+    "fr": "Ajuster les marges",
+    "ar": "ضبط الهوامش"
+  },
+  "Adjustable enhancement sliders": {
+    "fr": "Curseurs d’amélioration réglables",
+    "ar": "أشرطة تمرير لضبط التحسين"
+  },
+  "Adjustments": {
+    "fr": "Réglages",
+    "ar": "التعديلات"
+  },
+  "Advanced layout and image options": {
+    "fr": "Options avancées de mise en page et d’image",
+    "ar": "خيارات متقدمة للتخطيط والصورة"
+  },
+  "After": {
+    "fr": "Après",
+    "ar": "بعد"
+  },
+  "Align the current page to the first PDF page": {
+    "fr": "Aligner la page actuelle sur la première page PDF",
+    "ar": "محاذاة الصفحة الحالية مع صفحة PDF الأولى"
+  },
+  "All pages": {
+    "fr": "Toutes les pages",
+    "ar": "جميع الصفحات"
+  },
+  "All pages in one document": {
+    "fr": "Toutes les pages dans un document",
+    "ar": "جميع الصفحات في مستند واحد"
+  },
+  "All pages with a recognized text layer": {
+    "fr": "Toutes les pages avec une couche de texte reconnu",
+    "ar": "جميع الصفحات مع طبقة النص المتعرّف عليه"
+  },
+  "Allow loss of existing OCR": {
+    "fr": "Autoriser la perte du texte OCR existant",
+    "ar": "السماح بفقدان النص المتعرّف عليه مسبقًا"
+  },
+  "Allow loss of forms, links and bookmarks": {
+    "fr": "Autoriser la perte des formulaires, liens et signets",
+    "ar": "السماح بفقدان النماذج والروابط والإشارات المرجعية"
+  },
+  "Appearance and comparison": {
+    "fr": "Apparence et comparaison",
+    "ar": "المظهر والمقارنة"
+  },
+  "Apply crop": {
+    "fr": "Appliquer le recadrage",
+    "ar": "تطبيق القص"
+  },
+  "Apply to all": {
+    "fr": "Appliquer à toutes",
+    "ar": "تطبيق على الكل"
+  },
+  "Apply to selected (": {
+    "fr": "Appliquer à la sélection (",
+    "ar": "تطبيق على المحدد ("
+  },
+  "Arabic": {
+    "fr": "Arabe",
+    "ar": "العربية"
+  },
+  "As exported": {
+    "fr": "Tel qu’exporté",
+    "ar": "كما سيُصدَّر"
+  },
+  "Auto": {
+    "fr": "Auto",
+    "ar": "تلقائي"
+  },
+  "Auto capture": {
+    "fr": "Capture automatique",
+    "ar": "التقاط تلقائي"
+  },
+  "Auto deskew": {
+    "fr": "Redressement automatique",
+    "ar": "تصحيح الميل تلقائيًا"
+  },
+  "Auto Enhance": {
+    "fr": "Amélioration automatique",
+    "ar": "تحسين تلقائي"
+  },
+  "Auto Enhance page": {
+    "fr": "Améliorer automatiquement la page",
+    "ar": "تحسين الصفحة تلقائيًا"
+  },
+  "Auto Scan": {
+    "fr": "Numérisation automatique",
+    "ar": "مسح تلقائي"
+  },
+  "Auto Scan on import (edges and deskew)": {
+    "fr": "Numérisation automatique à l’import (contours et redressement)",
+    "ar": "مسح تلقائي عند الاستيراد (الحواف وتصحيح الميل)"
+  },
+  "Automatic": {
+    "fr": "Automatique",
+    "ar": "تلقائي"
+  },
+  "Automatic / columns": {
+    "fr": "Automatique / colonnes",
+    "ar": "تلقائي / أعمدة"
+  },
+  "Automatic page detection and cropping": {
+    "fr": "Détection et recadrage automatiques",
+    "ar": "اكتشاف الصفحات وقصها تلقائيًا"
+  },
+  "Automatic scan unavailable. Original kept.": {
+    "fr": "Numérisation automatique indisponible. Original conservé.",
+    "ar": "المسح التلقائي غير متاح. تم الاحتفاظ بالأصل."
+  },
+  "Back to library": {
+    "fr": "Retour à la bibliothèque",
+    "ar": "العودة إلى المكتبة"
+  },
+  "Back up and close": {
+    "fr": "Sauvegarder et fermer",
+    "ar": "نسخ احتياطي وإغلاق"
+  },
+  "Back up document": {
+    "fr": "Sauvegarder le document",
+    "ar": "نسخ المستند احتياطيًا"
+  },
+  "Back up library…": {
+    "fr": "Sauvegarder la bibliothèque…",
+    "ar": "نسخ المكتبة احتياطيًا…"
+  },
+  "Back up the entire unencrypted library?": {
+    "fr": "Sauvegarder toute la bibliothèque non chiffrée ?",
+    "ar": "هل تريد نسخ المكتبة غير المشفرة بالكامل؟"
+  },
+  "Backup and diagnostics": {
+    "fr": "Sauvegarde et diagnostics",
+    "ar": "النسخ الاحتياطي والتشخيص"
+  },
+  "Backup saved at": {
+    "fr": "Sauvegarde enregistrée dans",
+    "ar": "موقع حفظ النسخة الاحتياطية"
+  },
+  "Backup verified": {
+    "fr": "Sauvegarde vérifiée",
+    "ar": "تم التحقق من النسخة الاحتياطية"
+  },
+  "Balanced": {
+    "fr": "Équilibré",
+    "ar": "متوازن"
+  },
+  "Batch defaults": {
+    "fr": "Paramètres du lot",
+    "ar": "الإعدادات الافتراضية للدفعة"
+  },
+  "Batch export to ZIP": {
+    "fr": "Export par lots en ZIP",
+    "ar": "تصدير دفعة إلى ZIP"
+  },
+  "Batch history": {
+    "fr": "Historique des lots",
+    "ar": "سجل الدفعات"
+  },
+  "Batch processing": {
+    "fr": "Traitement par lots",
+    "ar": "معالجة الدفعات"
+  },
+  "Batch progress and retry": {
+    "fr": "Suivi et relance des lots",
+    "ar": "تقدّم الدفعات وإعادة المحاولة"
+  },
+  "Batches": {
+    "fr": "Lots",
+    "ar": "الدفعات"
+  },
+  "Before": {
+    "fr": "Avant",
+    "ar": "قبل"
+  },
+  "Before enhancement": {
+    "fr": "Avant amélioration",
+    "ar": "قبل التحسين"
+  },
+  "Binary conversion can discard color and faint details. Continue?": {
+    "fr": "La conversion binaire peut supprimer les couleurs et les détails pâles. Continuer ?",
+    "ar": "قد يزيل التحويل الثنائي الألوان والتفاصيل الباهتة. هل تريد المتابعة؟"
+  },
+  "Black & white": {
+    "fr": "Noir et blanc",
+    "ar": "أبيض وأسود"
+  },
+  "Black & White": {
+    "fr": "Noir et blanc",
+    "ar": "أبيض وأسود"
+  },
+  "Book Scan": {
+    "fr": "Numérisation de livre",
+    "ar": "مسح كتاب"
+  },
+  "Bottom left": {
+    "fr": "En bas à gauche",
+    "ar": "أسفل اليسار"
+  },
+  "Bottom left corner": {
+    "fr": "Coin inférieur gauche",
+    "ar": "الركن السفلي الأيسر"
+  },
+  "Bottom right": {
+    "fr": "En bas à droite",
+    "ar": "أسفل اليمين"
+  },
+  "Bottom right corner": {
+    "fr": "Coin inférieur droit",
+    "ar": "الركن السفلي الأيمن"
+  },
+  "Boundary": {
+    "fr": "Contour",
+    "ar": "الحدود"
+  },
+  "Boundary uncertain. Check each corner.": {
+    "fr": "Contours incertains. Vérifiez chaque coin.",
+    "ar": "الحدود غير مؤكدة. تحقق من كل ركن."
+  },
+  "Brightness": {
+    "fr": "Luminosité",
+    "ar": "السطوع"
+  },
+  "Camera": {
+    "fr": "Appareil photo",
+    "ar": "الكاميرا"
+  },
+  "Camera unavailable. Use the device camera or import a file.": {
+    "fr": "Appareil photo indisponible. Utilisez l’appareil photo du système ou importez un fichier.",
+    "ar": "الكاميرا غير متاحة. استخدم كاميرا الجهاز أو استورد ملفًا."
+  },
+  "Can't reach the local server. Check that it is running.": {
+    "fr": "Impossible de joindre le serveur local. Vérifiez qu’il est en cours d’exécution.",
+    "ar": "تعذّر الاتصال بالخادم المحلي. تحقق من أنه يعمل."
+  },
+  "Cancel": {
+    "fr": "Annuler",
+    "ar": "إلغاء"
+  },
+  "Cancel batch": {
+    "fr": "Annuler le lot",
+    "ar": "إلغاء الدفعة"
+  },
+  "Cancel batch?": {
+    "fr": "Annuler le lot ?",
+    "ar": "هل تريد إلغاء الدفعة؟"
+  },
+  "cancelled": {
+    "fr": "annulé",
+    "ar": "ملغى"
+  },
+  "Cancelled": {
+    "fr": "Annulé",
+    "ar": "ملغاة"
+  },
+  "Cannot check local provider.": {
+    "fr": "Impossible de vérifier le moteur local.",
+    "ar": "تعذّر التحقق من محرّك التعرّف المحلي."
+  },
+  "Cannot complete operation. Check file format, PDF password and browser storage space.": {
+    "fr": "Opération impossible. Vérifiez le format, le mot de passe PDF et l’espace de stockage du navigateur.",
+    "ar": "تعذّر إكمال العملية. تحقق من تنسيق الملف وكلمة مرور PDF ومساحة تخزين المتصفح."
+  },
+  "Cannot render this page.": {
+    "fr": "Impossible d’afficher cette page.",
+    "ar": "تعذّر عرض هذه الصفحة."
+  },
+  "Capture failed. Try again.": {
+    "fr": "Échec de la capture. Réessayez.",
+    "ar": "تعذّر الالتقاط. أعد المحاولة."
+  },
+  "Capture now": {
+    "fr": "Capturer maintenant",
+    "ar": "التقاط الآن"
+  },
+  "Capture pages": {
+    "fr": "Capturer des pages",
+    "ar": "التقاط صفحات"
+  },
+  "Capture storage limit reached. Import the pages already kept.": {
+    "fr": "Limite de stockage atteinte. Importez les pages conservées.",
+    "ar": "تم بلوغ حد التخزين. استورد الصفحات المحتفظ بها."
+  },
+  "Captured page preview": {
+    "fr": "Aperçu de la page capturée",
+    "ar": "معاينة الصفحة الملتقطة"
+  },
+  "Check focus or capture manually": {
+    "fr": "Vérifiez la mise au point ou capturez manuellement",
+    "ar": "تحقق من التركيز أو التقط الصفحة يدويًا"
+  },
+  "Check for glare": {
+    "fr": "Vérifiez les reflets",
+    "ar": "تحقق من الوهج"
+  },
+  "Check orientation and script": {
+    "fr": "Détecter l’orientation et l’écriture",
+    "ar": "اكتشاف الاتجاه ونظام الكتابة"
+  },
+  "Check small print after compression.": {
+    "fr": "Vérifiez les petits caractères après compression.",
+    "ar": "راجع الأحرف الصغيرة بعد الضغط."
+  },
+  "Checking Tesseract…": {
+    "fr": "Vérification de Tesseract…",
+    "ar": "جارٍ التحقق من Tesseract…"
+  },
+  "Choose a folder with supported documents. Select up to 100 files in total.": {
+    "fr": "Choisissez un dossier de documents compatibles. Sélectionnez 100 fichiers au maximum.",
+    "ar": "اختر مجلدًا يضم مستندات مدعومة. حدد ما يصل إلى 100 ملف إجمالًا."
+  },
+  "Choose a format": {
+    "fr": "Choisir un format",
+    "ar": "اختر تنسيقًا"
+  },
+  "Choose a new filename. The existing diagnostics report was kept.": {
+    "fr": "Choisissez un autre nom. Le rapport de diagnostic existant a été conservé.",
+    "ar": "اختر اسم ملف جديدًا. تم الاحتفاظ بتقرير التشخيص الموجود."
+  },
+  "Choose a private backup destination": {
+    "fr": "Choisir un emplacement privé pour la sauvegarde",
+    "ar": "اختر موقعًا خاصًا للنسخة الاحتياطية"
+  },
+  "Choose a trusted SmartScan backup": {
+    "fr": "Choisir une sauvegarde SmartScan de confiance",
+    "ar": "اختر نسخة SmartScan احتياطية موثوقة"
+  },
+  "Choose an edition": {
+    "fr": "Choisir une édition",
+    "ar": "اختيار إصدار"
+  },
+  "Choose English for text recognition on this sample, then verify the invoice number in the transcript.": {
+    "fr": "Choisissez l’anglais pour reconnaître le texte de cet exemple, puis vérifiez le numéro de facture dans la transcription.",
+    "ar": "اختر الإنجليزية للتعرّف على نص المثال، ثم تحقق من رقم الفاتورة في النص المستخرج."
+  },
+  "Choose files": {
+    "fr": "Choisir des fichiers",
+    "ar": "اختر ملفات"
+  },
+  "Choose files or drop them here": {
+    "fr": "Choisissez des fichiers ou déposez-les ici",
+    "ar": "اختر الملفات أو أسقطها هنا"
+  },
+  "Choose PDF profiles for every selected document to combine outputs.": {
+    "fr": "Choisissez un profil PDF pour chaque document sélectionné afin de fusionner les résultats.",
+    "ar": "اختر ملف إعداد PDF لكل مستند محدد لدمج المخرجات."
+  },
+  "Choose PDF, JPEG or PNG files up to 50 MB each.": {
+    "fr": "Choisissez des fichiers PDF, JPEG ou PNG de 50 Mo maximum chacun.",
+    "ar": "اختر ملفات PDF أو JPEG أو PNG بحجم لا يتجاوز 50 ميغابايت لكل ملف."
+  },
+  "Clear": {
+    "fr": "Effacer",
+    "ar": "مسح"
+  },
+  "Clear library": {
+    "fr": "Vider la bibliothèque",
+    "ar": "مسح المكتبة"
+  },
+  "Clear library?": {
+    "fr": "Vider la bibliothèque ?",
+    "ar": "هل تريد مسح المكتبة؟"
+  },
+  "Clear search": {
+    "fr": "Effacer la recherche",
+    "ar": "مسح البحث"
+  },
+  "Clear unused previews": {
+    "fr": "Effacer les aperçus inutilisés",
+    "ar": "مسح المعاينات غير المستخدمة"
+  },
+  "Close": {
+    "fr": "Fermer",
+    "ar": "إغلاق"
+  },
+  "Closing or reloading this tab discards its documents.": {
+    "fr": "Fermer ou recharger cet onglet efface ses documents.",
+    "ar": "يؤدي إغلاق علامة التبويب أو إعادة تحميلها إلى حذف مستنداتها."
+  },
+  "Color": {
+    "fr": "Couleur",
+    "ar": "ألوان"
+  },
+  "Color and fine detail checks on": {
+    "fr": "Contrôles des couleurs et des détails actifs",
+    "ar": "التحقق من الألوان والتفاصيل الدقيقة مفعّل"
+  },
+  "Color mode": {
+    "fr": "Mode couleur",
+    "ar": "وضع الألوان"
+  },
+  "Combine PDFs": {
+    "fr": "Fusionner les PDF",
+    "ar": "دمج ملفات PDF"
+  },
+  "Combined PDF": {
+    "fr": "PDF fusionné",
+    "ar": "PDF مدمج"
+  },
+  "Compact": {
+    "fr": "Compact",
+    "ar": "مدمج"
+  },
+  "Compact Searchable PDF": {
+    "fr": "PDF compact avec recherche",
+    "ar": "PDF مضغوط قابل للبحث"
+  },
+  "Compare": {
+    "fr": "Comparer",
+    "ar": "مقارنة"
+  },
+  "Compare editions": {
+    "fr": "Comparer les éditions",
+    "ar": "مقارنة الإصدارات"
+  },
+  "Compare the edited page with the original and check faint text before export.": {
+    "fr": "Comparez la page modifiée à l’original et vérifiez le texte pâle avant l’export.",
+    "ar": "قارن الصفحة المعدّلة بالأصل وافحص النص الباهت قبل التصدير."
+  },
+  "Comparison divider": {
+    "fr": "Séparateur de comparaison",
+    "ar": "فاصل المقارنة"
+  },
+  "Comparison mode": {
+    "fr": "Mode de comparaison",
+    "ar": "وضع المقارنة"
+  },
+  "complete": {
+    "fr": "terminés",
+    "ar": "مكتملة"
+  },
+  "completed": {
+    "fr": "terminé",
+    "ar": "مكتمل"
+  },
+  "Completed": {
+    "fr": "Terminé",
+    "ar": "مكتملة"
+  },
+  "Completed outputs are kept. You can retry unfinished documents later.": {
+    "fr": "Les résultats terminés sont conservés. Vous pourrez relancer les documents inachevés.",
+    "ar": "يُحتفظ بالمخرجات المكتملة. يمكنك إعادة محاولة المستندات غير المكتملة لاحقًا."
+  },
+  "Completed with errors": {
+    "fr": "Terminé avec des erreurs",
+    "ar": "مكتملة مع أخطاء"
+  },
+  "Compressed page images": {
+    "fr": "Images de page compressées",
+    "ar": "صور صفحات مضغوطة"
+  },
+  "Continue export": {
+    "fr": "Poursuivre l’export",
+    "ar": "متابعة التصدير"
+  },
+  "Contrast": {
+    "fr": "Contraste",
+    "ar": "التباين"
+  },
+  "Copied": {
+    "fr": "Copié",
+    "ar": "تم النسخ"
+  },
+  "Copy": {
+    "fr": "Copier",
+    "ar": "نسخ"
+  },
+  "Copy text": {
+    "fr": "Copier le texte",
+    "ar": "نسخ النص"
+  },
+  "Corner {number}": {
+    "fr": "Coin {number}",
+    "ar": "الركن {number}"
+  },
+  "Could not complete the operation. Check the location and permissions.": {
+    "fr": "Opération impossible. Vérifiez l’emplacement et les autorisations.",
+    "ar": "تعذّر إكمال العملية. تحقق من الموقع والأذونات."
+  },
+  "Could not create archive. Try fewer documents.": {
+    "fr": "Impossible de créer l’archive. Réessayez avec moins de documents.",
+    "ar": "تعذّر إنشاء الأرشيف. جرّب عددًا أقل من المستندات."
+  },
+  "Create empty": {
+    "fr": "Créer un document vide",
+    "ar": "إنشاء مستند فارغ"
+  },
+  "Crop": {
+    "fr": "Recadrer",
+    "ar": "قص"
+  },
+  "Crop & rotate": {
+    "fr": "Recadrer et pivoter",
+    "ar": "القص والتدوير"
+  },
+  "Crop review": {
+    "fr": "Vérification du recadrage",
+    "ar": "مراجعة القص"
+  },
+  "Crop visible page edges": {
+    "fr": "Recadrer les bords visibles",
+    "ar": "قص حواف الصفحة المرئية"
+  },
+  "CropBox hides content and cannot redact it.": {
+    "fr": "La zone de recadrage masque le contenu sans le caviarder.",
+    "ar": "تخفي منطقة القص المحتوى دون حجبه نهائيًا."
+  },
+  "CropBox hides content. It cannot redact it.": {
+    "fr": "La zone de recadrage masque le contenu sans le caviarder.",
+    "ar": "تخفي منطقة القص المحتوى دون حجبه نهائيًا."
+  },
+  "Current default": {
+    "fr": "Profil par défaut",
+    "ar": "ملف الإعداد الافتراضي"
+  },
+  "Current page": {
+    "fr": "Page actuelle",
+    "ar": "الصفحة الحالية"
+  },
+  "Current page as a compressed image": {
+    "fr": "Page actuelle en image compressée",
+    "ar": "الصفحة الحالية كصورة مضغوطة"
+  },
+  "Current page as a lossless image": {
+    "fr": "Page actuelle en image sans perte",
+    "ar": "الصفحة الحالية كصورة دون فقدان"
+  },
+  "Current page as a PDF": {
+    "fr": "Page actuelle en PDF",
+    "ar": "الصفحة الحالية بصيغة PDF"
+  },
+  "Current page recognition progress": {
+    "fr": "Progression de la reconnaissance de cette page",
+    "ar": "تقدّم التعرّف على الصفحة الحالية"
+  },
+  "Custom": {
+    "fr": "Personnalisé",
+    "ar": "مخصص"
+  },
+  "Dark mode": {
+    "fr": "Mode sombre",
+    "ar": "الوضع الداكن"
+  },
+  "Dark theme": {
+    "fr": "Thème sombre",
+    "ar": "السمة الداكنة"
+  },
+  "Default enhancement": {
+    "fr": "Amélioration par défaut",
+    "ar": "التحسين الافتراضي"
+  },
+  "Delete": {
+    "fr": "Supprimer",
+    "ar": "حذف"
+  },
+  "Delete {name}": {
+    "fr": "Supprimer {name}",
+    "ar": "حذف {name}"
+  },
+  "Delete document": {
+    "fr": "Supprimer le document",
+    "ar": "حذف المستند"
+  },
+  "Delete document?": {
+    "fr": "Supprimer le document ?",
+    "ar": "هل تريد حذف المستند؟"
+  },
+  "Delete page": {
+    "fr": "Supprimer la page",
+    "ar": "حذف الصفحة"
+  },
+  "Delete this profile?": {
+    "fr": "Supprimer ce profil ?",
+    "ar": "هل تريد حذف ملف الإعداد هذا؟"
+  },
+  "Deskew": {
+    "fr": "Redresser",
+    "ar": "تصحيح الميل"
+  },
+  "Desktop edition": {
+    "fr": "Édition de bureau",
+    "ar": "إصدار سطح المكتب"
+  },
+  "Detect & crop": {
+    "fr": "Détecter et recadrer",
+    "ar": "اكتشاف وقص"
+  },
+  "Detect edges": {
+    "fr": "Détecter les bords",
+    "ar": "اكتشاف الحواف"
+  },
+  "Device camera": {
+    "fr": "Appareil photo de l’appareil",
+    "ar": "كاميرا الجهاز"
+  },
+  "Diagnostics": {
+    "fr": "Diagnostics",
+    "ar": "التشخيص"
+  },
+  "Diagnostics and file verification": {
+    "fr": "Diagnostics et vérification des fichiers",
+    "ar": "التشخيص والتحقق من الملفات"
+  },
+  "Digital content stays native unless rasterization is enabled on the page. PDF cropping hides content without redacting it.": {
+    "fr": "Le contenu numérique reste natif tant que la pixellisation est désactivée. Le recadrage PDF masque le contenu sans le caviarder.",
+    "ar": "يبقى المحتوى الرقمي بصيغته الأصلية ما لم تُحوّل الصفحة إلى صورة. يخفي قص PDF المحتوى دون حجبه نهائيًا."
+  },
+  "Discard all temporary documents? Your saved library remains separate.": {
+    "fr": "Supprimer tous les documents temporaires ? La bibliothèque enregistrée reste séparée.",
+    "ar": "هل تريد حذف جميع المستندات المؤقتة؟ تظل مكتبتك المحفوظة منفصلة."
+  },
+  "Discard captured pages?": {
+    "fr": "Supprimer les pages capturées ?",
+    "ar": "هل تريد حذف الصفحات الملتقطة؟"
+  },
+  "Discard temporary documents": {
+    "fr": "Supprimer les documents temporaires",
+    "ar": "حذف المستندات المؤقتة"
+  },
+  "Dismiss error": {
+    "fr": "Fermer le message d’erreur",
+    "ar": "إغلاق رسالة الخطأ"
+  },
+  "Divider": {
+    "fr": "Séparateur",
+    "ar": "فاصل"
+  },
+  "Document capture limit reached.": {
+    "fr": "Limite de capture atteinte pour ce document.",
+    "ar": "تم بلوغ حد الالتقاط لهذا المستند."
+  },
+  "Document library": {
+    "fr": "Bibliothèque de documents",
+    "ar": "مكتبة المستندات"
+  },
+  "Document name": {
+    "fr": "Nom du document",
+    "ar": "اسم المستند"
+  },
+  "Document pages": {
+    "fr": "Pages du document",
+    "ar": "صفحات المستند"
+  },
+  "Document preview": {
+    "fr": "Aperçu du document",
+    "ar": "معاينة المستند"
+  },
+  "Document text search": {
+    "fr": "Recherche dans le texte des documents",
+    "ar": "البحث في نصوص المستندات"
+  },
+  "Document view": {
+    "fr": "Vue du document",
+    "ar": "عرض المستند"
+  },
+  "Documents ·": {
+    "fr": "Documents ·",
+    "ar": "المستندات ·"
+  },
+  "Documents completed": {
+    "fr": "Documents terminés",
+    "ar": "المستندات المكتملة"
+  },
+  "Download": {
+    "fr": "Télécharger",
+    "ar": "تنزيل"
+  },
+  "Download batch report": {
+    "fr": "Télécharger le rapport du lot",
+    "ar": "تنزيل تقرير الدفعة"
+  },
+  "Download sample image": {
+    "fr": "Télécharger l’image d’exemple",
+    "ar": "تنزيل صورة المثال"
+  },
+  "Download the desktop prerelease": {
+    "fr": "Télécharger la préversion de bureau",
+    "ar": "تنزيل النسخة التجريبية لسطح المكتب"
+  },
+  "Download ZIP": {
+    "fr": "Télécharger le ZIP",
+    "ar": "تنزيل ZIP"
+  },
+  "Downloads processing libraries and OCR packs. Browser storage can be evicted. Keep a separate backup.": {
+    "fr": "Télécharge les bibliothèques de traitement et les packs OCR. Le navigateur peut effacer le stockage. Conservez une sauvegarde séparée.",
+    "ar": "يُنزّل مكتبات المعالجة وحزم التعرّف على النص. قد يمسح المتصفح بيانات التخزين. احتفظ بنسخة احتياطية منفصلة."
+  },
+  "Drag handles or use arrow keys. Rotation follows cropping.": {
+    "fr": "Faites glisser les poignées ou utilisez les flèches. La rotation suit le recadrage.",
+    "ar": "اسحب المقابض أو استخدم مفاتيح الأسهم. يُطبّق التدوير بعد القص."
+  },
+  "Drag the handles or focus one and use the arrow keys.": {
+    "fr": "Faites glisser les poignées ou sélectionnez-en une et utilisez les flèches.",
+    "ar": "اسحب المقابض أو ركّز على أحدها واستخدم مفاتيح الأسهم."
+  },
+  "Drop files here or use your camera.": {
+    "fr": "Déposez des fichiers ici ou utilisez l’appareil photo.",
+    "ar": "أسقط الملفات هنا أو استخدم الكاميرا."
+  },
+  "Drop files here to import.": {
+    "fr": "Déposez ici les fichiers à importer.",
+    "ar": "أسقط الملفات هنا لاستيرادها."
+  },
+  "Drop to import": {
+    "fr": "Déposer pour importer",
+    "ar": "أسقط للاستيراد"
+  },
+  "Duplicate": {
+    "fr": "Dupliquer",
+    "ar": "تكرار"
+  },
+  "Duplicate page": {
+    "fr": "Dupliquer la page",
+    "ar": "تكرار الصفحة"
+  },
+  "Edit page": {
+    "fr": "Modifier la page",
+    "ar": "تحرير الصفحة"
+  },
+  "Edited": {
+    "fr": "Modifié",
+    "ar": "معدّل"
+  },
+  "Edited PDF pages become images and lose selectable text and vectors.": {
+    "fr": "Les pages PDF modifiées deviennent des images et perdent le texte sélectionnable et les vecteurs.",
+    "ar": "تتحوّل صفحات PDF المعدّلة إلى صور وتفقد النص القابل للتحديد والرسومات المتجهة."
+  },
+  "Editing tools": {
+    "fr": "Outils de modification",
+    "ar": "أدوات التحرير"
+  },
+  "End session": {
+    "fr": "Terminer la session",
+    "ar": "إنهاء الجلسة"
+  },
+  "End temporary session?": {
+    "fr": "Terminer la session temporaire ?",
+    "ar": "هل تريد إنهاء الجلسة المؤقتة؟"
+  },
+  "English": {
+    "fr": "Anglais",
+    "ar": "الإنجليزية"
+  },
+  "English + Arabic + French": {
+    "fr": "Anglais + arabe + français",
+    "ar": "الإنجليزية + العربية + الفرنسية"
+  },
+  "English, Arabic and French OCR": {
+    "fr": "OCR en anglais, arabe et français",
+    "ar": "التعرّف على النص الإنجليزي والعربي والفرنسي"
+  },
+  "Enhance": {
+    "fr": "Améliorer",
+    "ar": "تحسين"
+  },
+  "Enhanced": {
+    "fr": "Amélioré",
+    "ar": "محسّن"
+  },
+  "Enhancement": {
+    "fr": "Amélioration",
+    "ar": "التحسين"
+  },
+  "Even out the lighting": {
+    "fr": "Uniformiser l’éclairage",
+    "ar": "توحيد الإضاءة"
+  },
+  "export": {
+    "fr": "Export",
+    "ar": "تصدير"
+  },
+  "Export": {
+    "fr": "Exporter",
+    "ar": "تصدير"
+  },
+  "Export {count} page": {
+    "fr": "Exporter {count} page",
+    "ar": "تصدير صفحة واحدة"
+  },
+  "Export {count} pages": {
+    "fr": "Exporter {count} pages",
+    "ar": "تصدير الصفحات ({count})"
+  },
+  "Export as searchable PDF and reopen the result to check the text.": {
+    "fr": "Exportez le document en PDF avec recherche et rouvrez-le pour vérifier le texte.",
+    "ar": "صدّر ملف PDF قابلًا للبحث وأعد فتحه للتحقق من النص."
+  },
+  "Export document": {
+    "fr": "Exporter le document",
+    "ar": "تصدير المستند"
+  },
+  "Export DPI": {
+    "fr": "Résolution d’export (ppp)",
+    "ar": "دقة التصدير (DPI)"
+  },
+  "Export profile": {
+    "fr": "Profil d’export",
+    "ar": "ملف إعداد التصدير"
+  },
+  "Export ready": {
+    "fr": "Export prêt",
+    "ar": "التصدير جاهز"
+  },
+  "Export report": {
+    "fr": "Exporter le rapport",
+    "ar": "تصدير التقرير"
+  },
+  "Export safeguards": {
+    "fr": "Protections d’export",
+    "ar": "ضمانات التصدير"
+  },
+  "Export warning": {
+    "fr": "Avertissement d’export",
+    "ar": "تحذير التصدير"
+  },
+  "Extract page": {
+    "fr": "Extraire une page",
+    "ar": "استخراج صفحة"
+  },
+  "failed": {
+    "fr": "en échec",
+    "ar": "فشل"
+  },
+  "Failed": {
+    "fr": "Échec",
+    "ar": "فاشلة"
+  },
+  "failed ·": {
+    "fr": "en échec ·",
+    "ar": "فاشلة ·"
+  },
+  "Feature": {
+    "fr": "Fonction",
+    "ar": "الميزة"
+  },
+  "Feature comparison": {
+    "fr": "Comparaison des fonctions",
+    "ar": "مقارنة الميزات"
+  },
+  "Filename": {
+    "fr": "Nom du fichier",
+    "ar": "اسم الملف"
+  },
+  "Files stay in this browser. Keep your originals and back up before clearing site data.": {
+    "fr": "Les fichiers restent dans ce navigateur. Conservez les originaux et sauvegardez avant d’effacer les données du site.",
+    "ar": "تبقى الملفات في هذا المتصفح. احتفظ بالأصول وأنشئ نسخة احتياطية قبل مسح بيانات الموقع."
+  },
+  "Find a document": {
+    "fr": "Trouver un document",
+    "ar": "العثور على مستند"
+  },
+  "Find the edges": {
+    "fr": "Trouver les bords",
+    "ar": "العثور على الحواف"
+  },
+  "Fine rotation": {
+    "fr": "Rotation fine",
+    "ar": "تدوير دقيق"
+  },
+  "Finish processing and wait for Saved. SmartScan closes to create and verify the backup. Keep the backup in a private location. Restart after the result.": {
+    "fr": "Terminez le traitement et attendez l’enregistrement. SmartScan se ferme pour créer et vérifier la sauvegarde. Conservez-la dans un emplacement privé. Redémarrez ensuite.",
+    "ar": "أنه المعالجة وانتظر تأكيد الحفظ. يغلق SmartScan لإنشاء النسخة الاحتياطية والتحقق منها. احتفظ بها في موقع خاص. أعد التشغيل بعد ظهور النتيجة."
+  },
+  "Finish processing and wait for Saved. SmartScan closes to verify and restore the backup. The previous library is retained. Restart after the result.": {
+    "fr": "Terminez le traitement et attendez l’enregistrement. SmartScan se ferme pour vérifier et restaurer la sauvegarde. La bibliothèque précédente est conservée. Redémarrez ensuite.",
+    "ar": "أنه المعالجة وانتظر تأكيد الحفظ. يغلق SmartScan للتحقق من النسخة الاحتياطية واستعادتها. تُحفظ المكتبة السابقة. أعد التشغيل بعد ظهور النتيجة."
+  },
+  "Fit all four edges inside the frame": {
+    "fr": "Placez les quatre bords dans le cadre",
+    "ar": "ضع الحواف الأربع داخل الإطار"
+  },
+  "Fit content": {
+    "fr": "Ajuster au contenu",
+    "ar": "ملاءمة المحتوى"
+  },
+  "Fit page": {
+    "fr": "Ajuster à la page",
+    "ar": "ملاءمة الصفحة"
+  },
+  "Fit to screen": {
+    "fr": "Ajuster à l’écran",
+    "ar": "ملاءمة الشاشة"
+  },
+  "Flatten and straighten": {
+    "fr": "Aplatir et redresser",
+    "ar": "تسطيح وتصحيح الميل"
+  },
+  "French": {
+    "fr": "Français",
+    "ar": "الفرنسية"
+  },
+  "From profile": {
+    "fr": "Selon le profil",
+    "ar": "حسب ملف الإعداد"
+  },
+  "Full image": {
+    "fr": "Image entière",
+    "ar": "الصورة كاملة"
+  },
+  "Full Offline · Release candidate. Unsigned builds require independent checksum verification.": {
+    "fr": "Hors ligne complet · Version candidate. Vérifiez la somme de contrôle des versions non signées.",
+    "ar": "إصدار كامل دون اتصال · نسخة مرشحة للإصدار. تحقّق من المجموع الاختباري للبنيات غير الموقّعة."
+  },
+  "Full offline Windows installer": {
+    "fr": "Programme d’installation Windows hors ligne complet",
+    "ar": "مثبّت Windows كامل دون اتصال"
+  },
+  "Gamma": {
+    "fr": "Gamma",
+    "ar": "غاما"
+  },
+  "Get advanced batch processing and more PDF export controls.": {
+    "fr": "Accédez au traitement par lots avancé et à davantage d’options d’export PDF.",
+    "ar": "استخدم المعالجة المتقدمة للدفعات وخيارات إضافية لتصدير PDF."
+  },
+  "Go to text recognition": {
+    "fr": "Ouvrir la reconnaissance de texte",
+    "ar": "الانتقال إلى التعرّف على النص"
+  },
+  "Grayscale": {
+    "fr": "Niveaux de gris",
+    "ar": "تدرّج رمادي"
+  },
+  "Help": {
+    "fr": "Aide",
+    "ar": "مساعدة"
+  },
+  "High": {
+    "fr": "Élevée",
+    "ar": "عالية"
+  },
+  "Hold steady": {
+    "fr": "Tenez l’appareil immobile",
+    "ar": "ثبّت الجهاز"
+  },
+  "How it works": {
+    "fr": "Fonctionnement",
+    "ar": "طريقة العمل"
+  },
+  "How SmartScan works": {
+    "fr": "Comment fonctionne SmartScan",
+    "ar": "كيف يعمل SmartScan"
+  },
+  "How the desktop engine differs": {
+    "fr": "Différences du moteur de bureau",
+    "ar": "كيف يختلف محرك سطح المكتب"
+  },
+  "I understand and want to continue": {
+    "fr": "J’ai compris et je veux continuer",
+    "ar": "أفهم التحذير وأريد المتابعة"
+  },
+  "Image": {
+    "fr": "Image",
+    "ar": "صورة"
+  },
+  "Image adjustments": {
+    "fr": "Réglages de l’image",
+    "ar": "ضبط الصورة"
+  },
+  "Image encoding": {
+    "fr": "Encodage de l’image",
+    "ar": "ترميز الصورة"
+  },
+  "Images lose digital text and links. Multiple files download as ZIP.": {
+    "fr": "Les images perdent le texte numérique et les liens. Les fichiers multiples sont téléchargés en ZIP.",
+    "ar": "تفقد الصور النص الرقمي والروابط. تُنزّل الملفات المتعددة في ملف ZIP."
+  },
+  "import": {
+    "fr": "Importation",
+    "ar": "استيراد"
+  },
+  "Import": {
+    "fr": "Importer",
+    "ar": "استيراد"
+  },
+  "Import {count} captured": {
+    "fr": "Importer {count} capture(s)",
+    "ar": "استيراد اللقطات ({count})"
+  },
+  "Import a file or take a photo to create your first document.": {
+    "fr": "Importez un fichier ou prenez une photo pour créer votre premier document.",
+    "ar": "استورد ملفًا أو التقط صورة لإنشاء مستندك الأول."
+  },
+  "Import a folder of PDFs and images": {
+    "fr": "Importer un dossier de PDF et d’images",
+    "ar": "استيراد مجلد يضم ملفات PDF وصورًا"
+  },
+  "Import batch files": {
+    "fr": "Importer les fichiers du lot",
+    "ar": "استيراد ملفات الدفعة"
+  },
+  "Import files": {
+    "fr": "Importer des fichiers",
+    "ar": "استيراد ملفات"
+  },
+  "Import files as separate documents": {
+    "fr": "Importer les fichiers comme documents distincts",
+    "ar": "استيراد الملفات كمستندات منفصلة"
+  },
+  "Import folder": {
+    "fr": "Importer un dossier",
+    "ar": "استيراد مجلد"
+  },
+  "Import options": {
+    "fr": "Options d’importation",
+    "ar": "خيارات الاستيراد"
+  },
+  "Import the sample, then inspect all four corners before applying a crop.": {
+    "fr": "Importez l’exemple, puis vérifiez les quatre coins avant de recadrer.",
+    "ar": "استورد المثال ثم افحص الأركان الأربعة قبل تطبيق القص."
+  },
+  "Import this synthetic image to practice cropping, text recognition and PDF export with no personal information.": {
+    "fr": "Importez cette image fictive pour tester le recadrage, la reconnaissance de texte et l’export PDF sans données personnelles.",
+    "ar": "استورد هذه الصورة الاصطناعية للتدرّب على القص والتعرّف على النص وتصدير PDF دون معلومات شخصية."
+  },
+  "Importing…": {
+    "fr": "Importation…",
+    "ar": "جارٍ الاستيراد…"
+  },
+  "Improve lighting": {
+    "fr": "Améliorez l’éclairage",
+    "ar": "حسّن الإضاءة"
+  },
+  "In the installed app, use SmartScan → Back up library or Restore library. Both actions close SmartScan. Finish processing and wait for Saved first.": {
+    "fr": "Dans l’application installée, utilisez SmartScan → Sauvegarder la bibliothèque ou Restaurer la bibliothèque. Ces opérations ferment SmartScan. Terminez les traitements et attendez l’enregistrement.",
+    "ar": "في التطبيق المثبّت، اختر SmartScan ← نسخ المكتبة احتياطيًا أو استعادة المكتبة. يغلق الإجراءان SmartScan. أنهِ المعالجة وانتظر تأكيد الحفظ أولًا."
+  },
+  "Include photos": {
+    "fr": "Inclure les photos",
+    "ar": "تضمين الصور"
+  },
+  "Include TXT in ZIP": {
+    "fr": "Inclure le TXT dans le ZIP",
+    "ar": "تضمين TXT في ZIP"
+  },
+  "Included": {
+    "fr": "Inclus",
+    "ar": "مضمّن"
+  },
+  "Install-free browser access": {
+    "fr": "Accès sans installation dans le navigateur",
+    "ar": "استخدام المتصفح دون تثبيت"
+  },
+  "Interface language": {
+    "fr": "Langue de l’interface",
+    "ar": "لغة الواجهة"
+  },
+  "interrupted": {
+    "fr": "interrompu",
+    "ar": "متوقف"
+  },
+  "Interrupted": {
+    "fr": "Interrompu",
+    "ar": "متوقفة"
+  },
+  "JPEG quality": {
+    "fr": "Qualité JPEG",
+    "ar": "جودة JPEG"
+  },
+  "JPEG, PNG or PDF · 50 MB per file": {
+    "fr": "JPEG, PNG ou PDF · 50 Mo par fichier",
+    "ar": "JPEG أو PNG أو PDF · 50 ميغابايت لكل ملف"
+  },
+  "JPEG, PNG, WebP or PDF · 50 MB per file": {
+    "fr": "JPEG, PNG, WebP ou PDF · 50 Mo par fichier",
+    "ar": "JPEG أو PNG أو WebP أو PDF · 50 ميغابايت لكل ملف"
+  },
+  "Keep colors": {
+    "fr": "Conserver les couleurs",
+    "ar": "الاحتفاظ بالألوان"
+  },
+  "Keep new documents in this tab only. Existing saved documents stay separate.": {
+    "fr": "Les nouveaux documents restent dans cet onglet. Les documents enregistrés restent séparés.",
+    "ar": "تبقى المستندات الجديدة في علامة التبويب هذه فقط. وتظل المستندات المحفوظة منفصلة."
+  },
+  "Keep page": {
+    "fr": "Garder la page",
+    "ar": "الاحتفاظ بالصفحة"
+  },
+  "Keep processing": {
+    "fr": "Continuer le traitement",
+    "ar": "متابعة المعالجة"
+  },
+  "Keep text and vectors with native edits. Rasterization discards text layers.": {
+    "fr": "Les modifications natives conservent le texte et les vecteurs. La pixellisation supprime les couches de texte.",
+    "ar": "تحافظ التعديلات الأصلية على النص والرسومات المتجهة. يزيل التحويل إلى صورة طبقات النص."
+  },
+  "Landscape": {
+    "fr": "Paysage",
+    "ar": "أفقي"
+  },
+  "Language": {
+    "fr": "Langue",
+    "ar": "اللغة"
+  },
+  "Last modified": {
+    "fr": "Dernière modification",
+    "ar": "آخر تعديل"
+  },
+  "Letterhead alignment creates a flattened PDF. Outer margins may be cropped. Review the copy before use.": {
+    "fr": "L’alignement de l’en-tête crée un PDF aplati. Les marges extérieures peuvent être rognées. Vérifiez la copie avant utilisation.",
+    "ar": "تُنشئ محاذاة الترويسة ملف PDF مسطّحًا. قد تُقصّ الهوامش الخارجية. راجع النسخة قبل استخدامها."
+  },
+  "Library": {
+    "fr": "Bibliothèque",
+    "ar": "المكتبة"
+  },
+  "Library backups": {
+    "fr": "Sauvegardes de la bibliothèque",
+    "ar": "نسخ احتياطية للمكتبة"
+  },
+  "Library location": {
+    "fr": "Emplacement de la bibliothèque",
+    "ar": "موقع المكتبة"
+  },
+  "Library restored": {
+    "fr": "Bibliothèque restaurée",
+    "ar": "تمت استعادة المكتبة"
+  },
+  "Live edges unavailable. Capture manually.": {
+    "fr": "Contours en direct indisponibles. Capturez manuellement.",
+    "ar": "لا تتوفر معاينة الحواف. التقط الصفحة يدويًا."
+  },
+  "Loading library…": {
+    "fr": "Chargement de la bibliothèque…",
+    "ar": "جارٍ تحميل المكتبة…"
+  },
+  "Local document processing": {
+    "fr": "Traitement local des documents",
+    "ar": "معالجة المستندات محليًا"
+  },
+  "Local only": {
+    "fr": "Local uniquement",
+    "ar": "محلي فقط"
+  },
+  "Local OpenCV · No AI model active": {
+    "fr": "OpenCV local · Aucun modèle d’IA actif",
+    "ar": "OpenCV محلي · لا يوجد نموذج ذكاء اصطناعي نشط"
+  },
+  "Lossless": {
+    "fr": "Sans perte",
+    "ar": "دون فقدان"
+  },
+  "Lossless page images": {
+    "fr": "Images de page sans perte",
+    "ar": "صور صفحات دون فقدان"
+  },
+  "Magic Color": {
+    "fr": "Couleurs améliorées",
+    "ar": "تحسين الألوان"
+  },
+  "Main navigation": {
+    "fr": "Navigation principale",
+    "ar": "التنقل الرئيسي"
+  },
+  "Make the PDF searchable": {
+    "fr": "Rendre le PDF interrogeable",
+    "ar": "جعل PDF قابلًا للبحث"
+  },
+  "Manage": {
+    "fr": "Gérer",
+    "ar": "إدارة"
+  },
+  "Manage page": {
+    "fr": "Gérer la page",
+    "ar": "إدارة الصفحة"
+  },
+  "Manage page {number}": {
+    "fr": "Gérer la page {number}",
+    "ar": "إدارة الصفحة {number}"
+  },
+  "Manage profiles": {
+    "fr": "Gérer les profils",
+    "ar": "إدارة ملفات الإعداد"
+  },
+  "Manual crop and perspective correction": {
+    "fr": "Recadrage manuel et correction de perspective",
+    "ar": "قص يدوي وتصحيح المنظور"
+  },
+  "Margins (mm)": {
+    "fr": "Marges (mm)",
+    "ar": "الهوامش (مم)"
+  },
+  "Match on page": {
+    "fr": "Résultat sur la page",
+    "ar": "تطابق في الصفحة"
+  },
+  "Match page 1 letterhead": {
+    "fr": "Aligner sur l’en-tête de la première page",
+    "ar": "مطابقة ترويسة الصفحة الأولى"
+  },
+  "Maximum": {
+    "fr": "Maximale",
+    "ar": "القصوى"
+  },
+  "Maximum trim": {
+    "fr": "Rognage maximal",
+    "ar": "الحد الأقصى للاقتطاع"
+  },
+  "Minimum": {
+    "fr": "Minimale",
+    "ar": "الدنيا"
+  },
+  "Move down": {
+    "fr": "Descendre",
+    "ar": "نقل إلى أسفل"
+  },
+  "Move earlier": {
+    "fr": "Déplacer vers le début",
+    "ar": "نقل إلى موضع أسبق"
+  },
+  "Move later": {
+    "fr": "Déplacer vers la fin",
+    "ar": "نقل إلى موضع لاحق"
+  },
+  "Move up": {
+    "fr": "Monter",
+    "ar": "نقل إلى أعلى"
+  },
+  "Name": {
+    "fr": "Nom",
+    "ar": "الاسم"
+  },
+  "Native PDF": {
+    "fr": "PDF natif",
+    "ar": "PDF أصلي"
+  },
+  "Natural Photo": {
+    "fr": "Photo naturelle",
+    "ar": "صورة طبيعية"
+  },
+  "Natural Photo protection is on. Paper whitening, automatic cropping and trimming are off.": {
+    "fr": "La protection photo est active. Le blanchiment, le recadrage automatique et le rognage sont désactivés.",
+    "ar": "حماية الصور الطبيعية مفعّلة. تبييض الورق والقصّ التلقائي واقتطاع الحواف معطّلة."
+  },
+  "New batch": {
+    "fr": "Nouveau lot",
+    "ar": "دفعة جديدة"
+  },
+  "New document": {
+    "fr": "Nouveau document",
+    "ar": "مستند جديد"
+  },
+  "New scan": {
+    "fr": "Nouvelle numérisation",
+    "ar": "مسح جديد"
+  },
+  "Next": {
+    "fr": "Suivant",
+    "ar": "التالي"
+  },
+  "Next page": {
+    "fr": "Page suivante",
+    "ar": "الصفحة التالية"
+  },
+  "No batches yet.": {
+    "fr": "Aucun lot pour le moment.",
+    "ar": "لا توجد دفعات بعد."
+  },
+  "No dewarping model installed. Check curved lines and flatten the page if needed.": {
+    "fr": "Aucun modèle de correction des courbures installé. Vérifiez les lignes courbes et aplatissez la page si nécessaire.",
+    "ar": "لا يوجد نموذج لتصحيح الانحناء. افحص الخطوط المنحنية وافرد الصفحة عند الحاجة."
+  },
+  "No documents yet": {
+    "fr": "Aucun document",
+    "ar": "لا توجد مستندات بعد"
+  },
+  "No matches in titles or indexed pages.": {
+    "fr": "Aucune correspondance dans les titres ou les pages indexées.",
+    "ar": "لا توجد نتائج مطابقة في العناوين أو الصفحات المفهرسة."
+  },
+  "No matching documents": {
+    "fr": "Aucun document correspondant",
+    "ar": "لا توجد مستندات مطابقة"
+  },
+  "No reliable boundary. Set the four corners manually.": {
+    "fr": "Aucun contour fiable. Placez les quatre coins manuellement.",
+    "ar": "لم يُكتشف محيط موثوق. اضبط الأركان الأربعة يدويًا."
+  },
+  "No text extracted.": {
+    "fr": "Aucun texte extrait.",
+    "ar": "لم يُستخرج نص."
+  },
+  "No words recognized. Check the image and recognition language.": {
+    "fr": "Aucun mot reconnu. Vérifiez l’image et la langue de reconnaissance.",
+    "ar": "لم يتم التعرّف على كلمات. تحقق من الصورة ولغة التعرّف."
+  },
+  "Noise reduction": {
+    "fr": "Réduction du bruit",
+    "ar": "تقليل الضوضاء"
+  },
+  "OCR language": {
+    "fr": "Langue de reconnaissance",
+    "ar": "لغة التعرّف على النص"
+  },
+  "OCR resolution": {
+    "fr": "Résolution OCR",
+    "ar": "دقة التعرّف"
+  },
+  "OCR word boxes": {
+    "fr": "Cadres des mots reconnus",
+    "ar": "مربعات الكلمات المتعرّف عليها"
+  },
+  "of": {
+    "fr": "sur",
+    "ar": "من"
+  },
+  "Official Document": {
+    "fr": "Document officiel",
+    "ar": "مستند رسمي"
+  },
+  "Official Document Preservation": {
+    "fr": "Préservation de document officiel",
+    "ar": "الحفاظ على مستند رسمي"
+  },
+  "Offline guide": {
+    "fr": "Guide hors ligne",
+    "ar": "دليل دون اتصال"
+  },
+  "Offline resources verified": {
+    "fr": "Ressources hors ligne vérifiées",
+    "ar": "تم التحقق من الموارد المتاحة دون اتصال"
+  },
+  "Offline setup failed. Check connection and free space, then retry.": {
+    "fr": "Échec de la préparation hors ligne. Vérifiez la connexion et l’espace disponible, puis réessayez.",
+    "ar": "تعذّر الإعداد للعمل دون اتصال. تحقق من الاتصال والمساحة المتاحة ثم أعد المحاولة."
+  },
+  "Offline use": {
+    "fr": "Utilisation hors ligne",
+    "ar": "العمل دون اتصال"
+  },
+  "One PDF per page in an archive": {
+    "fr": "Un PDF par page dans une archive",
+    "ar": "ملف PDF لكل صفحة في أرشيف"
+  },
+  "Only selected pages ({count})": {
+    "fr": "Pages sélectionnées uniquement ({count})",
+    "ar": "الصفحات المحددة فقط ({count})"
+  },
+  "Open web edition": {
+    "fr": "Ouvrir l’édition web",
+    "ar": "فتح إصدار الويب"
+  },
+  "Opening an authorized PDF stores an unencrypted working copy and previews on this device.": {
+    "fr": "Ouvrir un PDF autorisé enregistre une copie de travail non chiffrée et des aperçus sur cet appareil.",
+    "ar": "يؤدي فتح ملف PDF مصرح به إلى حفظ نسخة عمل غير مشفرة ومعاينات على هذا الجهاز."
+  },
+  "Opening library…": {
+    "fr": "Ouverture de la bibliothèque…",
+    "ar": "جارٍ فتح المكتبة…"
+  },
+  "Opening project…": {
+    "fr": "Ouverture du projet…",
+    "ar": "جارٍ فتح المشروع…"
+  },
+  "Operation failed. Check free space, permissions and backup integrity. Keep your original files.": {
+    "fr": "Échec de l’opération. Vérifiez l’espace disponible, les autorisations et l’intégrité de la sauvegarde. Conservez les fichiers d’origine.",
+    "ar": "فشلت العملية. تحقق من المساحة المتاحة والأذونات وسلامة النسخة الاحتياطية. احتفظ بالملفات الأصلية."
+  },
+  "Optical Scan": {
+    "fr": "Numérisation optique",
+    "ar": "مسح بصري"
+  },
+  "Optical Scan enhancement": {
+    "fr": "Amélioration par numérisation optique",
+    "ar": "تحسين بالمسح البصري"
+  },
+  "Optical Scan reduces uneven lighting while retaining saturated colors. Black & White uses a threshold that adapts to the brightness and variation around each pixel. Use View original to compare faint writing, stamps and signatures before exporting.": {
+    "fr": "La numérisation optique atténue l’éclairage inégal et conserve les couleurs saturées. Le noir et blanc adapte son seuil à la luminosité autour de chaque pixel. Affichez l’original pour comparer les écritures pâles, cachets et signatures avant l’export.",
+    "ar": "يخفف المسح البصري تفاوت الإضاءة مع الحفاظ على الألوان المشبعة. يكيّف الأبيض والأسود العتبة حسب السطوع والتباين حول كل بكسل. اعرض الأصل لمقارنة الكتابة الباهتة والأختام والتوقيعات قبل التصدير."
+  },
+  "Orientation": {
+    "fr": "Orientation",
+    "ar": "الاتجاه"
+  },
+  "Original": {
+    "fr": "Original",
+    "ar": "الأصل"
+  },
+  "Original source": {
+    "fr": "Source d’origine",
+    "ar": "المصدر الأصلي"
+  },
+  "Output format": {
+    "fr": "Format de sortie",
+    "ar": "تنسيق الإخراج"
+  },
+  "Output settings": {
+    "fr": "Paramètres de sortie",
+    "ar": "إعدادات الإخراج"
+  },
+  "Output: {count} pages": {
+    "fr": "Sortie : {count} pages",
+    "ar": "المخرجات: {count} صفحات"
+  },
+  "Output: 1 page": {
+    "fr": "Sortie : 1 page",
+    "ar": "المخرجات: صفحة واحدة"
+  },
+  "Output: all {count} pages": {
+    "fr": "Sortie : toutes les pages ({count})",
+    "ar": "المخرجات: جميع الصفحات ({count})"
+  },
+  "Output: current page": {
+    "fr": "Sortie : page actuelle",
+    "ar": "المخرجات: الصفحة الحالية"
+  },
+  "Outputs follow selection order. Review signed documents, forms and existing text individually. Unsupported conversions stop that item.": {
+    "fr": "Les résultats suivent l’ordre de sélection. Vérifiez séparément les documents signés, les formulaires et le texte existant. Une conversion non prise en charge arrête le document concerné.",
+    "ar": "تتبع المخرجات ترتيب التحديد. راجع المستندات الموقّعة والنماذج والنص الموجود كلًا على حدة. يؤدي التحويل غير المدعوم إلى إيقاف المستند المعني."
+  },
+  "Padding": {
+    "fr": "Marge intérieure",
+    "ar": "الحشو"
+  },
+  "page": {
+    "fr": "page",
+    "ar": "صفحة"
+  },
+  "Page": {
+    "fr": "Page",
+    "ar": "صفحة"
+  },
+  "Page {number}": {
+    "fr": "Page {number}",
+    "ar": "صفحة {number}"
+  },
+  "Page {number} of {total}": {
+    "fr": "Page {number} sur {total}",
+    "ar": "الصفحة {number} من {total}"
+  },
+  "Page adjustments": {
+    "fr": "Réglages de page",
+    "ar": "ضبط الصفحة"
+  },
+  "Page kept.": {
+    "fr": "Page conservée.",
+    "ar": "تم الاحتفاظ بالصفحة."
+  },
+  "Page margin trimming": {
+    "fr": "Rognage des marges",
+    "ar": "اقتطاع هوامش الصفحة"
+  },
+  "Page margins": {
+    "fr": "Marges de page",
+    "ar": "هوامش الصفحة"
+  },
+  "Page navigation": {
+    "fr": "Navigation entre les pages",
+    "ar": "التنقل بين الصفحات"
+  },
+  "Page preview": {
+    "fr": "Aperçu de la page",
+    "ar": "معاينة الصفحة"
+  },
+  "pages": {
+    "fr": "pages",
+    "ar": "صفحات"
+  },
+  "Pages": {
+    "fr": "Pages",
+    "ar": "الصفحات"
+  },
+  "pages ·": {
+    "fr": "pages ·",
+    "ar": "صفحات ·"
+  },
+  "Pages imported": {
+    "fr": "Pages importées",
+    "ar": "تم استيراد الصفحات"
+  },
+  "pages in this export": {
+    "fr": "pages dans cet export",
+    "ar": "صفحات في هذا التصدير"
+  },
+  "pages recognized": {
+    "fr": "pages reconnues",
+    "ar": "صفحات تم التعرّف عليها"
+  },
+  "Paper": {
+    "fr": "Papier",
+    "ar": "الورق"
+  },
+  "Paper size": {
+    "fr": "Format du papier",
+    "ar": "مقاس الورق"
+  },
+  "PDF export profiles and resolution controls": {
+    "fr": "Profils et réglages de résolution PDF",
+    "ar": "ملفات إعداد PDF وعناصر ضبط الدقة"
+  },
+  "PDF merge, split and extraction": {
+    "fr": "Fusion, séparation et extraction PDF",
+    "ar": "دمج ملفات PDF وتقسيمها واستخراج صفحاتها"
+  },
+  "PDF password": {
+    "fr": "Mot de passe du PDF",
+    "ar": "كلمة مرور PDF"
+  },
+  "Permanently delete “": {
+    "fr": "Supprimer définitivement « ",
+    "ar": "حذف «"
+  },
+  "Permanently delete “{name}” and all its files?": {
+    "fr": "Supprimer définitivement « {name} » et tous ses fichiers ?",
+    "ar": "هل تريد حذف «{name}» وجميع ملفاته نهائيًا؟"
+  },
+  "Permanently erase all SmartScan documents in this browser session? Back up important documents first. This cannot be undone.": {
+    "fr": "Effacer définitivement tous les documents SmartScan de cette session ? Sauvegardez d’abord les documents importants. Cette action est irréversible.",
+    "ar": "هل تريد حذف جميع مستندات SmartScan في جلسة المتصفح هذه نهائيًا؟ انسخ المستندات المهمة احتياطيًا أولًا. لا يمكن التراجع عن هذا الإجراء."
+  },
+  "Perspective corrected": {
+    "fr": "Perspective corrigée",
+    "ar": "تم تصحيح المنظور"
+  },
+  "Perspective correction maps the four selected corners to a rectangle. For fine rotation, the browser tests several angles and checks how closely dark pixels line up into text rows. It keeps the current angle when the improvement is too small.": {
+    "fr": "La correction de perspective ramène les quatre coins sélectionnés à un rectangle. Pour la rotation fine, le navigateur compare plusieurs angles et mesure l’alignement des pixels sombres sur les lignes de texte. Il conserve l’angle actuel si le gain est faible.",
+    "ar": "يحوّل تصحيح المنظور الأركان الأربعة المحددة إلى مستطيل. يختبر المتصفح عدة زوايا للتدوير الدقيق ويقيس انتظام البكسلات الداكنة في سطور النص. ويحتفظ بالزاوية الحالية إذا كان التحسن طفيفًا."
+  },
+  "Photo Enhance": {
+    "fr": "Amélioration photo",
+    "ar": "تحسين الصور"
+  },
+  "Photo Processing": {
+    "fr": "Traitement photo",
+    "ar": "معالجة الصور"
+  },
+  "Plain text": {
+    "fr": "Texte brut",
+    "ar": "نص عادي"
+  },
+  "Portrait": {
+    "fr": "Portrait",
+    "ar": "عمودي"
+  },
+  "Position the next page.": {
+    "fr": "Placez la page suivante.",
+    "ar": "ضع الصفحة التالية في الإطار."
+  },
+  "Position the page and capture again.": {
+    "fr": "Placez la page et reprenez la capture.",
+    "ar": "ضع الصفحة وأعد التقاطها."
+  },
+  "Prepare for offline use": {
+    "fr": "Préparer l’utilisation hors ligne",
+    "ar": "الإعداد للعمل دون اتصال"
+  },
+  "Prepare text": {
+    "fr": "Préparer le texte",
+    "ar": "إعداد النص"
+  },
+  "Preparing export": {
+    "fr": "Préparation de l’export",
+    "ar": "جارٍ إعداد التصدير"
+  },
+  "Preparing local resources…": {
+    "fr": "Préparation des ressources locales…",
+    "ar": "جارٍ إعداد الموارد المحلية…"
+  },
+  "Preserve colors": {
+    "fr": "Préserver les couleurs",
+    "ar": "الحفاظ على الألوان"
+  },
+  "Preserve eligible digital pages": {
+    "fr": "Conserver les pages numériques compatibles",
+    "ar": "الحفاظ على الصفحات الرقمية المؤهلة"
+  },
+  "Preserve existing text and add an invisible layer to eligible scans. Check recognition accuracy before sharing.": {
+    "fr": "Conservez le texte existant et ajoutez une couche invisible aux scans compatibles. Vérifiez la reconnaissance avant de partager.",
+    "ar": "احتفظ بالنص الموجود وأضف طبقة غير مرئية إلى الصفحات المؤهلة. تحقق من دقة التعرّف قبل المشاركة."
+  },
+  "Preview controls": {
+    "fr": "Commandes d’aperçu",
+    "ar": "عناصر التحكم في المعاينة"
+  },
+  "Preview only · export uses edits": {
+    "fr": "Aperçu uniquement · l’export reprend les modifications",
+    "ar": "للمعاينة فقط · يتضمن التصدير التعديلات"
+  },
+  "Preview resolution": {
+    "fr": "Résolution de l’aperçu",
+    "ar": "دقة المعاينة"
+  },
+  "Previous": {
+    "fr": "Précédent",
+    "ar": "السابق"
+  },
+  "Previous library retained at": {
+    "fr": "Bibliothèque précédente conservée dans",
+    "ar": "موقع المكتبة السابقة"
+  },
+  "Previous page": {
+    "fr": "Page précédente",
+    "ar": "الصفحة السابقة"
+  },
+  "Process saved settings": {
+    "fr": "Appliquer les réglages enregistrés",
+    "ar": "معالجة بالإعدادات المحفوظة"
+  },
+  "Processed preview": {
+    "fr": "Aperçu traité",
+    "ar": "معاينة المعالجة"
+  },
+  "Processing": {
+    "fr": "Traitement",
+    "ar": "جارٍ المعالجة"
+  },
+  "Processing details": {
+    "fr": "Détails du traitement",
+    "ar": "تفاصيل المعالجة"
+  },
+  "Processing profile": {
+    "fr": "Profil de traitement",
+    "ar": "ملف إعداد المعالجة"
+  },
+  "Profile": {
+    "fr": "Profil",
+    "ar": "ملف الإعداد"
+  },
+  "Profile for {name}": {
+    "fr": "Profil pour {name}",
+    "ar": "ملف إعداد {name}"
+  },
+  "Profile name": {
+    "fr": "Nom du profil",
+    "ar": "اسم ملف الإعداد"
+  },
+  "Progress temporarily unavailable. Reconnecting…": {
+    "fr": "Progression temporairement indisponible. Reconnexion…",
+    "ar": "التقدّم غير متاح مؤقتًا. جارٍ إعادة الاتصال…"
+  },
+  "Quality": {
+    "fr": "Qualité",
+    "ar": "الجودة"
+  },
+  "Quality and processing": {
+    "fr": "Qualité et traitement",
+    "ar": "الجودة والمعالجة"
+  },
+  "Quality profile": {
+    "fr": "Profil de qualité",
+    "ar": "ملف إعداد الجودة"
+  },
+  "queued": {
+    "fr": "en attente",
+    "ar": "في قائمة الانتظار"
+  },
+  "Rasterize page": {
+    "fr": "Pixelliser la page",
+    "ar": "تحويل الصفحة إلى صورة"
+  },
+  "Read the engine architecture": {
+    "fr": "Consulter l’architecture du moteur",
+    "ar": "قراءة بنية المحرك"
+  },
+  "Read the user guide": {
+    "fr": "Lire le guide d’utilisation",
+    "ar": "قراءة دليل المستخدم"
+  },
+  "Ready to capture": {
+    "fr": "Prêt pour la capture",
+    "ar": "جاهز للالتقاط"
+  },
+  "Ready to start": {
+    "fr": "Prêt à démarrer",
+    "ar": "جاهزة للبدء"
+  },
+  "Receipt Processing": {
+    "fr": "Traitement de reçu",
+    "ar": "معالجة إيصال"
+  },
+  "Receipt Scan": {
+    "fr": "Numérisation de reçu",
+    "ar": "مسح إيصال"
+  },
+  "Recent documents": {
+    "fr": "Documents récents",
+    "ar": "المستندات الأخيرة"
+  },
+  "recognition": {
+    "fr": "Reconnaissance",
+    "ar": "التعرّف"
+  },
+  "Recognition defaults": {
+    "fr": "Réglages de reconnaissance",
+    "ar": "الإعدادات الافتراضية للتعرّف"
+  },
+  "Recognition details": {
+    "fr": "Détails de la reconnaissance",
+    "ar": "تفاصيل التعرّف"
+  },
+  "Recognition languages": {
+    "fr": "Langues de reconnaissance",
+    "ar": "لغات التعرّف"
+  },
+  "Recognition review": {
+    "fr": "Vérification de la reconnaissance",
+    "ar": "مراجعة التعرّف"
+  },
+  "Recognition scope": {
+    "fr": "Périmètre de reconnaissance",
+    "ar": "نطاق التعرّف"
+  },
+  "Recognition settings": {
+    "fr": "Paramètres de reconnaissance",
+    "ar": "إعدادات التعرّف"
+  },
+  "Recognition setup": {
+    "fr": "Configuration de la reconnaissance",
+    "ar": "إعداد التعرّف"
+  },
+  "Recognition source": {
+    "fr": "Source de reconnaissance",
+    "ar": "مصدر التعرّف"
+  },
+  "Recognize all": {
+    "fr": "Reconnaître toutes les pages",
+    "ar": "التعرّف على جميع الصفحات"
+  },
+  "Recognize page": {
+    "fr": "Reconnaître la page",
+    "ar": "التعرّف على الصفحة"
+  },
+  "Recognize text": {
+    "fr": "Reconnaître le texte",
+    "ar": "التعرّف على النص"
+  },
+  "Recognized text": {
+    "fr": "Texte reconnu",
+    "ar": "النص المتعرّف عليه"
+  },
+  "Recognizing page {number} of {total}…": {
+    "fr": "Reconnaissance de la page {number} sur {total}…",
+    "ar": "جارٍ التعرّف على الصفحة {number} من {total}…"
+  },
+  "Recognizing text": {
+    "fr": "Reconnaissance du texte",
+    "ar": "جارٍ التعرّف على النص"
+  },
+  "Redo": {
+    "fr": "Rétablir",
+    "ar": "إعادة"
+  },
+  "remaining ·": {
+    "fr": "restants ·",
+    "ar": "متبقية ·"
+  },
+  "Remove": {
+    "fr": "Retirer",
+    "ar": "إزالة"
+  },
+  "Remove file": {
+    "fr": "Retirer le fichier",
+    "ar": "إزالة الملف"
+  },
+  "Remove indexed text": {
+    "fr": "Supprimer le texte indexé",
+    "ar": "إزالة النص المفهرس"
+  },
+  "Remove page": {
+    "fr": "Retirer la page",
+    "ar": "إزالة الصفحة"
+  },
+  "Remove page?": {
+    "fr": "Retirer la page ?",
+    "ar": "هل تريد إزالة الصفحة؟"
+  },
+  "Remove personal metadata": {
+    "fr": "Supprimer les métadonnées personnelles",
+    "ar": "إزالة البيانات الوصفية الشخصية"
+  },
+  "Remove this batch from history?": {
+    "fr": "Retirer ce lot de l’historique ?",
+    "ar": "هل تريد إزالة هذه الدفعة من السجل؟"
+  },
+  "Rename": {
+    "fr": "Renommer",
+    "ar": "إعادة تسمية"
+  },
+  "Rename {name}": {
+    "fr": "Renommer {name}",
+    "ar": "إعادة تسمية {name}"
+  },
+  "Rename document": {
+    "fr": "Renommer le document",
+    "ar": "إعادة تسمية المستند"
+  },
+  "Rendering page…": {
+    "fr": "Rendu de la page…",
+    "ar": "جارٍ عرض الصفحة…"
+  },
+  "Rendering…": {
+    "fr": "Rendu…",
+    "ar": "جارٍ العرض…"
+  },
+  "Reopen SmartScan to continue.": {
+    "fr": "Rouvrez SmartScan pour continuer.",
+    "ar": "أعد فتح SmartScan للمتابعة."
+  },
+  "Replace this page with pixels? Searchable text and vectors will be lost.": {
+    "fr": "Remplacer cette page par des pixels ? Le texte et les vecteurs seront perdus.",
+    "ar": "هل تريد تحويل الصفحة إلى صورة؟ سيُفقد النص القابل للبحث والرسومات المتجهة."
+  },
+  "Reset": {
+    "fr": "Réinitialiser",
+    "ar": "إعادة ضبط"
+  },
+  "Reset {name}": {
+    "fr": "Réinitialiser {name}",
+    "ar": "إعادة ضبط {name}"
+  },
+  "Reset crop": {
+    "fr": "Réinitialiser le recadrage",
+    "ar": "إعادة ضبط القص"
+  },
+  "Reset defaults": {
+    "fr": "Rétablir les réglages par défaut",
+    "ar": "استعادة الإعدادات الافتراضية"
+  },
+  "Reset enhancement": {
+    "fr": "Réinitialiser l’amélioration",
+    "ar": "إعادة ضبط التحسين"
+  },
+  "Reset page": {
+    "fr": "Réinitialiser la page",
+    "ar": "إعادة ضبط الصفحة"
+  },
+  "Resolution": {
+    "fr": "Résolution",
+    "ar": "الدقة"
+  },
+  "Restore and close": {
+    "fr": "Restaurer et fermer",
+    "ar": "استعادة وإغلاق"
+  },
+  "Restore backup as a new document": {
+    "fr": "Restaurer une sauvegarde comme nouveau document",
+    "ar": "استعادة النسخة الاحتياطية كمستند جديد"
+  },
+  "Restore full margins": {
+    "fr": "Rétablir les marges entières",
+    "ar": "استعادة الهوامش الكاملة"
+  },
+  "Restore library…": {
+    "fr": "Restaurer la bibliothèque…",
+    "ar": "استعادة المكتبة…"
+  },
+  "Restore original": {
+    "fr": "Rétablir l’original",
+    "ar": "استعادة الأصل"
+  },
+  "Restore this trusted local backup?": {
+    "fr": "Restaurer cette sauvegarde locale de confiance ?",
+    "ar": "هل تريد استعادة هذه النسخة الاحتياطية المحلية الموثوقة؟"
+  },
+  "Restored documents stay in this tab and are discarded when the session ends.": {
+    "fr": "Les documents restaurés restent dans cet onglet et sont supprimés à la fin de la session.",
+    "ar": "تبقى المستندات المستعادة في علامة التبويب هذه وتُحذف عند انتهاء الجلسة."
+  },
+  "Retake": {
+    "fr": "Reprendre",
+    "ar": "إعادة الالتقاط"
+  },
+  "Retry": {
+    "fr": "Réessayer",
+    "ar": "إعادة المحاولة"
+  },
+  "Retry unfinished": {
+    "fr": "Relancer les documents inachevés",
+    "ar": "إعادة محاولة غير المكتمل"
+  },
+  "Return to library": {
+    "fr": "Retourner à la bibliothèque",
+    "ar": "العودة إلى المكتبة"
+  },
+  "Review batch export": {
+    "fr": "Vérifier l’export par lots",
+    "ar": "مراجعة تصدير الدفعة"
+  },
+  "Review capture": {
+    "fr": "Vérifier la capture",
+    "ar": "مراجعة الالتقاط"
+  },
+  "Review crop": {
+    "fr": "Vérifier le recadrage",
+    "ar": "مراجعة القص"
+  },
+  "Review fine text and signatures before export. Black & White discards color.": {
+    "fr": "Vérifiez les petits caractères et les signatures avant l’export. Le noir et blanc supprime les couleurs.",
+    "ar": "راجع النص الدقيق والتوقيعات قبل التصدير. يزيل وضع الأبيض والأسود الألوان."
+  },
+  "Review page (": {
+    "fr": "Vérifier la page (",
+    "ar": "مراجعة الصفحة ("
+  },
+  "Review the detected edges.": {
+    "fr": "Vérifiez les contours détectés.",
+    "ar": "راجع الحواف المكتشفة."
+  },
+  "Review the page before keeping it.": {
+    "fr": "Vérifiez la page avant de la garder.",
+    "ar": "راجع الصفحة قبل الاحتفاظ بها."
+  },
+  "Rotate": {
+    "fr": "Pivoter",
+    "ar": "تدوير"
+  },
+  "Rotate left": {
+    "fr": "Pivoter à gauche",
+    "ar": "تدوير إلى اليسار"
+  },
+  "Rotate right": {
+    "fr": "Pivoter à droite",
+    "ar": "تدوير إلى اليمين"
+  },
+  "Route ·": {
+    "fr": "Méthode ·",
+    "ar": "الطريقة ·"
+  },
+  "Run recognition to index this page. Existing PDF text is read directly.": {
+    "fr": "Lancez la reconnaissance pour indexer cette page. Le texte PDF existant est lu directement.",
+    "ar": "شغّل التعرّف لفهرسة الصفحة. يُقرأ نص PDF الموجود مباشرةً."
+  },
+  "running": {
+    "fr": "en cours",
+    "ar": "قيد التنفيذ"
+  },
+  "Save": {
+    "fr": "Enregistrer",
+    "ar": "حفظ"
+  },
+  "Save as new": {
+    "fr": "Enregistrer comme nouveau profil",
+    "ar": "حفظ كملف إعداد جديد"
+  },
+  "Save changes": {
+    "fr": "Enregistrer les modifications",
+    "ar": "حفظ التغييرات"
+  },
+  "Save JSON": {
+    "fr": "Enregistrer en JSON",
+    "ar": "حفظ JSON"
+  },
+  "Save name": {
+    "fr": "Enregistrer le nom",
+    "ar": "حفظ الاسم"
+  },
+  "Save settings": {
+    "fr": "Enregistrer les paramètres",
+    "ar": "حفظ الإعدادات"
+  },
+  "Save TXT": {
+    "fr": "Enregistrer en TXT",
+    "ar": "حفظ TXT"
+  },
+  "Saved": {
+    "fr": "Enregistré",
+    "ar": "تم الحفظ"
+  },
+  "Saved batch processing profiles": {
+    "fr": "Profils de traitement par lots enregistrés",
+    "ar": "ملفات إعداد محفوظة لمعالجة الدفعات"
+  },
+  "Saved page settings": {
+    "fr": "Réglages de page enregistrés",
+    "ar": "إعدادات الصفحة المحفوظة"
+  },
+  "Saving…": {
+    "fr": "Enregistrement…",
+    "ar": "جارٍ الحفظ…"
+  },
+  "scan": {
+    "fr": "Numérisation",
+    "ar": "مسح"
+  },
+  "Scan a sample": {
+    "fr": "Numériser un exemple",
+    "ar": "مسح مثال"
+  },
+  "Scan and geometry": {
+    "fr": "Numérisation et géométrie",
+    "ar": "المسح والأبعاد"
+  },
+  "Scan quality": {
+    "fr": "Qualité de numérisation",
+    "ar": "جودة المسح"
+  },
+  "Scan, enhance and organize your documents.": {
+    "fr": "Numérisez, améliorez et organisez vos documents.",
+    "ar": "امسح مستنداتك وحسّنها ونظّمها."
+  },
+  "Scanning page {number} of {total}…": {
+    "fr": "Numérisation de la page {number} sur {total}…",
+    "ar": "جارٍ مسح الصفحة {number} من {total}…"
+  },
+  "Search": {
+    "fr": "Rechercher",
+    "ar": "بحث"
+  },
+  "Search documents": {
+    "fr": "Rechercher des documents",
+    "ar": "بحث عن مستندات"
+  },
+  "Search text": {
+    "fr": "Rechercher dans le texte",
+    "ar": "بحث في النص"
+  },
+  "Search unavailable": {
+    "fr": "Recherche indisponible",
+    "ar": "البحث غير متاح"
+  },
+  "Searchable (requires OCR)": {
+    "fr": "Avec recherche (OCR requis)",
+    "ar": "قابل للبحث (يتطلب التعرّف على النص)"
+  },
+  "Searchable export flattens PDF pages, replacing existing text and vectors. Choose PDF to preserve native content where possible.": {
+    "fr": "L’export avec recherche aplatit les pages PDF et remplace le texte et les vecteurs existants. Choisissez PDF pour conserver le contenu natif si possible.",
+    "ar": "يحوّل التصدير القابل للبحث صفحات PDF إلى صور ويستبدل النص والرسومات المتجهة الموجودة. اختر PDF للحفاظ على المحتوى الأصلي حيثما أمكن."
+  },
+  "Searchable Office Document": {
+    "fr": "Document bureautique avec recherche",
+    "ar": "مستند مكتبي قابل للبحث"
+  },
+  "Searchable PDF": {
+    "fr": "PDF avec recherche",
+    "ar": "PDF قابل للبحث"
+  },
+  "Searchable PDF export": {
+    "fr": "Export PDF avec recherche",
+    "ar": "تصدير PDF قابل للبحث"
+  },
+  "Searching…": {
+    "fr": "Recherche…",
+    "ar": "جارٍ البحث…"
+  },
+  "Select": {
+    "fr": "Sélectionner",
+    "ar": "تحديد"
+  },
+  "Select {name}": {
+    "fr": "Sélectionner {name}",
+    "ar": "تحديد {name}"
+  },
+  "Select all": {
+    "fr": "Tout sélectionner",
+    "ar": "تحديد الكل"
+  },
+  "Select page {number}": {
+    "fr": "Sélectionner la page {number}",
+    "ar": "تحديد الصفحة {number}"
+  },
+  "Select the text to copy manually.": {
+    "fr": "Sélectionnez le texte à copier manuellement.",
+    "ar": "حدد النص لنسخه يدويًا."
+  },
+  "selected as ZIP": {
+    "fr": "sélectionnés en ZIP",
+    "ar": "محددة كملف ZIP"
+  },
+  "Selected pages": {
+    "fr": "Pages sélectionnées",
+    "ar": "الصفحات المحددة"
+  },
+  "Session changed. Retry in the current library.": {
+    "fr": "La session a changé. Réessayez dans la bibliothèque actuelle.",
+    "ar": "تغيّرت الجلسة. أعد المحاولة في المكتبة الحالية."
+  },
+  "Set default": {
+    "fr": "Définir par défaut",
+    "ar": "تعيين كافتراضي"
+  },
+  "Settings": {
+    "fr": "Paramètres",
+    "ar": "الإعدادات"
+  },
+  "Settings saved": {
+    "fr": "Paramètres enregistrés",
+    "ar": "تم حفظ الإعدادات"
+  },
+  "Shadow removal": {
+    "fr": "Réduction des ombres",
+    "ar": "إزالة الظلال"
+  },
+  "Sharpness": {
+    "fr": "Netteté",
+    "ar": "الحدة"
+  },
+  "Side by side": {
+    "fr": "Côte à côte",
+    "ar": "جنبًا إلى جنب"
+  },
+  "Single column": {
+    "fr": "Une colonne",
+    "ar": "عمود واحد"
+  },
+  "Single line": {
+    "fr": "Une ligne",
+    "ar": "سطر واحد"
+  },
+  "Skip to content": {
+    "fr": "Aller au contenu",
+    "ar": "الانتقال إلى المحتوى"
+  },
+  "Small text may lose readability.": {
+    "fr": "Les petits caractères peuvent devenir difficiles à lire.",
+    "ar": "قد تصعب قراءة الأحرف الصغيرة."
+  },
+  "SmartScan turns photos and scanned pages into flat, readable documents and searchable PDFs. The browser processes your files on your device.": {
+    "fr": "SmartScan transforme les photos et les pages numérisées en documents lisibles et en PDF avec recherche. Le navigateur traite les fichiers sur votre appareil.",
+    "ar": "يحوّل SmartScan الصور والصفحات الممسوحة إلى مستندات مستقيمة ومقروءة وملفات PDF قابلة للبحث. يعالج المتصفح ملفاتك على جهازك."
+  },
+  "Some PDFs will be flattened, losing text and vectors. Continue?": {
+    "fr": "Certains PDF seront aplatis et perdront leur texte et leurs vecteurs. Continuer ?",
+    "ar": "ستُحوّل بعض ملفات PDF إلى صور وتفقد النص والرسومات المتجهة. هل تريد المتابعة؟"
+  },
+  "Sort documents": {
+    "fr": "Trier les documents",
+    "ar": "فرز المستندات"
+  },
+  "Source before rotation": {
+    "fr": "Source avant rotation",
+    "ar": "الأصل قبل التدوير"
+  },
+  "Sparse + orientation": {
+    "fr": "Texte dispersé et orientation",
+    "ar": "نص متفرق مع اكتشاف الاتجاه"
+  },
+  "Sparse text": {
+    "fr": "Texte dispersé",
+    "ar": "نص متفرق"
+  },
+  "Split ZIP": {
+    "fr": "ZIP de pages séparées",
+    "ar": "تقسيم إلى ZIP"
+  },
+  "Standard Document Scan": {
+    "fr": "Numérisation standard",
+    "ar": "مسح مستند قياسي"
+  },
+  "Star on GitHub": {
+    "fr": "Ajouter une étoile sur GitHub",
+    "ar": "أضف نجمة على GitHub"
+  },
+  "Start a new scan": {
+    "fr": "Commencer une numérisation",
+    "ar": "بدء مسح جديد"
+  },
+  "Start batch": {
+    "fr": "Démarrer le lot",
+    "ar": "بدء الدفعة"
+  },
+  "Start processing": {
+    "fr": "Démarrer le traitement",
+    "ar": "بدء المعالجة"
+  },
+  "Start with a photo, a camera capture, or an image-only PDF page. For photos, SmartScan looks for a four-sided page and samples contrast along the proposed edges before applying an automatic crop. If a corner is missing or the background blends into the paper, adjust the crop handles by hand.": {
+    "fr": "Commencez avec une photo, une capture ou une page PDF image. SmartScan recherche quatre côtés et mesure le contraste le long des bords proposés avant de recadrer automatiquement. Ajustez les poignées si un coin manque ou si le fond se confond avec le papier.",
+    "ar": "ابدأ بصورة أو لقطة كاميرا أو صفحة PDF تحتوي على صورة فقط. يبحث SmartScan عن أربعة أضلاع ويقيس التباين على الحواف المقترحة قبل القص تلقائيًا. اضبط مقابض القص يدويًا إذا غاب أحد الأركان أو اندمجت الخلفية مع الورق."
+  },
+  "Starting camera…": {
+    "fr": "Démarrage de l’appareil photo…",
+    "ar": "جارٍ تشغيل الكاميرا…"
+  },
+  "Stop after document": {
+    "fr": "Arrêter après ce document",
+    "ar": "التوقف بعد المستند"
+  },
+  "Stopping after the current operation": {
+    "fr": "Arrêt après l’opération en cours",
+    "ar": "سيتوقف بعد العملية الحالية"
+  },
+  "Stopping…": {
+    "fr": "Arrêt…",
+    "ar": "جارٍ الإيقاف…"
+  },
+  "Storage and restore": {
+    "fr": "Stockage et restauration",
+    "ar": "التخزين والاستعادة"
+  },
+  "Synthetic document": {
+    "fr": "Document fictif",
+    "ar": "مستند اصطناعي"
+  },
+  "Temporary browser session": {
+    "fr": "Session temporaire du navigateur",
+    "ar": "جلسة متصفح مؤقتة"
+  },
+  "Temporary session": {
+    "fr": "Session temporaire",
+    "ar": "جلسة مؤقتة"
+  },
+  "Tesseract.js runs locally in a WebAssembly worker and finds words and their positions on the page. Searchable PDF export uses those positions to place an invisible text layer over the scan. Standard PDF export can keep unedited pages with their original digital text and vector graphics.": {
+    "fr": "Tesseract.js fonctionne localement dans un processus WebAssembly et repère les mots sur la page. L’export PDF avec recherche place une couche de texte invisible aux positions reconnues. L’export PDF standard peut conserver le texte numérique et les vecteurs des pages intactes.",
+    "ar": "يعمل Tesseract.js محليًا في عامل WebAssembly لاكتشاف الكلمات ومواضعها في الصفحة. يستخدم تصدير PDF القابل للبحث تلك المواضع لإضافة طبقة نص غير مرئية. يمكن أن يحتفظ تصدير PDF القياسي بالنص الرقمي والرسومات المتجهة للصفحات غير المعدّلة."
+  },
+  "Text": {
+    "fr": "Texte",
+    "ar": "النص"
+  },
+  "Text block / receipt": {
+    "fr": "Bloc de texte / reçu",
+    "ar": "كتلة نص / إيصال"
+  },
+  "Text layout": {
+    "fr": "Disposition du texte",
+    "ar": "تخطيط النص"
+  },
+  "Text recognition": {
+    "fr": "Reconnaissance de texte",
+    "ar": "التعرّف على النص"
+  },
+  "The desktop app, localhost editor and CLI use a shared Python engine. OpenCV combines Canny edge detection and adaptive thresholding to find page contours, then scores possible crops using edge support, geometry and page content. It estimates fine rotation with Hough lines and uses a smoothed estimate of the paper’s lighting to reduce shadows. Uncertain crops go to review, and cleanup can be reverted if it removes ink or changes color too much.": {
+    "fr": "L’application de bureau, l’éditeur local et la ligne de commande partagent un moteur Python. OpenCV associe la détection de Canny et le seuillage adaptatif pour trouver les contours, puis évalue les recadrages selon les bords, la géométrie et le contenu. Les lignes de Hough estiment la rotation fine, et une estimation lissée de l’éclairage réduit les ombres. Vérifiez les recadrages incertains et annulez le nettoyage s’il efface de l’encre ou modifie trop les couleurs.",
+    "ar": "يشترك تطبيق سطح المكتب والمحرر المحلي وسطر الأوامر في محرك Python. يجمع OpenCV بين كشف الحواف بطريقة Canny وتحديد العتبة التكيّفي للعثور على حدود الصفحة، ثم يقيّم القص المحتمل وفق الحواف والأبعاد والمحتوى. ويقدّر الدوران الدقيق باستخدام خطوط Hough ويخفف الظلال بتقدير سلس للإضاءة. راجع القص غير المؤكد وتراجع عن التنظيف إذا أزال الحبر أو غيّر الألوان بشدة."
+  },
+  "The desktop edition includes more features": {
+    "fr": "L’édition de bureau offre plus de fonctions",
+    "ar": "يتضمن إصدار سطح المكتب ميزات إضافية"
+  },
+  "The exported report includes system versions, resource verification and error codes.": {
+    "fr": "Le rapport exporté contient les versions système, la vérification des ressources et les codes d’erreur.",
+    "ar": "يضم التقرير المُصدّر إصدارات النظام ونتائج التحقق من الموارد ورموز الأخطاء."
+  },
+  "This browser does not provide a storage estimate.": {
+    "fr": "Ce navigateur ne fournit pas d’estimation du stockage.",
+    "ar": "لا يوفّر هذا المتصفح تقديرًا لمساحة التخزين."
+  },
+  "Threshold": {
+    "fr": "Seuil",
+    "ar": "العتبة"
+  },
+  "Threshold offset": {
+    "fr": "Décalage du seuil",
+    "ar": "إزاحة العتبة"
+  },
+  "TIFF page images": {
+    "fr": "Images de page TIFF",
+    "ar": "صور صفحات TIFF"
+  },
+  "Toggle pages": {
+    "fr": "Afficher ou masquer les pages",
+    "ar": "إظهار الصفحات أو إخفاؤها"
+  },
+  "Top left": {
+    "fr": "En haut à gauche",
+    "ar": "أعلى اليسار"
+  },
+  "Top left corner": {
+    "fr": "Coin supérieur gauche",
+    "ar": "الركن العلوي الأيسر"
+  },
+  "Top right": {
+    "fr": "En haut à droite",
+    "ar": "أعلى اليمين"
+  },
+  "Top right corner": {
+    "fr": "Coin supérieur droit",
+    "ar": "الركن العلوي الأيمن"
+  },
+  "Trim whitespace": {
+    "fr": "Rogner les blancs",
+    "ar": "اقتطاع المساحات البيضاء"
+  },
+  "Trim whitespace on import": {
+    "fr": "Rogner les blancs à l’import",
+    "ar": "اقتطاع المساحات البيضاء عند الاستيراد"
+  },
+  "Try another search.": {
+    "fr": "Essayez une autre recherche.",
+    "ar": "جرّب بحثًا آخر."
+  },
+  "Unable to cancel": {
+    "fr": "Impossible d’annuler",
+    "ar": "تعذّر الإلغاء"
+  },
+  "Unable to display this project": {
+    "fr": "Impossible d’afficher ce projet",
+    "ar": "تعذّر عرض هذا المشروع"
+  },
+  "Unable to open SmartScan. Check browser storage permissions and reload.": {
+    "fr": "Impossible d’ouvrir SmartScan. Vérifiez les autorisations de stockage, puis rechargez.",
+    "ar": "تعذّر فتح SmartScan. تحقق من أذونات التخزين في المتصفح ثم أعد التحميل."
+  },
+  "Unavailable": {
+    "fr": "Indisponible",
+    "ar": "غير متاح"
+  },
+  "Undo": {
+    "fr": "Annuler la modification",
+    "ar": "تراجع"
+  },
+  "Untitled document": {
+    "fr": "Document sans titre",
+    "ar": "مستند بلا عنوان"
+  },
+  "Update downloaded. Close all SmartScan tabs and reopen to finish.": {
+    "fr": "Mise à jour téléchargée. Fermez tous les onglets SmartScan et rouvrez l’application.",
+    "ar": "تم تنزيل التحديث. أغلق جميع علامات تبويب SmartScan ثم أعد فتح التطبيق."
+  },
+  "Updating preview…": {
+    "fr": "Mise à jour de l’aperçu…",
+    "ar": "جارٍ تحديث المعاينة…"
+  },
+  "Use a modern browser with storage enabled over HTTPS or localhost.": {
+    "fr": "Utilisez un navigateur récent avec le stockage autorisé, via HTTPS ou localhost.",
+    "ar": "استخدم متصفحًا حديثًا مع تفعيل التخزين عبر HTTPS أو localhost."
+  },
+  "Use a supported visible outline even if a corner reaches the frame": {
+    "fr": "Utiliser un contour visible fiable même si un coin atteint le cadre",
+    "ar": "استخدم محيطًا مرئيًا موثوقًا حتى إذا وصل أحد الأركان إلى الإطار"
+  },
+  "Use Help → Diagnostics and file verification to check the installation and export a local report.": {
+    "fr": "Utilisez Aide → Diagnostics et vérification des fichiers pour contrôler l’installation et exporter un rapport local.",
+    "ar": "اختر مساعدة ← التشخيص والتحقق من الملفات لفحص التثبيت وتصدير تقرير محلي."
+  },
+  "Use page settings": {
+    "fr": "Utiliser les réglages de la page",
+    "ar": "استخدام إعدادات الصفحة"
+  },
+  "Use saved page languages and layouts": {
+    "fr": "Utiliser les langues et mises en page enregistrées",
+    "ar": "استخدام لغات الصفحات وتخطيطاتها المحفوظة"
+  },
+  "Use the desktop edition for saved batch profiles, detailed OCR review and whole-library backups.": {
+    "fr": "Utilisez l’édition de bureau pour les profils de lot, la vérification OCR détaillée et les sauvegardes de la bibliothèque entière.",
+    "ar": "استخدم إصدار سطح المكتب لملفات إعداد الدفعات ومراجعة التعرّف تفصيليًا ونسخ المكتبة بالكامل."
+  },
+  "Use the web edition for camera capture, quick edits and temporary sessions in your browser.": {
+    "fr": "Utilisez l’édition web pour les captures, les modifications rapides et les sessions temporaires dans le navigateur.",
+    "ar": "استخدم إصدار الويب للتصوير والتعديلات السريعة والجلسات المؤقتة في المتصفح."
+  },
+  "View original": {
+    "fr": "Voir l’original",
+    "ar": "عرض الأصل"
+  },
+  "Web edition": {
+    "fr": "Édition web",
+    "ar": "إصدار الويب"
+  },
+  "White balance": {
+    "fr": "Balance des blancs",
+    "ar": "توازن الأبيض"
+  },
+  "Whitening": {
+    "fr": "Blanchiment",
+    "ar": "تبييض"
+  },
+  "Workers (after restart)": {
+    "fr": "Processus de traitement (après redémarrage)",
+    "ar": "عمليات المعالجة (بعد إعادة التشغيل)"
+  },
+  "Working…": {
+    "fr": "Traitement…",
+    "ar": "جارٍ العمل…"
+  },
+  "Workspace": {
+    "fr": "Espace de travail",
+    "ar": "مساحة العمل"
+  },
+  "ZIP too large. Export fewer pages.": {
+    "fr": "ZIP trop volumineux. Exportez moins de pages.",
+    "ar": "ملف ZIP كبير جدًا. صدّر عددًا أقل من الصفحات."
+  },
+  "Zoom in": {
+    "fr": "Zoom avant",
+    "ar": "تكبير"
+  },
+  "Zoom out": {
+    "fr": "Zoom arrière",
+    "ar": "تصغير"
+  }
+}

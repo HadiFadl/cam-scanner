@@ -1,3 +1,4 @@
+import { tr } from "../../ui/i18n";
 import { useState } from "react";
 export function Offline() {
   const [message, set] = useState(""),
@@ -67,12 +68,13 @@ export function Offline() {
   return (
     <section>
       <button disabled={busy} onClick={prepare}>
-        Prepare for offline use
+        {tr("Prepare for offline use")}
       </button>
-      <span role="status">{message}</span>
+      <span role="status">{tr(message)}</span>
       <p>
-        Downloads processing libraries and OCR packs. Browser storage can be
-        evicted. Keep a separate backup.
+        {tr(
+          "Downloads processing libraries and OCR packs. Browser storage can be evicted. Keep a separate backup.",
+        )}
       </p>
     </section>
   );

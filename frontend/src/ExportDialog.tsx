@@ -1,3 +1,4 @@
+import { tr } from "../../ui/i18n";
 import { Options, initial } from "./Recognition";
 import { useState } from "react";
 import { Download, FileCheck2, AlertTriangle } from "lucide-react";
@@ -117,16 +118,17 @@ export function ExportDialog({
     }
   }
   return (
-    <Modal title="Export document" close={close}>
+    <Modal title={tr("Export document")} close={close}>
       {job?.output ? (
         <div className="done">
           <FileCheck2 />
-          <h2>Export ready</h2>
+          <h2>{tr("Export ready")}</h2>
           <p>
-            {job.output.filename} · {bytes(job.output.size || 0)} · Validated
+            {job.output.filename} · {bytes(job.output.size || 0)}{" "}
+            {tr("· Validated")}
           </p>
           {job.output.warnings?.map((w) => (
-            <p key={w}>{w}</p>
+            <p key={w}>{tr(w)}</p>
           ))}
           <a
             className="primary"
@@ -134,7 +136,7 @@ export function ExportDialog({
             download
           >
             <Download />
-            Download
+            {tr("Download")}
           </a>
         </div>
       ) : (
@@ -142,7 +144,7 @@ export function ExportDialog({
           <div className="export-body">
             <fieldset disabled={busy}>
               <fieldset className="export-options">
-                <legend>Choose a format</legend>
+                <legend>{tr("Choose a format")}</legend>
                 {formats.map(({ value, label, description }) => (
                   <label className="export-option" key={value}>
                     <input
@@ -156,15 +158,15 @@ export function ExportDialog({
                       }}
                     />
                     <span>
-                      <strong>{label}</strong>
-                      <small>{description}</small>
+                      <strong>{tr(label)}</strong>
+                      <small>{tr(description)}</small>
                     </span>
                   </label>
                 ))}
               </fieldset>
-              <h3>Output settings</h3>
+              <h3>{tr("Output settings")}</h3>
               <label className="control">
-                Filename
+                {tr("Filename")}
                 <input
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -173,7 +175,9 @@ export function ExportDialog({
               </label>
               {!!selected.length && (
                 <Toggle
-                  label={"Only selected pages (" + selected.length + ")"}
+                  label={tr("Only selected pages ({count})", {
+                    count: selected.length,
+                  })}
                   value={only}
                   onChange={(next) => {
                     scope(next);
@@ -182,37 +186,44 @@ export function ExportDialog({
                 />
               )}
               <p className="export-scope" role="status">
-                {pages.length} of {project.pages.length} pages in this export
+                {tr("{count} of {total} pages in this export", {
+                  count: pages.length,
+                  total: project.pages.length,
+                })}
               </p>
               <div
                 className="notice"
                 role="group"
-                aria-label="Export safeguards"
+                aria-label={tr("Export safeguards")}
               >
                 <AlertTriangle />{" "}
                 {format === "pdf"
-                  ? "Digital content stays native unless rasterization is enabled on the page. PDF cropping hides content without redacting it."
-                  : "Images lose digital text and links. Multiple files download as ZIP."}
+                  ? tr(
+                      "Digital content stays native unless rasterization is enabled on the page. PDF cropping hides content without redacting it.",
+                    )
+                  : tr(
+                      "Images lose digital text and links. Multiple files download as ZIP.",
+                    )}
                 {profile === "minimum" && (
-                  <p>Small text may lose readability.</p>
+                  <p>{tr("Small text may lose readability.")}</p>
                 )}
                 {risks && (
                   <Toggle
-                    label="Accept signature invalidation"
+                    label={tr("Accept signature invalidation")}
                     value={signed}
                     onChange={sign}
                   />
                 )}
                 {interactive && (
                   <Toggle
-                    label="Allow loss of forms, links and bookmarks"
+                    label={tr("Allow loss of forms, links and bookmarks")}
                     value={features}
                     onChange={allow}
                   />
                 )}
                 {hidden && (
                   <Toggle
-                    label="Allow loss of existing OCR"
+                    label={tr("Allow loss of existing OCR")}
                     value={ocr}
                     onChange={loss}
                   />
@@ -220,32 +231,33 @@ export function ExportDialog({
               </div>
               {searchable && (
                 <fieldset className="export-recognition">
-                  <legend>Text recognition</legend>
+                  <legend>{tr("Text recognition")}</legend>
                   <p>
-                    Preserve existing text and add an invisible layer to
-                    eligible scans. Check recognition accuracy before sharing.
+                    {tr(
+                      "Preserve existing text and add an invisible layer to eligible scans. Check recognition accuracy before sharing.",
+                    )}
                   </p>
                   <Options value={recognition} set={setRecognition} />
                   <Toggle
-                    label="Use saved page languages and layouts"
+                    label={tr("Use saved page languages and layouts")}
                     value={savedOcr}
                     onChange={reuse}
                   />
                   <Toggle
-                    label="Include TXT in ZIP"
+                    label={tr("Include TXT in ZIP")}
                     value={includeText}
                     onChange={bundle}
                   />
                 </fieldset>
               )}
               <Choice
-                label="Quality profile"
+                label={tr("Quality profile")}
                 choices={profiles}
                 value={profile}
                 onChange={setProfile}
               />
               <Choice
-                label="Resolution"
+                label={tr("Resolution")}
                 choices={{
                   "": "From profile",
                   source: "Source",
@@ -259,9 +271,9 @@ export function ExportDialog({
                 onChange={resolution}
               />
               <details className="export-advanced">
-                <summary>Advanced layout and image options</summary>
+                <summary>{tr("Advanced layout and image options")}</summary>
                 <Choice
-                  label="Color mode"
+                  label={tr("Color mode")}
                   choices={{
                     auto: "Automatic",
                     rgb: "RGB",
@@ -274,7 +286,7 @@ export function ExportDialog({
                 {format === "pdf" && (
                   <>
                     <Choice
-                      label="Image encoding"
+                      label={tr("Image encoding")}
                       choices={{
                         auto: "Automatic",
                         jpeg: "JPEG",
@@ -284,7 +296,7 @@ export function ExportDialog({
                       onChange={encode}
                     />
                     <Choice
-                      label="Paper size"
+                      label={tr("Paper size")}
                       choices={{
                         original: "Original",
                         fit: "Fit content",
@@ -302,7 +314,7 @@ export function ExportDialog({
                     {paper === "custom" &&
                       custom.map((v, i) => (
                         <label className="control" key={i}>
-                          {i ? "Height" : "Width"} (mm)
+                          {i ? "Height" : "Width"} {tr("(mm)")}
                           <input
                             type="number"
                             min="1"
@@ -318,7 +330,7 @@ export function ExportDialog({
                         </label>
                       ))}
                     <Choice
-                      label="Orientation"
+                      label={tr("Orientation")}
                       choices={{
                         auto: "Automatic",
                         portrait: "Portrait",
@@ -328,7 +340,7 @@ export function ExportDialog({
                       onChange={rotate}
                     />
                     <label className="control">
-                      Margins (mm)
+                      {tr("Margins (mm)")}
                       <input
                         type="number"
                         min="0"
@@ -337,7 +349,7 @@ export function ExportDialog({
                       />
                     </label>
                     <Toggle
-                      label="Remove personal metadata"
+                      label={tr("Remove personal metadata")}
                       value={strip}
                       onChange={privacy}
                     />
@@ -346,10 +358,10 @@ export function ExportDialog({
                 {(format === "jpeg" ||
                   (format === "pdf" && encoding !== "flate")) && (
                   <label className="control">
-                    JPEG quality
+                    {tr("JPEG quality")}
                     <input
                       type="number"
-                      placeholder="From profile"
+                      placeholder={tr("From profile")}
                       min={1}
                       max={100}
                       value={quality}
@@ -359,7 +371,7 @@ export function ExportDialog({
                 )}
               </details>
             </fieldset>
-            <Progress job={job} label="Preparing export" />
+            <Progress job={job} label={tr("Preparing export")} />
             <ErrorBox
               message={error}
               clear={() => fail("")}
@@ -368,7 +380,7 @@ export function ExportDialog({
           </div>
           <footer className="export-actions">
             <button onClick={close} disabled={busy}>
-              Cancel
+              {tr("Cancel")}
             </button>
             <button
               disabled={busy || !name.trim()}
@@ -376,7 +388,12 @@ export function ExportDialog({
               onClick={() => start()}
             >
               <Download />
-              Export {pages.length} page{pages.length === 1 ? "" : "s"}
+              {tr(
+                pages.length === 1
+                  ? "Export {count} page"
+                  : "Export {count} pages",
+                { count: pages.length },
+              )}
             </button>
           </footer>
         </>

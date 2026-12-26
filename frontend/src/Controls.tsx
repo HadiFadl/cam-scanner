@@ -1,3 +1,4 @@
+import { tr } from "../../ui/i18n";
 import {
   BookOpen,
   Receipt,
@@ -67,10 +68,10 @@ export function Controls({
     const value = Number(e[k] ?? initial);
     return (
       <div key={k} className="slider">
-        <label htmlFor={k}>{label}</label>
-        <output>{e[k] == null ? "Auto" : value.toFixed(2)}</output>
+        <label htmlFor={k}>{tr(label)}</label>
+        <output>{e[k] == null ? tr("Auto") : value.toFixed(2)}</output>
         <button
-          aria-label={"Reset " + label}
+          aria-label={tr("Reset {name}", { name: tr(label) })}
           onClick={() =>
             update({
               [k]: [
@@ -109,7 +110,10 @@ export function Controls({
     <>
       {!!warnings.length && (
         <details className="review">
-          <summary>Review page ({warnings.length})</summary>{" "}
+          <summary>
+            {tr("Review page (")}
+            {warnings.length})
+          </summary>{" "}
           {warnings.map((w) => (
             <p key={w} className="notice">
               <AlertTriangle />
@@ -119,26 +123,29 @@ export function Controls({
         </details>
       )}
       <div className="row">
-        <h3>Enhance</h3>
+        <h3>{tr("Enhance")}</h3>
         <button className="text" onClick={reset}>
-          Reset page
+          {tr("Reset page")}
         </button>
       </div>
       {page.info.native && (
         <div className="notice">
           <strong>{page.info.kind.toUpperCase()} PDF</strong>
           <p>
-            Keep text and vectors with native edits. Rasterization discards text
-            layers.
+            {tr(
+              "Keep text and vectors with native edits. Rasterization discards text layers.",
+            )}
           </p>
           <Toggle
-            label="Rasterize page"
+            label={tr("Rasterize page")}
             value={s.rasterize}
             onChange={(rasterize) => {
               if (
                 !rasterize ||
                 confirm(
-                  "Replace this page with pixels? Searchable text and vectors will be lost.",
+                  tr(
+                    "Replace this page with pixels? Searchable text and vectors will be lost.",
+                  ),
                 )
               )
                 set({
@@ -177,7 +184,9 @@ export function Controls({
                     if (
                       k === "black_white" &&
                       !confirm(
-                        "Binary conversion can discard color and faint details. Continue?",
+                        tr(
+                          "Binary conversion can discard color and faint details. Continue?",
+                        ),
                       )
                     )
                       return;
@@ -213,28 +222,32 @@ export function Controls({
                   }}
                 >
                   <Icon />
-                  {label}
+                  {tr(label)}
                 </button>
               );
             })}
           </div>
           {guarded && (
-            <section className="paper-summary" aria-label="Scan quality">
+            <section className="paper-summary" aria-label={tr("Scan quality")}>
               <strong>{presets[e.preset as keyof typeof presets]}</strong>
               <p>
-                Color and fine detail checks on
+                {tr("Color and fine detail checks on")}
                 {fixedMargins ? " · Full margins" : ""}
               </p>
               {e.preset === "book" && (
                 <p>
-                  No dewarping model installed. Check curved lines and flatten
-                  the page if needed.
+                  {tr(
+                    "No dewarping model installed. Check curved lines and flatten the page if needed.",
+                  )}
                 </p>
               )}
               {report?.before && report.after && (
                 <details>
-                  <summary>Quality and processing</summary>
-                  <p>Route · {report.route}</p>
+                  <summary>{tr("Quality and processing")}</summary>
+                  <p>
+                    {tr("Route ·") + " "}
+                    {report.route}
+                  </p>
                   <p>{report.reasons?.join(" · ")}</p>
                   {["shadow", "contrast", "noise"].map((k) => (
                     <div key={k} className="row">
@@ -245,7 +258,7 @@ export function Controls({
                       </span>
                     </div>
                   ))}
-                  <p>Local OpenCV · No AI model active</p>
+                  <p>{tr("Local OpenCV · No AI model active")}</p>
                 </details>
               )}
               {report?.fallback?.map((f) => (
@@ -255,12 +268,13 @@ export function Controls({
           )}
           {photo && (
             <p>
-              Natural Photo protection is on. Paper whitening, automatic
-              cropping and trimming are off.
+              {tr(
+                "Natural Photo protection is on. Paper whitening, automatic cropping and trimming are off.",
+              )}
             </p>
           )}
           <details open>
-            <summary>Adjustments</summary>
+            <summary>{tr("Adjustments")}</summary>
             {[
               "brightness",
               "contrast",
@@ -272,7 +286,7 @@ export function Controls({
             ].map(slider)}
             {!guarded && (
               <Toggle
-                label="Preserve colors"
+                label={tr("Preserve colors")}
                 value={e.preserve_colors !== false}
                 onChange={(preserve_colors) => update({ preserve_colors })}
               />
@@ -280,7 +294,7 @@ export function Controls({
             {e.preset === "black_white" && (
               <>
                 <Choice
-                  label="Threshold"
+                  label={tr("Threshold")}
                   choices={{
                     mean: "Mean",
                     gaussian: "Gaussian",
@@ -314,16 +328,16 @@ export function Controls({
                 })
               }
             >
-              Reset enhancement
+              {tr("Reset enhancement")}
             </button>
           </details>
         </>
       )}
       <details open>
-        <summary>Orientation</summary>
+        <summary>{tr("Orientation")}</summary>
         <div className="row">
           <button
-            aria-label="Rotate left"
+            aria-label={tr("Rotate left")}
             onClick={() => set({ ...s, rotation: (s.rotation + 270) % 360 })}
           >
             <RotateCcw />
@@ -334,18 +348,18 @@ export function Controls({
             180°
           </button>
           <button
-            aria-label="Rotate right"
+            aria-label={tr("Rotate right")}
             onClick={() => set({ ...s, rotation: (s.rotation + 90) % 360 })}
           >
             <RotateCw />
           </button>
           <button onClick={() => set({ ...s, rotation: 0, deskew: false })}>
-            Reset
+            {tr("Reset")}
           </button>
         </div>
         {!native && !photo && (
           <Toggle
-            label="Auto deskew"
+            label={tr("Auto deskew")}
             value={s.deskew}
             onChange={(deskew) => set({ ...s, deskew })}
           />
@@ -353,9 +367,9 @@ export function Controls({
       </details>
       {!photo && !fixedMargins && (
         <details open>
-          <summary>Page margins</summary>
+          <summary>{tr("Page margins")}</summary>
           <Toggle
-            label="Trim whitespace"
+            label={tr("Trim whitespace")}
             value={!!e.trim_whitespace}
             onChange={(trim_whitespace) =>
               update({ trim_whitespace, relative_trim: null })
@@ -366,7 +380,7 @@ export function Controls({
               {slider("padding")}
               {slider("max_trim")}
               <button className="outline" onClick={manual}>
-                Adjust margins
+                {tr("Adjust margins")}
               </button>
               <button
                 className="text"
@@ -374,11 +388,11 @@ export function Controls({
                   update({ relative_trim: null, trim_whitespace: false })
                 }
               >
-                Restore full margins
+                {tr("Restore full margins")}
               </button>
             </>
           )}
-          {native && <p>CropBox hides content. It cannot redact it.</p>}
+          {native && <p>{tr("CropBox hides content. It cannot redact it.")}</p>}
         </details>
       )}
       <div className="apply">
@@ -387,14 +401,15 @@ export function Controls({
           disabled={busy || !selected}
           onClick={() => apply(false)}
         >
-          Apply to selected ({selected})
+          {tr("Apply to selected (")}
+          {selected})
         </button>
         <button className="outline" disabled={busy} onClick={() => apply(true)}>
-          Apply to all
+          {tr("Apply to all")}
         </button>
       </div>
       <details>
-        <summary>Processing details</summary>
+        <summary>{tr("Processing details")}</summary>
         <pre>{JSON.stringify(page.result, null, 2)}</pre>
       </details>
     </>

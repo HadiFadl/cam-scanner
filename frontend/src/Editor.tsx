@@ -1,3 +1,4 @@
+import { tr } from "../../ui/i18n";
 import { Recognition, initial } from "./Recognition";
 import { ScanText } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
@@ -317,8 +318,13 @@ export function Editor({
         if (!busy && !points && saved) showExport(true);
       }
       if (e.key === "Escape") cancel();
-      if (!points && e.key === "ArrowRight") go(index + 1);
-      if (!points && e.key === "ArrowLeft") go(index - 1);
+      if (!points && ["ArrowRight", "ArrowLeft"].includes(e.key)) {
+        const forward =
+          e.key ===
+          (document.documentElement.dir === "rtl" ? "ArrowLeft" : "ArrowRight");
+        e.preventDefault();
+        go(index + (forward ? 1 : -1));
+      }
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
@@ -342,9 +348,9 @@ export function Editor({
   );
   if (!doc)
     return (
-      <main className="settings">
-        <a href="#/">Back to library</a>
-        {error ? err : "Opening project…"}
+      <main id="main-content" tabIndex={-1} className="settings">
+        <a href="#/">{tr("Back to library")}</a>
+        {error ? err : tr("Opening project…")}
       </main>
     );
   const rename = () => {
@@ -353,11 +359,11 @@ export function Editor({
   };
   const active = job && ["running", "queued"].includes(job.state);
   return (
-    <main className="editor">
+    <main id="main-content" tabIndex={-1} className="editor">
       <header className="toolbar">
         <a
           href="#/"
-          aria-label="Back to library"
+          aria-label={tr("Back to library")}
           onClick={(e) => {
             if (!saved) {
               e.preventDefault();
@@ -374,26 +380,30 @@ export function Editor({
         <small>
           {saved ? (
             <>
-              <Check /> Saved
+              <Check /> {tr("Saved")}
             </>
           ) : (
-            "Saving…"
+            tr("Saving…")
           )}
         </small>
         <span className="grow" />
-        <button onClick={choose} disabled={busy} aria-label="Import files">
+        <button
+          onClick={choose}
+          disabled={busy}
+          aria-label={tr("Import files")}
+        >
           <FilePlus2 />
-          <span>Import</span>
+          <span>{tr("Import")}</span>
         </button>
         <button
-          aria-label="Undo"
+          aria-label={tr("Undo")}
           disabled={!history.current.past.length || !!points}
           onClick={() => undo()}
         >
           <Undo2 />
         </button>
         <button
-          aria-label="Redo"
+          aria-label={tr("Redo")}
           disabled={!history.current.future.length || !!points}
           onClick={() => undo(true)}
         >
@@ -405,22 +415,22 @@ export function Editor({
           onClick={() => showExport(true)}
         >
           <Download />
-          Export
+          {tr("Export")}
         </button>
       </header>
       {error && err}
       {!page ? (
         <div className="empty">
-          <h2>Add your first page</h2>
+          <h2>{tr("Add your first page")}</h2>
           <button className="primary" onClick={choose}>
-            Import files
+            {tr("Import files")}
           </button>
         </div>
       ) : (
         <>
-          <div className="tools" role="group" aria-label="Editing tools">
+          <div className="tools" role="group" aria-label={tr("Editing tools")}>
             <button
-              aria-label="Toggle pages"
+              aria-label={tr("Toggle pages")}
               aria-expanded={left}
               aria-controls={left ? "editor-pages" : undefined}
               disabled={!!points}
@@ -435,10 +445,10 @@ export function Editor({
             <div
               className="tool-cluster"
               role="group"
-              aria-label="Scan and geometry"
+              aria-label={tr("Scan and geometry")}
             >
               <button
-                aria-label="Auto Scan"
+                aria-label={tr("Auto Scan")}
                 disabled={native || draft.enhancement.preset === "photo"}
                 onClick={() => {
                   cancel();
@@ -452,35 +462,35 @@ export function Editor({
                 }}
               >
                 <ScanLine />
-                <span>Auto Scan</span>
+                <span>{tr("Auto Scan")}</span>
               </button>
               <button
-                aria-label="Crop"
+                aria-label={tr("Crop")}
                 disabled={draft.enhancement.preset === "photo"}
                 className={points ? "active" : ""}
                 onClick={() => openCrop()}
               >
                 <Crop />
-                <span>Crop</span>
+                <span>{tr("Crop")}</span>
               </button>
               <button
-                aria-label="Rotate"
+                aria-label={tr("Rotate")}
                 disabled={!!points}
                 onClick={() =>
                   edit({ ...draft, rotation: (draft.rotation + 90) % 360 })
                 }
               >
                 <RotateCw />
-                <span>Rotate</span>
+                <span>{tr("Rotate")}</span>
               </button>
             </div>
             <div
               className="tool-cluster"
               role="group"
-              aria-label="Appearance and comparison"
+              aria-label={tr("Appearance and comparison")}
             >
               <button
-                aria-label="Enhance"
+                aria-label={tr("Enhance")}
                 aria-expanded={right && !points}
                 className={right && !points ? "active" : ""}
                 onClick={() => {
@@ -490,10 +500,10 @@ export function Editor({
                 }}
               >
                 <SlidersHorizontal />
-                <span>Enhance</span>
+                <span>{tr("Enhance")}</span>
               </button>
               <button
-                aria-label="Compare"
+                aria-label={tr("Compare")}
                 disabled={!!points || busy}
                 className={
                   ["Side by side", "Divider"].includes(mode) ? "active" : ""
@@ -503,28 +513,34 @@ export function Editor({
                 }
               >
                 <Columns2 />
-                <span>Compare</span>
+                <span>{tr("Compare")}</span>
               </button>
             </div>
             <button
-              aria-label="Recognize text"
+              aria-label={tr("Recognize text")}
               disabled={busy || !saved || !!points}
               onClick={() => read(true)}
             >
               <ScanText />
-              <span>Text</span>
+              <span>{tr("Text")}</span>
             </button>
             <span className="grow" />
             <small>
-              {doc.pages.length} page{doc.pages.length === 1 ? "" : "s"}
+              {doc.pages.length} {tr("page")}
+              {doc.pages.length === 1 ? "" : "s"}
             </small>
           </div>
           <div className="workspace">
             {left && (
-              <aside className="rail" id="editor-pages" aria-label="Pages">
+              <aside
+                className="rail"
+                id="editor-pages"
+                aria-label={tr("Pages")}
+              >
                 <div className="row">
                   <h3>
-                    Pages <small>({doc.pages.length})</small>
+                    {tr("Pages") + " "}
+                    <small>({doc.pages.length})</small>
                   </h3>
                   <button
                     className="text"
@@ -532,7 +548,7 @@ export function Editor({
                       pick(selected.length ? [] : doc.pages.map((p) => p.id))
                     }
                   >
-                    {selected.length ? "Clear" : "Select all"}
+                    {selected.length ? tr("Clear") : tr("Select all")}
                   </button>
                 </div>
                 {doc.pages.map((p, i) => (
@@ -553,7 +569,7 @@ export function Editor({
                     <input
                       type="checkbox"
                       checked={selected.includes(p.id)}
-                      aria-label={"Select page " + (i + 1)}
+                      aria-label={tr("Select page {number}", { number: i + 1 })}
                       onChange={(e) =>
                         pick(
                           e.target.checked
@@ -564,7 +580,7 @@ export function Editor({
                     />
                     <button
                       className="mini"
-                      aria-label={"Page " + (i + 1)}
+                      aria-label={tr("Page {number}", { number: i + 1 })}
                       aria-pressed={i === index}
                       onClick={() => go(i)}
                     >
@@ -582,25 +598,27 @@ export function Editor({
                     {i === index && (
                       <fieldset
                         className="miniActions"
-                        aria-label={"Manage page " + (i + 1)}
+                        aria-label={tr("Manage page {number}", {
+                          number: i + 1,
+                        })}
                         disabled={busy || !!points}
                       >
                         <button
                           disabled={!i}
-                          aria-label="Move up"
+                          aria-label={tr("Move up")}
                           onClick={() => reorder(i, i - 1)}
                         >
                           <ChevronUp />
                         </button>
                         <button
                           disabled={i === doc.pages.length - 1}
-                          aria-label="Move down"
+                          aria-label={tr("Move down")}
                           onClick={() => reorder(i, i + 1)}
                         >
                           <ChevronDown />
                         </button>
                         <button
-                          aria-label="Duplicate page"
+                          aria-label={tr("Duplicate page")}
                           onClick={() =>
                             action(() =>
                               api("/pages/" + page.id + "/duplicate", "POST"),
@@ -610,7 +628,7 @@ export function Editor({
                           <Copy />
                         </button>
                         <button
-                          aria-label="Delete page"
+                          aria-label={tr("Delete page")}
                           onClick={() => {
                             if (confirm("Delete page " + (i + 1) + "?"))
                               void action(() =>
@@ -642,7 +660,7 @@ export function Editor({
             {(right || points) && (
               <aside
                 className={points ? "adjust cropping" : "adjust"}
-                aria-label={points ? "Crop review" : "Page adjustments"}
+                aria-label={points ? tr("Crop review") : tr("Page adjustments")}
               >
                 {points ? (
                   <>
@@ -653,13 +671,17 @@ export function Editor({
                           ? "PDF crop"
                           : "Crop & perspective"}
                     </h3>
-                    <p>Drag the handles or focus one and use the arrow keys.</p>
+                    <p>
+                      {tr(
+                        "Drag the handles or focus one and use the arrow keys.",
+                      )}
+                    </p>
                     {native && (
-                      <p>CropBox hides content and cannot redact it.</p>
+                      <p>{tr("CropBox hides content and cannot redact it.")}</p>
                     )}
                     {!!page.result?.review_required && (
                       <p className="notice">
-                        Boundary uncertain. Check each corner.
+                        {tr("Boundary uncertain. Check each corner.")}
                       </p>
                     )}
                     {!native &&
@@ -670,11 +692,13 @@ export function Editor({
                           key={i}
                           onClick={() => plot(b.points)}
                         >
-                          Boundary {i + 1} · {Math.round(b.score * 100)}% score
+                          {tr("Boundary") + " "}
+                          {i + 1} · {Math.round(b.score * 100)}
+                          {tr("% score")}
                         </button>
                       ))}
                     <button onClick={() => plot(full)} className="outline">
-                      Full image
+                      {tr("Full image")}
                     </button>
                     <button
                       onClick={() => {
@@ -690,12 +714,12 @@ export function Editor({
                         cancel();
                       }}
                     >
-                      Reset crop
+                      {tr("Reset crop")}
                     </button>
                     <footer>
-                      <button onClick={cancel}>Cancel</button>
+                      <button onClick={cancel}>{tr("Cancel")}</button>
                       <button className="primary" onClick={apply}>
-                        Apply crop
+                        {tr("Apply crop")}
                       </button>
                     </footer>
                   </>
@@ -714,7 +738,7 @@ export function Editor({
                       reset={() => edit(defaults)}
                     />
                     <details>
-                      <summary>Process saved settings</summary>
+                      <summary>{tr("Process saved settings")}</summary>
                       {["Current page", "Selected pages", "All pages"].map(
                         (name, i) => (
                           <button

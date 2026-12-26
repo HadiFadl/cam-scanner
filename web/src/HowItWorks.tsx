@@ -1,3 +1,6 @@
+import { sampleSteps } from "../../ui/guide";
+import sample from "../../desktop/fixtures/eng.png";
+import { tr } from "../../ui/i18n";
 const steps = [
   {
     title: "Find the edges",
@@ -23,33 +26,49 @@ const steps = [
 
 export function HowItWorks() {
   return (
-    <article className="scan-guide" lang="en" dir="ltr">
-      <h1>How SmartScan works</h1>
+    <article className="scan-guide">
+      <h1>{tr("How SmartScan works")}</h1>
       <p>
-        SmartScan turns photos and scanned pages into flat, readable documents
-        and searchable PDFs. The browser processes your files on your device.
+        {tr(
+          "SmartScan turns photos and scanned pages into flat, readable documents and searchable PDFs. The browser processes your files on your device.",
+        )}
       </p>
       <ol className="scan-guide-steps">
         {steps.map(({ title, description }) => (
           <li key={title}>
-            <h2>{title}</h2>
-            <p>{description}</p>
+            <h2>{tr(title)}</h2>
+            <p>{tr(description)}</p>
           </li>
         ))}
       </ol>
-      <h2>How the desktop engine differs</h2>
+      <h2>{tr("Scan a sample")}</h2>
+      <img
+        className="guide-sample"
+        src={sample}
+        alt={tr("Synthetic document")}
+      />
       <p>
-        The desktop app, localhost editor and CLI use a shared Python engine.
-        OpenCV combines Canny edge detection and adaptive thresholding to find
-        page contours, then scores possible crops using edge support, geometry
-        and page content. It estimates fine rotation with Hough lines and uses
-        a smoothed estimate of the paper’s lighting to reduce shadows.
-        Uncertain crops go to review, and cleanup can be reverted if it removes
-        ink or changes color too much.
+        {tr(
+          "Import this synthetic image to practice cropping, text recognition and PDF export with no personal information.",
+        )}
+      </p>
+      <a href={sample} download="smartscan-sample.png">
+        {tr("Download sample image")}
+      </a>
+      <ol>
+        {sampleSteps.map((step) => (
+          <li key={step}>{tr(step)}</li>
+        ))}
+      </ol>
+      <h2>{tr("How the desktop engine differs")}</h2>
+      <p>
+        {tr(
+          "The desktop app, localhost editor and CLI use a shared Python engine. OpenCV combines Canny edge detection and adaptive thresholding to find page contours, then scores possible crops using edge support, geometry and page content. It estimates fine rotation with Hough lines and uses a smoothed estimate of the paper’s lighting to reduce shadows. Uncertain crops go to review, and cleanup can be reverted if it removes ink or changes color too much.",
+        )}
       </p>
       <p>
         <a href="https://github.com/HadiFadl/cam-scanner/blob/main/docs/ARCHITECTURE.md">
-          Read the engine architecture
+          {tr("Read the engine architecture")}
         </a>
       </p>
     </article>

@@ -1,3 +1,4 @@
+import { tr } from "../../ui/i18n";
 import { useState } from "react";
 import { Modal } from "./Modal";
 import { raster, type Page } from "./model";
@@ -49,16 +50,17 @@ export function Crop({
         })
       }
     >
-      Detect & crop
+      {tr("Detect & crop")}
     </button>
   ) : (
-    <Modal title="Review crop" wide close={() => set(null)}>
+    <Modal title={tr("Review crop")} wide close={() => set(null)}>
       <div className="crop">
         <p>
-          {message} Drag handles or use arrow keys. Rotation follows cropping.
+          {message}{" "}
+          {tr("Drag handles or use arrow keys. Rotation follows cropping.")}
         </p>
-        <div className="bounds">
-          <img src={src} alt="Source before rotation" />
+        <div className="bounds" dir="ltr">
+          <img src={src} alt={tr("Source before rotation")} />
           <svg viewBox="0 0 1 1" preserveAspectRatio="none">
             <polygon
               points={points.join(" ")}
@@ -75,7 +77,7 @@ export function Crop({
             return (
               <button
                 key={j}
-                aria-label={"Corner " + (j + 1)}
+                aria-label={tr("Corner {number}", { number: j + 1 })}
                 style={{ left: x * 100 + "%", top: y * 100 + "%" }}
                 onPointerDown={(e) =>
                   e.currentTarget.setPointerCapture(e.pointerId)
@@ -129,9 +131,9 @@ export function Crop({
               set(null);
             }}
           >
-            Apply crop
+            {tr("Apply crop")}
           </button>
-          <button onClick={() => set(null)}>Cancel</button>
+          <button onClick={() => set(null)}>{tr("Cancel")}</button>
         </div>
       </div>
     </Modal>

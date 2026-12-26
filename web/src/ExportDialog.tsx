@@ -1,9 +1,16 @@
+import { tr } from "../../ui/i18n";
 import { useState } from "react";
 import { Modal } from "./Modal";
 import { type Doc, type Page } from "./model";
 
 export type ExportFormat =
-  "pdf" | "searchable" | "page" | "zip" | "png" | "jpeg" | "match";
+  | "pdf"
+  | "searchable"
+  | "page"
+  | "zip"
+  | "png"
+  | "jpeg"
+  | "match";
 
 const formats: { value: ExportFormat; label: string; description: string }[] = [
   { value: "pdf", label: "PDF", description: "All pages in one document" },
@@ -76,14 +83,14 @@ export function ExportDialog({
           ? "Edited PDF pages become images and lose selectable text and vectors."
           : "";
   return (
-    <Modal title="Export document" close={close}>
+    <Modal title={tr("Export document")} close={close}>
       <p className="export-context">
         {doc.name} · {doc.pages.length}{" "}
-        {doc.pages.length === 1 ? "page" : "pages"} · Current page{" "}
-        {pageIndex + 1}
+        {doc.pages.length === 1 ? tr("page") : tr("pages")}{" "}
+        {tr("· Current page")} {pageIndex + 1}
       </p>
       <fieldset className="export-options">
-        <legend>Choose a format</legend>
+        <legend>{tr("Choose a format")}</legend>
         {formats
           .filter(
             (f) =>
@@ -108,8 +115,8 @@ export function ExportDialog({
                 }}
               />
               <span>
-                <strong>{f.label}</strong>
-                <small>{f.description}</small>
+                <strong>{tr(f.label)}</strong>
+                <small>{tr(f.description)}</small>
               </span>
             </label>
           ))}
@@ -119,41 +126,51 @@ export function ExportDialog({
         format === "png" ||
         format === "jpeg" ||
         format === "match"
-          ? "Output: current page"
+          ? tr("Output: current page")
           : doc.pages.length === 1
-            ? "Output: 1 page"
-            : "Output: all " + doc.pages.length + " pages"}
+            ? tr("Output: 1 page")
+            : tr("Output: all {count} pages", { count: doc.pages.length })}
       </p>
       {needsOCR && (
         <div className="export-note" role="status">
           <p>
-            {missing} {missing === 1 ? "page needs" : "pages need"} text
-            recognition before searchable export.
+            {tr(
+              missing === 1
+                ? "{count} page needs text recognition before searchable export."
+                : "{count} pages need text recognition before searchable export.",
+              { count: missing },
+            )}
           </p>
-          <button onClick={openRecognition}>Go to text recognition</button>
+          <button onClick={openRecognition}>
+            {tr("Go to text recognition")}
+          </button>
         </div>
       )}
       {warning && (
-        <div className="export-note" role="group" aria-label="Export warning">
-          <p>{warning}</p>
+        <div
+          className="export-note"
+          role="group"
+          aria-label={tr("Export warning")}
+        >
+          <p>{tr(warning)}</p>
           <label>
             <input
               type="checkbox"
               checked={acknowledged}
               onChange={(e) => acknowledge(e.target.checked)}
             />{" "}
-            I understand and want to continue
+            {tr("I understand and want to continue")}
           </label>
         </div>
       )}
       <div className="dialog-actions">
-        <button onClick={close}>Cancel</button>
+        <button onClick={close}>{tr("Cancel")}</button>
         <button
           className="primary"
           disabled={needsOCR || (!!warning && !acknowledged)}
           onClick={() => execute(format)}
         >
-          Download
+          {tr("Download")}
         </button>
       </div>
     </Modal>

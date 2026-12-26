@@ -1,3 +1,4 @@
+import { tr } from "../../ui/i18n";
 import { useEffect, useRef, useState } from "react";
 import {
   ChevronLeft,
@@ -86,10 +87,14 @@ export function Polygon({
           key={i}
           className="corner"
           style={{ left: x * 100 + "%", top: y * 100 + "%" }}
-          aria-label={
-            ["Top left", "Top right", "Bottom right", "Bottom left"][i] +
-            " corner"
-          }
+          aria-label={tr(
+            [
+              "Top left corner",
+              "Top right corner",
+              "Bottom right corner",
+              "Bottom left corner",
+            ][i],
+          )}
           onPointerDown={(e) => {
             e.stopPropagation();
             e.currentTarget.setPointerCapture(e.pointerId);
@@ -212,23 +217,25 @@ export function Viewer({
       internal && page.result?.uncut ? "uncut" : original ? "original" : kind,
     );
   return (
-    <section className="viewer" aria-label="Page preview">
+    <section className="viewer" aria-label={tr("Page preview")}>
       <div className="viewtop">
         <span>
           {points
-            ? "Adjust corners"
+            ? tr("Adjust corners")
             : page.info.kind === "image"
-              ? "Image"
+              ? tr("Image")
               : page.info.kind.toUpperCase() + " · PDF"}
         </span>
         {!points && (
           <select
-            aria-label="Comparison mode"
+            aria-label={tr("Comparison mode")}
             value={mode}
             onChange={(e) => setMode(e.target.value as Mode)}
           >
             {["Enhanced", "Original", "Side by side", "Divider"].map((m) => (
-              <option key={m}>{m}</option>
+              <option key={m} value={m}>
+                {tr(m)}
+              </option>
             ))}
           </select>
         )}
@@ -236,6 +243,7 @@ export function Viewer({
       <div
         ref={area}
         className="surface"
+        dir="ltr"
         onPointerDown={(e) => {
           if ((e.target as HTMLElement).closest("button,input")) return;
           drag.current = [e.clientX - pan[0], e.clientY - pan[1]];
@@ -256,35 +264,35 @@ export function Viewer({
               <img
                 src={img("before")}
                 draggable={false}
-                alt="Before enhancement"
+                alt={tr("Before enhancement")}
               />
-              <b>Before</b>
+              <b>{tr("Before")}</b>
             </div>
           )}
           <div className="plane" style={style}>
             <img
               key={img("preview")}
               src={img("preview")}
-              alt={original ? "Original source" : "Processed preview"}
+              alt={original ? tr("Original source") : tr("Processed preview")}
               draggable={false}
             />
             {points && <Polygon points={points} set={setPoints} rect={rect} />}
-            {(side || split) && <b className="after">After</b>}
+            {(side || split) && <b className="after">{tr("After")}</b>}
             {split && (
               <>
                 <img
                   style={{ clipPath: "inset(0 " + (100 - divider) + "% 0 0)" }}
                   src={img("before")}
-                  alt="Before enhancement"
+                  alt={tr("Before enhancement")}
                   draggable={false}
                 />
-                <b>Before</b>
+                <b>{tr("Before")}</b>
                 <div className="divider" style={{ left: divider + "%" }}>
                   <Columns2 />
                 </div>
                 <input
                   type="range"
-                  aria-label="Comparison divider"
+                  aria-label={tr("Comparison divider")}
                   min={0}
                   max={100}
                   value={divider}
@@ -296,13 +304,13 @@ export function Viewer({
         </div>
         {busy && (
           <span className="busy" role="status">
-            Updating preview…
+            {tr("Updating preview…")}
           </span>
         )}
       </div>
       <div className="zoom">
         <button
-          aria-label="Previous page"
+          aria-label={tr("Previous page")}
           disabled={index === 0}
           onClick={() => go(index - 1)}
         >
@@ -312,18 +320,21 @@ export function Viewer({
           {index + 1} / {count}
         </span>
         <button
-          aria-label="Next page"
+          aria-label={tr("Next page")}
           disabled={index === count - 1}
           onClick={() => go(index + 1)}
         >
           <ChevronRight />
         </button>
         <i />
-        <button aria-label="Zoom out" onClick={() => scale(zoomBy(zoom, 0.8))}>
+        <button
+          aria-label={tr("Zoom out")}
+          onClick={() => scale(zoomBy(zoom, 0.8))}
+        >
           <Minus />
         </button>
         <button
-          title="Actual preview size"
+          title={tr("Actual preview size")}
           onClick={() => {
             setPan([0, 0]);
             scale(1 / fit);
@@ -331,10 +342,13 @@ export function Viewer({
         >
           {Math.round(fit * zoom * 100)}%
         </button>
-        <button aria-label="Zoom in" onClick={() => scale(zoomBy(zoom, 1.25))}>
+        <button
+          aria-label={tr("Zoom in")}
+          onClick={() => scale(zoomBy(zoom, 1.25))}
+        >
           <Plus />
         </button>
-        <button aria-label="Fit to screen" onClick={reset}>
+        <button aria-label={tr("Fit to screen")} onClick={reset}>
           <Maximize />
         </button>
       </div>

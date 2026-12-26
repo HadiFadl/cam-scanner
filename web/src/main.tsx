@@ -1,3 +1,4 @@
+import { applyLocale, locales, parseLocale, tr } from "../../ui/i18n";
 import { setTemporary } from "./model";
 import { Editions } from "./Editions";
 import { HowItWorks } from "./HowItWorks";
@@ -17,6 +18,7 @@ import {
 } from "lucide-react";
 import "@fontsource-variable/inter";
 import "./style.css";
+import "../../ui/accessibility.css";
 class Boundary extends Component<{ children: ReactNode }> {
   state = { failed: false };
   static getDerivedStateFromError() {
@@ -25,7 +27,9 @@ class Boundary extends Component<{ children: ReactNode }> {
   render() {
     return this.state.failed ? (
       <main role="alert">
-        Unable to open SmartScan. Check browser storage permissions and reload.
+        {tr(
+          "Unable to open SmartScan. Check browser storage permissions and reload.",
+        )}
       </main>
     ) : (
       this.props.children
@@ -42,21 +46,30 @@ function App() {
     return () => window.removeEventListener("hashchange", change);
   }, []);
   const [dark, theme] = useState(localStorage.smartscanTheme === "dark");
-  const [lang, language] = useState(localStorage.smartscanLanguage || "en");
+  const [lang, language] = useState(() => {
+    const saved = parseLocale(localStorage.smartscanLanguage);
+    applyLocale(saved);
+    return saved;
+  });
   useEffect(() => {
-    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-    document.documentElement.lang = lang;
-    localStorage.smartscanLanguage = lang;
     localStorage.smartscanTheme = dark ? "dark" : "light";
     document.documentElement.dataset.theme = localStorage.smartscanTheme;
-  }, [dark, lang]);
-  const ar = lang === "ar",
-    fr = lang === "fr";
-  const title = ar ? "المكتبة" : fr ? "Bibliothèque" : "Library",
-    settings = ar ? "الإعدادات" : fr ? "Paramètres" : "Settings";
+  }, [dark]);
+  const title = tr("Library");
+  const settings = tr("Settings");
   const inLibrary = !route || route === "#/" || route === "#/library";
   return (
     <>
+      <a
+        className="skip-link"
+        href="#main-content"
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById("main-content")?.focus();
+        }}
+      >
+        {tr("Skip to content")}
+      </a>
       <header>
         <a href="#/library" className="brand">
           <span className="brand-mark" aria-hidden="true">
@@ -64,7 +77,7 @@ function App() {
           </span>
           SmartScan
         </a>
-        <nav className="navlinks" aria-label="Main navigation">
+        <nav className="navlinks" aria-label={tr("Main navigation")}>
           <a href="#/library" aria-current={inLibrary ? "page" : undefined}>
             <Library size={18} />
             {title}
@@ -73,13 +86,13 @@ function App() {
             href="#/editions"
             aria-current={route === "#/editions" ? "page" : undefined}
           >
-            Compare editions
+            {tr("Compare editions")}
           </a>
           <a
             href="#/how-it-works"
             aria-current={route === "#/how-it-works" ? "page" : undefined}
           >
-            How it works
+            {tr("How it works")}
           </a>
           <a
             href="#/settings"
@@ -93,29 +106,33 @@ function App() {
           <a
             className="github-ribbon"
             href="https://github.com/HadiFadl/cam-scanner"
-            lang="en"
-            dir="ltr"
+            dir="auto"
           >
             <Star size={14} aria-hidden="true" />
-            Star on GitHub
+            {tr("Star on GitHub")}
           </a>
         </div>
       </header>
-      <main>
+      <main id="main-content" tabIndex={-1}>
         {temporary && (
           <div className="row sessionBanner">
-            <strong>Temporary session</strong>
-            <span>Closing or reloading this tab discards its documents.</span>
-            <button onClick={() => askDiscardSession(true)}>End session</button>
+            <strong>{tr("Temporary session")}</strong>
+            <span>
+              {tr("Closing or reloading this tab discards its documents.")}
+            </span>
+            <button onClick={() => askDiscardSession(true)}>
+              {tr("End session")}
+            </button>
           </div>
         )}
         {discardSession && (
           <ConfirmDialog
             confirmation={{
-              title: "End temporary session?",
-              message:
+              title: tr("End temporary session?"),
+              message: tr(
                 "Discard all temporary documents? Your saved library remains separate.",
-              action: "Discard temporary documents",
+              ),
+              action: tr("Discard temporary documents"),
               proceed: () => {
                 setTemporary(false);
                 toggle(false);
@@ -147,20 +164,31 @@ function App() {
                     toggle(true);
                   }}
                 />{" "}
-                Temporary session
+                {tr("Temporary session")}
               </label>
               <p>
-                Keep new documents in this tab only. Existing saved documents
-                stay separate.
+                {tr(
+                  "Keep new documents in this tab only. Existing saved documents stay separate.",
+                )}
               </p>
             </section>
             <section>
               <label>
-                Language{" "}
-                <select value={lang} onChange={(e) => language(e.target.value)}>
-                  <option value="en">English</option>
-                  <option value="fr">Français</option>
-                  <option value="ar">العربية</option>
+                {tr("Language")}{" "}
+                <select
+                  value={lang}
+                  onChange={(e) => {
+                    const next = parseLocale(e.target.value);
+                    localStorage.smartscanLanguage = next;
+                    applyLocale(next);
+                    language(next);
+                  }}
+                >
+                  {Object.entries(locales).map(([code, label]) => (
+                    <option key={code} value={code} lang={code}>
+                      {label}
+                    </option>
+                  ))}
                 </select>
               </label>
               <label>
@@ -169,7 +197,7 @@ function App() {
                   checked={dark}
                   onChange={() => theme(!dark)}
                 />{" "}
-                Dark mode
+                {tr("Dark mode")}
               </label>
             </section>
           </>
@@ -177,7 +205,9 @@ function App() {
           !window.Worker ||
           !crypto.randomUUID ? (
           <p role="alert">
-            Use a modern browser with storage enabled over HTTPS or localhost.
+            {tr(
+              "Use a modern browser with storage enabled over HTTPS or localhost.",
+            )}
           </p>
         ) : (
           <>
@@ -188,26 +218,36 @@ function App() {
               temporary={temporary}
             />
             {inLibrary && (
-              <aside className="edition-notice" aria-label="Desktop edition">
+              <aside
+                className="edition-notice"
+                aria-label={tr("Desktop edition")}
+              >
                 <span className="edition-notice-icon">
                   <Monitor size={22} aria-hidden="true" />
                 </span>
                 <div>
-                  <strong>The desktop edition includes more features</strong>
+                  <strong>
+                    {tr("The desktop edition includes more features")}
+                  </strong>
                   <p>
-                    Get advanced batch processing and more PDF export controls.
+                    {tr(
+                      "Get advanced batch processing and more PDF export controls.",
+                    )}
                   </p>
                 </div>
                 <a href="#/editions">
-                  Compare editions <ArrowRight size={16} aria-hidden="true" />
+                  {tr("Compare editions") + " "}
+                  <ArrowRight size={16} aria-hidden="true" />
                 </a>
               </aside>
             )}
           </>
         )}
         <footer>
-          <ShieldCheck size={17} /> Files stay in this browser. Keep your
-          originals and back up before clearing site data.
+          <ShieldCheck size={17} />{" "}
+          {tr(
+            "Files stay in this browser. Keep your originals and back up before clearing site data.",
+          )}
         </footer>
       </main>
     </>
