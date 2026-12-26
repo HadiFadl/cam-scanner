@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Modal } from "./Modal";
 import { raster, type Page } from "./model";
 import { vision, valid, type Corners } from "./vision";
@@ -14,6 +14,35 @@ export function Crop({
   const [points, set] = useState<Corners | null>(null),
     [message, say] = useState("");
   const [src, show] = useState("");
+  const [detecting, setDetecting] = useState(false);
+  const generation = useRef(0);
+  const preview = useRef<HTMLCanvasElement | null>(null);
+  useEffect(() => () => { generation.current++; }, []);
+  function close() {
+    generation.current++;
+    setDetecting(false);
+    set(null);
+  }
+  function detect(canvas: HTMLCanvasElement) {
+    const current = ++generation.current;
+    setDetecting(true);
+    say("Looking for page edges. You can adjust corners manually.");
+    void vision(canvas)
+      .then((found) => {
+        if (generation.current !== current) return;
+        if (Array.isArray(found) && valid(found)) {
+          set(found);
+          say("Review detected edges. Drag handles or use arrow keys.");
+        } else say("No reliable boundary found. Set four corners manually.");
+      })
+      .catch(() => {
+        if (generation.current === current)
+          say("Automatic detection unavailable. Adjust four corners manually.");
+      })
+      .finally(() => {
+        if (generation.current === current) setDetecting(false);
+      });
+  }
   return !points ? (
     <button
       onClick={() =>
@@ -28,35 +57,29 @@ export function Crop({
             },
             1100,
           );
-          const found = await vision(c);
-          const detected = Array.isArray(found) && valid(found);
-          say(
-            detected
-              ? "Review the detected edges."
-              : "No reliable boundary. Set the four corners manually.",
-          );
-          set(
-            detected
-              ? found
-              : (page.corners ?? [
-                  [0, 0],
-                  [1, 0],
-                  [1, 1],
-                  [0, 1],
-                ]),
-          );
+          preview.current = c;
           show(c.toDataURL());
+          set(page.corners ?? [
+            [0, 0],
+            [1, 0],
+            [1, 1],
+            [0, 1],
+          ]);
+          detect(c);
         })
       }
     >
       Detect & crop
     </button>
   ) : (
-    <Modal title="Review crop" wide close={() => set(null)}>
+    <Modal title="Review crop" wide close={close}>
       <div className="crop">
         <p>
-          {message} Drag handles or use arrow keys. Rotation follows cropping.
+          {message} Rotation follows cropping.
         </p>
+        <button disabled={detecting} onClick={() => { if (preview.current) detect(preview.current); }}>
+          {detecting ? "Detecting edges…" : "Auto-detect edges"}
+        </button>
         <div className="bounds">
           <img src={src} alt="Source before rotation" />
           <svg viewBox="0 0 1 1" preserveAspectRatio="none">
@@ -70,6 +93,9 @@ export function Crop({
           {points.map(([x, y], j) => {
             function update(a: number, b: number) {
               const clip = (n: number) => Math.min(1, Math.max(0, n));
+              generation.current++;
+              setDetecting(false);
+              say("Manual corners selected. Review and apply the crop.");
               set(points!.map((v, k) => (k === j ? [clip(a), clip(b)] : v)));
             }
             return (
@@ -126,12 +152,12 @@ export function Crop({
                 corners: points,
                 refineEdges: false,
               });
-              set(null);
+              close();
             }}
           >
             Apply crop
           </button>
-          <button onClick={() => set(null)}>Cancel</button>
+          <button onClick={close}>Cancel</button>
         </div>
       </div>
     </Modal>
