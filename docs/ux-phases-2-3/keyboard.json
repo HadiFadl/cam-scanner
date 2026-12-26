@@ -1,0 +1,24 @@
+[
+  {
+    "edition": "desktop",
+    "keyboardImport": true,
+    "accessibleDialog": true,
+    "keyboardPdfDownload": true,
+    "returnsFocus": true,
+    "focusAfterEscape": {
+      "tag": "BUTTON",
+      "label": "Export"
+    }
+  },
+  {
+    "edition": "web",
+    "keyboardImport": true,
+    "accessibleDialog": true,
+    "keyboardPdfDownload": true,
+    "returnsFocus": true,
+    "focusAfterEscape": {
+      "tag": "BUTTON",
+      "label": "Export"
+    }
+  }
+]

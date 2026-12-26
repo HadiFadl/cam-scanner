@@ -114,6 +114,16 @@ export function ExportDialog({
             </label>
           ))}
       </fieldset>
+      <p className="export-scope" role="status">
+        {format === "page" ||
+        format === "png" ||
+        format === "jpeg" ||
+        format === "match"
+          ? "Output: current page"
+          : doc.pages.length === 1
+            ? "Output: 1 page"
+            : "Output: all " + doc.pages.length + " pages"}
+      </p>
       {needsOCR && (
         <div className="export-note" role="status">
           <p>

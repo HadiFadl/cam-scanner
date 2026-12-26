@@ -250,3 +250,11 @@ Applied the shared teal theme roles, action colors and focus styles in both prod
 Verified 238 Python tests, Ruff lint and format, both production builds, 10 desktop and 15 web unit tests, and 25 desktop and 30 web Chromium scenarios. GitHub checks for the implementation and keyboard test passed on Chromium, Firefox and WebKit, along with both Python and desktop application jobs. See the [Phase 1 verification](ux-phase-1/RESULTS.md) for the visual evidence, keyboard results and performance comparison.
 
 Phase 1 reran all 40 baseline workflows. Five timing groups initially exceeded the 10% investigation threshold. Four cleared on the matched recheck and the remaining warm three-page web import cleared in a 15-run follow-up per revision. Peak RSS stayed within the investigation threshold. Phase 2 remains outside this change.
+
+### Unified UX Phases 2 and 3 — editor, recognition and export
+
+Aligned page navigation and editing groups across both editions. The web preview keeps its original/edited comparison and puts page navigation above the image. Desktop retains selection, drag reorder, crop/margin controls, presets and comparison modes. Recognition groups scope and language, identifies active page progress, and keeps transcripts and download actions together. Desktop retains word overlays and finder. Both export dialogs start with format selection and clarify scope. Desktop keeps profile, resolution and layout options, with native PDF safeguards above the advanced controls and the Export action visible in compact windows.
+
+Verified 238 Python tests, Ruff, both production builds, 10 desktop and 15 web unit tests, 25 desktop and 30 web Chromium scenarios, and focused reruns on the final builds. All five CI checks passed on application commit `38ec95c`. The [verification report](ux-phases-2-3/RESULTS.md) records light and dark screenshots, keyboard import and export, focus return, and the timing comparison. The processing engines, storage formats and OCR packs stay on their existing workflow.
+
+Completed 40 timed workflows and 70 matched rechecks. The one-page cold desktop import difference fell to +3% across ten alternating pairs. Warm one-page web import measured 124 → 139 ms in the matched recheck and remains a documented timing difference. Peak sampled RSS stayed within the investigation threshold.

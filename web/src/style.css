@@ -779,6 +779,7 @@ main:has(.editor-layout) {
   font-size: 13px;
 }
 .pages button[aria-pressed="true"] {
+  background: var(--accent-soft);
   box-shadow: inset 0 0 0 1px var(--accent);
 }
 .pages .thumbnail {
@@ -799,10 +800,61 @@ main:has(.editor-layout) {
   font-size: 13px;
 }
 .editor-layout .review {
+  display: block;
   grid-column: 2;
   grid-row: 1;
   position: sticky;
   top: 12px;
+}
+.preview-heading,
+.preview-pagination {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.preview-heading {
+  justify-content: space-between;
+  margin-block-end: var(--space-2);
+}
+.preview-heading h2 {
+  font-size: 1rem;
+  margin: 0;
+}
+.preview-pagination {
+  font-size: 13px;
+}
+.preview-pagination button {
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-size: 1.25rem;
+}
+.tool-content[hidden] {
+  display: none;
+}
+.recognition-setup,
+.recognition-review {
+  display: grid;
+  gap: var(--space-2);
+}
+.recognition-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.recognition-setup legend {
+  font-weight: 650;
+  margin-block-end: var(--space-2);
+}
+.recognition-review {
+  border-block-start: 1px solid var(--line);
+  padding-block-start: var(--space-2);
+}
+.export-scope {
+  font-size: 13px;
+  margin-block: var(--space-2);
 }
 .preview-toolbar.row {
   margin: 0;

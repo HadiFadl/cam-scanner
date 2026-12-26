@@ -129,8 +129,21 @@ async function download(p: Page, n = 1, capture = false) {
     await expect(trigger).toBeFocused();
   }
   await trigger.click();
-  if (capture) await shot(p, "export");
-  await button(p, "Export " + n + " page" + (n === 1 ? "" : "s")).click();
+  const submit = button(p, "Export " + n + " page" + (n === 1 ? "" : "s"));
+  if (capture) {
+    await shot(p, "export");
+    await expect(
+      p.getByRole("group", { name: "Export safeguards" }),
+    ).toBeInViewport();
+    const [action, dialog] = await Promise.all([
+      submit.boundingBox(),
+      p.getByRole("dialog", { name: "Export document" }).boundingBox(),
+    ]);
+    expect(action!.y + action!.height).toBeLessThanOrEqual(
+      dialog!.y + dialog!.height,
+    );
+  }
+  await submit.click();
   const [file] = await Promise.all([
     p.waitForEvent("download"),
     p.getByText("Download", { exact: true }).click(),
@@ -163,10 +176,15 @@ test("A photograph", async ({ page: p }) => {
   await button(p, "Compare").click();
   await p.setViewportSize({ width: 1920, height: 1080 });
   await shot(p, "compare");
+  await p.setViewportSize({ width: 1024, height: 768 });
   await download(p, 1, true);
 });
 test("B scans", async ({ page: p }) => {
   await open(p, dir + "/pages.pdf");
+  const pages = p.getByRole("complementary", { name: "Pages", exact: true });
+  await expect(
+    pages.getByRole("button", { name: "Page 1", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
   await shot(p, "multipage");
   await button(p, "Move down").first().click();
   await expect.poll(async () => (await project(p)).pages[0].idx).toBe(1);
@@ -284,6 +302,9 @@ test("G recover", async ({ page: p }) => {
   await shot(p, "error");
   await open(p);
   await button(p, "Export").click();
+  await p
+    .getByText("Advanced layout and image options", { exact: true })
+    .click();
   await p.getByLabel("Margins (mm)").fill("9000");
   await button(p, "Export 1 page").click();
   await button(p, "Retry").click();
@@ -369,7 +390,7 @@ async function recognition(p: Page, lang: string, progress = false) {
 }
 async function searchable(p: Page, capture = false) {
   await button(p, "Export").click();
-  await p.getByText("Searchable PDF", { exact: true }).click();
+  await p.getByRole("radio", { name: /^Searchable PDF/ }).check();
   if (capture) await shot(p, "ocr-export");
   await button(p, "Export 1 page").click();
   const [file] = await Promise.all([

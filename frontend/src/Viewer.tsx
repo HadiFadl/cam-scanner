@@ -212,7 +212,7 @@ export function Viewer({
       internal && page.result?.uncut ? "uncut" : original ? "original" : kind,
     );
   return (
-    <section className="viewer">
+    <section className="viewer" aria-label="Page preview">
       <div className="viewtop">
         <span>
           {points

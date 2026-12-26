@@ -68,7 +68,6 @@ footer,
 .viewtop,
 .control,
 .toggle,
-.formats,
 .progress,
 .error,
 .search,
@@ -98,7 +97,6 @@ button,
 button:hover:not(:disabled),
 a.icon:hover,
 .tools .active,
-.formats [aria-pressed="true"],
 .presets .selected {
   background: var(--light);
   color: var(--accent);
@@ -517,15 +515,71 @@ footer {
   gap: 12px;
   margin-top: 20px;
 }
-.formats {
-  background: var(--bg);
-  padding: 4px;
-  border-radius: 10px;
-  gap: 3px;
+dialog[open]:has(.export-body) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
 }
-.formats button {
-  flex: 1;
-  font-size: 13px;
+dialog:has(.export-body) > header,
+.export-actions {
+  flex-shrink: 0;
+}
+.export-body {
+  min-height: 0;
+  overflow-y: auto;
+  padding-inline: 3px;
+  margin-inline: -3px;
+}
+.export-actions {
+  margin-block-start: var(--space-3);
+  padding-block-start: var(--space-3);
+  border-block-start: 1px solid var(--line);
+}
+.export-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.export-options legend,
+.export-recognition legend,
+.recognition-setup legend {
+  font-weight: 700;
+  margin-block-end: var(--space-2);
+}
+.export-option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--line);
+  border-radius: var(--space-2);
+  cursor: pointer;
+}
+.export-option:has(input:checked) {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.export-option small {
+  display: block;
+  line-height: 1.35;
+  margin-block-start: 3px;
+}
+.export-scope {
+  margin-block: var(--space-2);
+}
+.export-recognition {
+  border-block: 1px solid var(--line);
+  padding-block: var(--space-2);
+}
+.export-advanced {
+  margin-block: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--space-2);
+}
+.export-advanced summary {
+  cursor: pointer;
 }
 .done {
   text-align: center;
@@ -673,6 +727,13 @@ progress {
 }
 .tools button {
   padding: 7px 12px;
+}
+.tool-cluster {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-inline-end: 1px solid var(--line);
+  padding-inline-end: 4px;
 }
 .tools i,
 .zoom i {

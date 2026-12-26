@@ -40,3 +40,7 @@ Sources: [public edition comparison](../web/src/Editions.tsx), [user guide](USER
 ### Phase 1 preservation review
 
 The [Phase 1 verification](ux-phase-1/RESULTS.md) covers the shared theme, navigation, import, and dialog changes against this baseline. Browser Camera and desktop Batches remain separate entry points. Desktop staged import, empty projects, sort and pagination remain available. The approved Phase 0 export focus-return exception is resolved in both editions.
+
+### Phases 2 and 3 preservation review
+
+[Editor, recognition and export verification](ux-phases-2-3/RESULTS.md) covers page navigation, desktop comparisons and selected-page tools, web narrow-screen presentation, OCR language/scope/review, and both editions' export safeguards. Web output scope is announced after the format choice. Desktop resolution, profile, advanced layout and page selection remain available in the format-first dialog.

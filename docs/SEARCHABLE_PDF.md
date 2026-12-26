@@ -1,6 +1,6 @@
 # Searchable PDF strategy
 
-In Export, select PDF and enable **Searchable PDF**. Choose languages and segmentation. Use saved page languages and layouts to reuse per-page settings when available. Include TXT in ZIP packages the validated PDF with UTF-8 text. Ordinary PDF export does not call OCR.
+In the desktop Export dialog, choose **Searchable PDF** as the format. Choose languages and segmentation. Use saved page languages and layouts to reuse per-page settings when available. Include TXT in ZIP packages the validated PDF with UTF-8 text. Ordinary PDF export does not call OCR.
 
 The engine first assembles and validates the requested visible PDF. For generated raster pages the OCR input comes directly from the encoded final image. This avoids interpolation from rendering a sheet with extra margins. Phase 4 records the placement in points. For a word rectangle [l,t,r,b] in an input W by H and a PDF placement [x,y,w,h], its expected lower-left point is (x+l·w/W, y+h−b·h/H). The top-right point is (x+r·w/W, y+h−t·h/H). The inspection overlay uses a reduced copy of that same input.
 
