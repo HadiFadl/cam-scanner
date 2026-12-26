@@ -1,0 +1,182 @@
+[
+  {
+    "pair": 1,
+    "variant": "baseline",
+    "uploadStarted": 272.711151,
+    "importFinished": 1291.9225359999996,
+    "total": 1717.6663279999993,
+    "visibleMs": 1414.8656409999999,
+    "settleMs": 27.965195000000676
+  },
+  {
+    "pair": 1,
+    "variant": "candidate",
+    "uploadStarted": 181.52536400000008,
+    "importFinished": 1212.4598489999998,
+    "total": 1615.7882049999998,
+    "visibleMs": 1408.3412789999993,
+    "settleMs": 25.039878999999928
+  },
+  {
+    "pair": 2,
+    "variant": "candidate",
+    "uploadStarted": 233.3086800000001,
+    "importFinished": 1228.114717999999,
+    "total": 1672.2126059999991,
+    "visibleMs": 1415.1209299999991,
+    "settleMs": 28.838627000000997
+  },
+  {
+    "pair": 2,
+    "variant": "baseline",
+    "uploadStarted": 205.6527389999992,
+    "importFinished": 1203.6003309999996,
+    "total": 1653.4497809999993,
+    "visibleMs": 1425.772171999999,
+    "settleMs": 21.97582599999987
+  },
+  {
+    "pair": 3,
+    "variant": "baseline",
+    "uploadStarted": 210.4093099999991,
+    "importFinished": 1206.901603000002,
+    "total": 1691.6500550000019,
+    "visibleMs": 1441.299469999998,
+    "settleMs": 39.78016200000275
+  },
+  {
+    "pair": 3,
+    "variant": "candidate",
+    "uploadStarted": 252.43402400000195,
+    "importFinished": 1248.9629630000018,
+    "total": 1680.101466,
+    "visibleMs": 1403.2033119999978,
+    "settleMs": 30.64182200000141
+  },
+  {
+    "pair": 4,
+    "variant": "candidate",
+    "uploadStarted": 209.28419099999883,
+    "importFinished": 1214.8654419999984,
+    "total": 1758.4851679999992,
+    "visibleMs": 1525.1123430000007,
+    "settleMs": 23.590480999999272
+  },
+  {
+    "pair": 4,
+    "variant": "baseline",
+    "uploadStarted": 203.0668740000001,
+    "importFinished": 1192.1717819999976,
+    "total": 1639.4034140000003,
+    "visibleMs": 1402.2265189999998,
+    "settleMs": 33.46871200000169
+  },
+  {
+    "pair": 5,
+    "variant": "baseline",
+    "uploadStarted": 262.9875299999985,
+    "importFinished": 1283.028965000005,
+    "total": 1679.719431000005,
+    "visibleMs": 1390.104035999997,
+    "settleMs": 25.307950000002165
+  },
+  {
+    "pair": 5,
+    "variant": "candidate",
+    "uploadStarted": 286.1011339999968,
+    "importFinished": 1340.4336939999994,
+    "total": 1751.2520829999994,
+    "visibleMs": 1436.395359000002,
+    "settleMs": 25.51565199999459
+  },
+  {
+    "pair": 6,
+    "variant": "candidate",
+    "uploadStarted": 261.2664450000011,
+    "importFinished": 1588.8805869999997,
+    "total": 2283.534950000001,
+    "visibleMs": 1995.6258799999996,
+    "settleMs": 40.20616300000256
+  },
+  {
+    "pair": 6,
+    "variant": "baseline",
+    "uploadStarted": 218.02864799999952,
+    "importFinished": 1236.956882999999,
+    "total": 1749.5598020000034,
+    "visibleMs": 1494.9651989999984,
+    "settleMs": 36.427404999994906
+  },
+  {
+    "pair": 7,
+    "variant": "baseline",
+    "uploadStarted": 333.6552179999999,
+    "importFinished": 1451.5945720000018,
+    "total": 1936.1115310000023,
+    "visibleMs": 1663.5014029999948,
+    "settleMs": 30.471689000005426
+  },
+  {
+    "pair": 7,
+    "variant": "candidate",
+    "uploadStarted": 234.45362300000124,
+    "importFinished": 1269.702096000001,
+    "total": 1739.4637969999967,
+    "visibleMs": 1499.8274479999964,
+    "settleMs": 27.79892700000346
+  },
+  {
+    "pair": 8,
+    "variant": "candidate",
+    "uploadStarted": 210.3788349999959,
+    "importFinished": 1219.1246059999976,
+    "total": 1621.4430649999995,
+    "visibleMs": 1376.097907999996,
+    "settleMs": 34.01029600000038
+  },
+  {
+    "pair": 8,
+    "variant": "baseline",
+    "uploadStarted": 217.20413199999894,
+    "importFinished": 1222.0725010000024,
+    "total": 1697.167048999996,
+    "visibleMs": 1464.7666650000028,
+    "settleMs": 29.108194000000367
+  },
+  {
+    "pair": 9,
+    "variant": "baseline",
+    "uploadStarted": 261.2625160000025,
+    "importFinished": 1269.0523549999925,
+    "total": 1666.488068999999,
+    "visibleMs": 1430.3529469999921,
+    "settleMs": 25.02538999999524
+  },
+  {
+    "pair": 9,
+    "variant": "candidate",
+    "uploadStarted": 314.8132489999989,
+    "importFinished": 1744.8572590000113,
+    "total": 2469.822159000003,
+    "visibleMs": 2145.0702420000016,
+    "settleMs": 44.31729799999448
+  },
+  {
+    "pair": 10,
+    "variant": "candidate",
+    "uploadStarted": 568.4511050000001,
+    "importFinished": 1670.7350450000085,
+    "total": 2183.2306360000075,
+    "visibleMs": 1698.2150859999965,
+    "settleMs": 24.407263000000967
+  },
+  {
+    "pair": 10,
+    "variant": "baseline",
+    "uploadStarted": 274.1942510000081,
+    "importFinished": 1373.181236999997,
+    "total": 1833.0908429999981,
+    "visibleMs": 1521.035253000009,
+    "settleMs": 25.85413699998753
+  }
+]

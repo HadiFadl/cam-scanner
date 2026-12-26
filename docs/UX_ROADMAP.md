@@ -18,3 +18,5 @@ Dependencies: 0 runtime baseline -> 1 -> 2 -> 3 -> 4A/4B independently -> 5 -> 6
 Phase 0 runtime evidence is recorded in the [audit](UX_AUDIT.md) and [acceptance results](ux-phase-0/RESULTS.md). Phase 0 measured the pinned application baseline. Both editions failed the export dialog focus-return check. The repository owner accepted this documented baseline exception for Phase 0. Phase 0 left the focus defect open.
 
 Phase 1 applies the shared theme, navigation, library and dialog contracts. Keyboard export focus return now passes in both editions. See [Phase 1 verification](ux-phase-1/RESULTS.md) for feature checks and comparison with the Phase 0 baseline.
+
+Phases 2 and 3 align the editor, recognition and export workflows across editions. Desktop retains side-by-side and divider comparison, selected-page tools and advanced PDF options. The web retains preview-first narrow layouts and its existing export choices. See [Phases 2 and 3 verification](ux-phases-2-3/RESULTS.md).
