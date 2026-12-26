@@ -103,10 +103,27 @@ function App() {
       </header>
       <main>
         {temporary && (
-          <p role="status">
-            Temporary session · Reloading or closing this tab discards these
-            documents.
-          </p>
+          <div className="row sessionBanner">
+            <strong>Temporary session</strong>
+            <span>Closing or reloading this tab discards its documents.</span>
+            <button onClick={() => askDiscardSession(true)}>End session</button>
+          </div>
+        )}
+        {discardSession && (
+          <ConfirmDialog
+            confirmation={{
+              title: "End temporary session?",
+              message:
+                "Discard all temporary documents? Your saved library remains separate.",
+              action: "Discard temporary documents",
+              proceed: () => {
+                setTemporary(false);
+                toggle(false);
+                location.hash = "/library";
+              },
+            }}
+            close={() => askDiscardSession(false)}
+          />
         )}
         {route === "#/editions" ? (
           <Editions />
@@ -132,21 +149,6 @@ function App() {
                 />{" "}
                 Temporary session
               </label>
-              {discardSession && (
-                <ConfirmDialog
-                  confirmation={{
-                    title: "End temporary session?",
-                    message:
-                      "Discard every temporary document? Your saved library remains separate.",
-                    action: "Discard temporary documents",
-                    proceed: () => {
-                      setTemporary(false);
-                      toggle(false);
-                    },
-                  }}
-                  close={() => askDiscardSession(false)}
-                />
-              )}
               <p>
                 Keep new documents in this tab only. Existing saved documents
                 stay separate.
@@ -171,13 +173,20 @@ function App() {
               </label>
             </section>
           </>
-        ) : !window.indexedDB || !window.Worker || !crypto.randomUUID ? (
+        ) : (!temporary && !window.indexedDB) ||
+          !window.Worker ||
+          !crypto.randomUUID ? (
           <p role="alert">
             Use a modern browser with storage enabled over HTTPS or localhost.
           </p>
         ) : (
           <>
-            <Workspace route={route} title={title} />
+            <Workspace
+              key={String(temporary)}
+              route={route}
+              title={title}
+              temporary={temporary}
+            />
             {inLibrary && (
               <aside className="edition-notice" aria-label="Desktop edition">
                 <span className="edition-notice-icon">

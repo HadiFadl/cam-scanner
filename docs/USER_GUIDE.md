@@ -29,6 +29,14 @@ Choose **Searchable PDF** in Export to create a selectable copy. Enable the TXT 
 
 [Examples](QUALITY_ASSURANCE.md)
 
+## Web camera, temporary sessions and offline use
+
+Open **Camera**. Use **Capture now**, or hold steady for automatic capture. Inspect the preview, then choose **Keep page** or **Retake**. Use **Next page** to resume automatic capture, or capture the next page manually. Import the kept pages when done. If the browser cannot start the camera, use the device camera or import a file.
+
+Turn on **Temporary session** in web Settings to open a separate, tab-only library. Export or back up anything you want to keep before selecting **End session**, reloading or closing the tab. **Storage and restore** in the library accepts document backups. Restored documents follow the storage mode of the current library.
+
+In Settings, **Prepare for offline use** caches and verifies the application and OCR resources. Wait for verification before going offline. Close every SmartScan tab and reopen when an update asks you to do so. Browser storage estimates cover the site, including cached resources. Keep a separate backup in case the browser evicts site data.
+
 ## Phase 8 desktop candidate
 
 Follow [installation](OFFLINE_INSTALLATION.md). Open F1 for local help and Help → Diagnostics to check languages and files. Use [backup and restore](BACKUP_RESTORE.md) before changing versions. See [troubleshooting](TROUBLESHOOTING.md) for recovery.

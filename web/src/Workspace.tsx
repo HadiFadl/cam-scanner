@@ -1,7 +1,12 @@
 import { Capture } from "./Capture";
 import { scan } from "./scan";
 import { Thumbnail } from "./Thumbnail";
-import { scanIndices, sessionEpoch } from "./model";
+import {
+  maxDocumentBytes,
+  maxDocumentPages,
+  scanIndices,
+  sessionEpoch,
+} from "./model";
 import { Batch } from "./Batch";
 import { recognize, normalize } from "./ocr";
 import { encode, exportPdf } from "./export";
@@ -60,7 +65,15 @@ function Preview({ page }: { page: Page }) {
   }, [page]);
   return <div className="preview" ref={ref} />;
 }
-export function Workspace({ route, title }: { route: string; title: string }) {
+export function Workspace({
+  route,
+  title,
+  temporary,
+}: {
+  route: string;
+  title: string;
+  temporary: boolean;
+}) {
   const [capturing, capture] = useState(false);
   const [confirmation, confirmAction] = useState<Confirmation | null>(null);
   const [renaming, rename] = useState(false);
@@ -116,17 +129,21 @@ export function Workspace({ route, title }: { route: string; title: string }) {
   const [initialized, ready] = useState(false);
   const [usage, usageText] = useState("");
   async function refresh() {
-    if (navigator.storage?.estimate) {
-      const { usage = 0, quota = 0 } = await navigator.storage.estimate();
+    set(await list());
+    if (!temporary) {
+      const estimate = await navigator.storage
+        ?.estimate?.()
+        .catch(() => undefined);
+      const { usage = 0, quota = 0 } = estimate ?? {};
       usageText(
-        Math.ceil(usage / 1048576) +
-          " MB used of " +
-          Math.floor(quota / 1048576) +
-          " MB on this origin" +
-          (usage > quota * 0.8 ? " · Back up now, storage nearly full" : ""),
+        quota
+          ? `${Math.ceil(usage / 1048576)} MB used of approximately ${Math.floor(quota / 1048576)} MB for this site` +
+              (usage > quota * 0.8
+                ? " · Storage nearly full. Back up your documents."
+                : "")
+          : "This browser does not provide a storage estimate.",
       );
     }
-    set(await list());
   }
   useEffect(() => {
     void run(refresh).finally(() => ready(true));
@@ -165,6 +182,7 @@ export function Workspace({ route, title }: { route: string; title: string }) {
       const eligible = new Map<Blob, Set<number>>();
       if (auto)
         for (let n = doc?.pages.length ?? 0; n < pages.length; n++) {
+          if (epoch !== sessionEpoch) return;
           status("Scanning page " + (n + 1) + " of " + pages.length + "…");
           try {
             const { source, index } = pages[n];
@@ -185,10 +203,20 @@ export function Workspace({ route, title }: { route: string; title: string }) {
         pages,
       };
       await edit({ ...next, pages });
+      if (epoch !== sessionEpoch) return;
       location.hash = "/editor/" + next.id;
       select(doc?.pages.length ?? 0);
     });
   }
+  const capturePages = maxDocumentPages - (doc?.pages.length ?? 0);
+  const captureBytes = Math.min(
+    90 * 1024 ** 2,
+    maxDocumentBytes -
+      [...new Set(doc?.pages.map((page) => page.source))].reduce(
+        (size, source) => size + source.size,
+        0,
+      ),
+  );
   const upload = (
     <>
       <input
@@ -222,6 +250,8 @@ export function Workspace({ route, title }: { route: string; title: string }) {
       </button>
       {capturing && (
         <Capture
+          maxPages={capturePages}
+          maxBytes={captureBytes}
           finish={(files) => {
             capture(false);
             add(files);
@@ -232,7 +262,10 @@ export function Workspace({ route, title }: { route: string; title: string }) {
           }}
         />
       )}
-      <button onClick={() => capture(true)}>
+      <button
+        disabled={busy || capturePages <= 0 || captureBytes <= 0}
+        onClick={() => capture(true)}
+      >
         <Camera size={18} />
         Camera
       </button>
@@ -271,6 +304,7 @@ export function Workspace({ route, title }: { route: string; title: string }) {
       const targets = allPages ? pages.map((_, index) => index) : [i];
       try {
         for (const index of targets) {
+          if (epoch !== sessionEpoch) return;
           status(
             "Recognizing page " + (index + 1) + " of " + pages.length + "…",
           );
@@ -903,7 +937,12 @@ export function Workspace({ route, title }: { route: string; title: string }) {
             </section>
           ))}
           <details>
-            <summary>Storage and restore</summary> <p>{usage}</p>
+            <summary>Storage and restore</summary>
+            <p>
+              {temporary
+                ? "Restored documents stay in this tab and are discarded when the session ends."
+                : usage}
+            </p>
             <label>
               Restore backup as a new document{" "}
               <input

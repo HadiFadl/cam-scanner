@@ -258,3 +258,9 @@ Aligned page navigation and editing groups across both editions. The web preview
 Verified 238 Python tests, Ruff, both production builds, 10 desktop and 15 web unit tests, 25 desktop and 30 web Chromium scenarios, and focused reruns on the final builds. All five CI checks passed on application commit `38ec95c`. The [verification report](ux-phases-2-3/RESULTS.md) records light and dark screenshots, keyboard import and export, focus return, and the timing comparison. The processing engines, storage formats and OCR packs stay on their existing workflow.
 
 Completed 40 timed workflows and 70 matched rechecks. The one-page cold desktop import difference fell to +3% across ten alternating pairs. Warm one-page web import measured 124 → 139 ms in the matched recheck and remains a documented timing difference. Peak sampled RSS stayed within the investigation threshold.
+
+### Unified UX Phases 4A and 4B — capture, storage and maintenance
+
+Added web capture review and retake, bounded capture buffering, direct temporary-session exit and clearer offline and storage feedback. Desktop batch history reconnects after transient errors, confirms cancellation, preserves completed outputs and exposes unfinished retries. Profile selection checks whether the effective formats can be combined. Desktop Settings surfaces the existing backup, restore and diagnostics paths.
+
+Verified 238 Python tests, Ruff, both production builds, 25 frontend unit tests, focused camera, storage and batch regressions, desktop backup/restore and the frozen Linux backend. The Cloud sandbox blocked verification of the packaged Electron window. In five warm three-page runs per edition and revision, no median timing increase exceeded 10%. Peak sampled RSS held at 963 MiB on desktop and rose from 796 to 823 MiB on web. See the [Phase 4 verification](ux-phase-4/RESULTS.md).

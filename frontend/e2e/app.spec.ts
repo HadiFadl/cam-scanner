@@ -534,6 +534,77 @@ with ZipFile(d/'batch.zip') as z:
     assert len(z.namelist())==3 and not z.testzip()
     for name in z.namelist(): assert len(PdfReader(BytesIO(z.read(name)),strict=True).pages)==1`);
 });
+test("Batch status reconnects and cancelling preserves completed outputs", async ({
+  page: p,
+}) => {
+  let state = "running";
+  let reads = 0;
+  let requests = 0;
+  await p.route("**/api/v1/batches", async (route) => {
+    if (++reads === 2) {
+      await route.fulfill({
+        status: 503,
+        json: { detail: "Temporarily unavailable" },
+      });
+      return;
+    }
+    await route.fulfill({
+      json: [
+        {
+          id: "synthetic-batch",
+          state,
+          elapsed: 1,
+          profile: { name: "Synthetic batch" },
+          combine: false,
+          items: [
+            {
+              doc: "one",
+              name: "Completed page",
+              state: "completed",
+              total: 1,
+              progress: 1,
+            },
+            {
+              doc: "two",
+              name: "Pending page",
+              state,
+              total: 1,
+              progress: state === "completed" ? 1 : 0,
+            },
+          ],
+        },
+      ],
+    });
+  });
+  await p.route("**/api/v1/batches/synthetic-batch/cancel", async (route) => {
+    requests++;
+    state = "cancelled";
+    await route.fulfill({ json: {} });
+  });
+  await p.route("**/api/v1/batches/synthetic-batch/retry", async (route) => {
+    state = "completed";
+    await route.fulfill({ json: {} });
+  });
+  await p.goto("/#/batches");
+  await expect(
+    p.getByText("Progress temporarily unavailable. Reconnecting…"),
+  ).toBeVisible();
+  await expect(
+    p.getByText("Progress temporarily unavailable. Reconnecting…"),
+  ).toHaveCount(0);
+  await button(p, "Cancel").click();
+  const confirmation = p.getByRole("dialog", { name: "Cancel batch?" });
+  await expect(button(confirmation, "Keep processing")).toBeFocused();
+  await p.keyboard.press("Escape");
+  expect(requests).toBe(0);
+  await button(p, "Cancel").click();
+  await button(confirmation, "Cancel batch").click();
+  await expect(p.getByText("Synthetic batch · Cancelled")).toBeVisible();
+  expect(requests).toBe(1);
+  await expect(p.getByRole("link", { name: "Download ZIP" })).toBeVisible();
+  await button(p, "Retry unfinished").click();
+  await expect(p.getByText("2 / 2 complete")).toBeVisible();
+});
 test("Review uncertain words", async ({ page: p }) => {
   await article(p, "eng+ara+fra");
   await recognition(p, "eng");
@@ -650,8 +721,10 @@ for i in range(6): sample()[0].save(d/f'stress{i}.png')`);
     .selectOption("searchable_office");
   await button(p, "Start processing").click();
   const row = p.locator(".history").first();
-  await row.getByText("Cancel", { exact: true }).click();
-  await expect(row).toContainText("cancelled", { timeout: 30000 });
+  await button(row, "Cancel").click();
+  const confirmation = p.getByRole("dialog", { name: "Cancel batch?" });
+  await button(confirmation, "Cancel batch").click();
+  await expect(row).toContainText(" · Cancelled", { timeout: 30000 });
   await row.getByText("Retry unfinished").click();
   await expect(row).toContainText("6 / 6 complete", { timeout: 50000 });
   await shot(p, "vision-batch");

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { valid, vision, type Corners } from "./vision";
 import { supported } from "./scan";
 import { encode } from "./export";
@@ -32,52 +32,104 @@ function quality({ width: w, height: h, data }: ImageData) {
   return "";
 }
 
+function CapturePreview({ photo }: { photo: File }) {
+  const image = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    const url = URL.createObjectURL(photo);
+    const node = image.current!;
+    node.src = url;
+    return () => {
+      node.removeAttribute("src");
+      URL.revokeObjectURL(url);
+    };
+  }, [photo]);
+  return (
+    <img ref={image} className="capturePreview" alt="Captured page preview" />
+  );
+}
+
 export function Capture({
   finish,
   fallback,
+  maxPages,
+  maxBytes,
 }: {
   finish: (pages: File[]) => void;
   fallback: () => void;
+  maxPages: number;
+  maxBytes: number;
 }) {
+  const title = useId();
+  const reviewAction = useRef<HTMLButtonElement>(null);
+  const captureAction = useRef<HTMLButtonElement>(null);
+  const importAction = useRef<HTMLButtonElement>(null);
   const modal = useRef<HTMLDialogElement>(null),
     video = useRef<HTMLVideoElement>(null);
   const [hint, say] = useState("Starting camera…"),
     [points, draw] = useState<Corners>([]),
     [ready, setReady] = useState(false);
   const [files, save] = useState<File[]>([]),
+    [photo, review] = useState<File | null>(null),
     [locked, lock] = useState(false);
   const active = useRef(false),
     snapping = useRef(false),
+    queued = useRef({ pages: 0, bytes: 0 }),
     armed = useRef(true),
     automatic = useRef(true);
   async function snap() {
-    if (!active.current || snapping.current || !video.current?.videoWidth)
+    if (
+      !active.current ||
+      snapping.current ||
+      !video.current?.videoWidth ||
+      queued.current.pages >= maxPages ||
+      queued.current.bytes >= maxBytes
+    )
       return;
     snapping.current = true;
     lock(true);
     armed.current = false;
+    let canvas: HTMLCanvasElement | undefined;
     try {
-      const blob = await encode(frame(video.current, 3600), "image/jpeg");
+      canvas = frame(video.current, 3600);
+      const blob = await encode(canvas, "image/jpeg");
       if (active.current) {
-        save((old) => [
-          ...old,
+        if (queued.current.bytes + blob.size > maxBytes) {
+          say("Capture storage limit reached. Import the pages already kept.");
+          return;
+        }
+        review(
           new File([blob], "Scan-" + Date.now() + ".jpg", {
             type: "image/jpeg",
           }),
-        ]);
-        say("Captured. Position the next page.");
+        );
+        say("Review the page before keeping it.");
       }
     } catch {
       say("Capture failed. Try again.");
     } finally {
+      if (canvas) canvas.width = canvas.height = 0;
       snapping.current = false;
       lock(false);
     }
   }
-  useEffect(() => {
-    const dialog = modal.current!,
-      view = video.current!;
+  useLayoutEffect(() => {
+    const dialog = modal.current!;
+    const opener = document.activeElement;
     dialog.showModal();
+    return () => {
+      dialog.close();
+      queueMicrotask(() => {
+        if (
+          opener instanceof HTMLElement &&
+          opener.isConnected &&
+          document.activeElement === document.body
+        )
+          opener.focus({ preventScroll: true });
+      });
+    };
+  }, []);
+  useEffect(() => {
+    const view = video.current!;
     let stream: MediaStream | undefined,
       closed = false,
       timer = 0,
@@ -90,6 +142,8 @@ export function Capture({
       if (closed) return;
       try {
         if (
+          queued.current.pages >= maxPages ||
+          queued.current.bytes >= maxBytes ||
           !view.videoWidth ||
           document.hidden ||
           !armed.current ||
@@ -175,24 +229,39 @@ export function Capture({
       clearTimeout(timer);
       stop();
       view.srcObject = null;
-      dialog.close();
     };
   }, []);
-  const full =
-    files.length >= 50 ||
-    files.reduce((s, f) => s + f.size, 0) > 90 * 1024 ** 2;
+  useEffect(() => {
+    if (photo) reviewAction.current?.focus();
+  }, [photo]);
+  const full = files.length >= maxPages || queued.current.bytes >= maxBytes;
+  function discard() {
+    if ((!photo && !files.length) || confirm("Discard captured pages?"))
+      finish([]);
+  }
+  function resume(message: string) {
+    review(null);
+    armed.current = false;
+    say(message);
+    requestAnimationFrame(() => {
+      const action = captureAction.current;
+      (action?.disabled ? importAction.current : action)?.focus();
+    });
+  }
   return (
     <dialog
       ref={modal}
       className="capture"
-      onCancel={(e) => {
-        e.preventDefault();
-        if (!files.length || confirm("Discard captured pages?")) finish([]);
+      aria-labelledby={title}
+      onCancel={(event) => {
+        event.preventDefault();
+        discard();
       }}
     >
-      <div className="finderView">
+      <h2 id={title}>{photo ? "Review capture" : "Capture pages"}</h2>
+      <div className="finderView" hidden={!!photo}>
         <video ref={video} muted playsInline />
-        <svg viewBox="0 0 1 1" preserveAspectRatio="none">
+        <svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
           {points.length > 0 && (
             <polygon
               points={points.join(" ")}
@@ -203,49 +272,77 @@ export function Capture({
           )}
         </svg>
       </div>
-      <p role="status">{hint}</p>
-      <div className="row">
-        <label>
-          <input
-            type="checkbox"
-            defaultChecked
-            onChange={(e) => {
-              automatic.current = e.target.checked;
-            }}
-          />{" "}
-          Auto capture
-        </label>
-        <button disabled={!ready || locked || full} onClick={() => void snap()}>
-          Capture now
-        </button>
-        {files.length > 0 && (
+      {photo && <CapturePreview photo={photo} />}
+      <p role="status">
+        {full ? "Document capture limit reached." : hint}
+        {files.length > 0 &&
+          ` ${files.length} ${files.length === 1 ? "page" : "pages"} kept.`}
+      </p>
+      <div className="row captureActions">
+        {photo ? (
           <>
             <button
-              disabled={locked || full}
-              onClick={() => {
-                armed.current = true;
-                say("Hold steady");
-              }}
+              onClick={() => resume("Position the page and capture again.")}
             >
-              Next page
+              Retake
             </button>
             <button
+              ref={reviewAction}
               className="primary"
-              disabled={locked}
-              onClick={() => finish(files)}
+              onClick={() => {
+                queued.current.pages++;
+                queued.current.bytes += photo.size;
+                save([...files, photo]);
+                resume("Page kept.");
+              }}
             >
-              Import {files.length} captured
+              Keep page
             </button>
           </>
+        ) : (
+          <>
+            <label>
+              <input
+                type="checkbox"
+                defaultChecked={automatic.current}
+                onChange={(e) => {
+                  automatic.current = e.target.checked;
+                }}
+              />{" "}
+              Auto capture
+            </label>
+            <button
+              ref={captureAction}
+              disabled={!ready || locked || full}
+              onClick={() => void snap()}
+            >
+              Capture now
+            </button>
+            {files.length > 0 && (
+              <>
+                <button
+                  disabled={locked || full}
+                  onClick={() => {
+                    armed.current = true;
+                    say("Position the next page.");
+                  }}
+                >
+                  Next page
+                </button>
+                <button
+                  ref={importAction}
+                  className="primary"
+                  disabled={locked}
+                  onClick={() => finish(files)}
+                >
+                  Import {files.length} captured
+                </button>
+              </>
+            )}
+            {!ready && <button onClick={fallback}>Device camera</button>}
+          </>
         )}
-        {!ready && <button onClick={fallback}>Device camera</button>}
-        <button
-          onClick={() => {
-            if (!files.length || confirm("Discard captured pages?")) finish([]);
-          }}
-        >
-          Cancel
-        </button>
+        <button onClick={discard}>Cancel</button>
       </div>
     </dialog>
   );

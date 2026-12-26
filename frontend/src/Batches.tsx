@@ -46,6 +46,17 @@ type Batch = {
   profile: Profile;
   combine: boolean;
 };
+const documentLimit = 100;
+const stateLabels: Record<string, string> = {
+  draft: "Ready to start",
+  running: "Processing",
+  cancelling: "Stopping after the current operation",
+  completed: "Completed",
+  partial: "Completed with errors",
+  failed: "Failed",
+  cancelled: "Cancelled",
+  interrupted: "Interrupted",
+};
 const active = (b: Batch) => ["running", "cancelling"].includes(b.state);
 const values = (p: Profile): Profile => ({
   name: p.name,
@@ -238,8 +249,20 @@ export function Batches() {
     [editing, edit] = useState(false),
     [busy, lock] = useState(false),
     [note, say] = useState(""),
+    [cancelBatch, confirmCancel] = useState<string | null>(null),
+    [refreshIssue, setRefreshIssue] = useState(false),
     [overrides, override] = useState<Record<string, string>>({});
   const current = list.find((v) => v.id === id);
+  const defaultId = localStorage.getItem("defaultProfile") || "saved";
+  const documentIds = docs.filter((d) => d.count > 0).map((d) => d.id);
+  const canCombine =
+    p &&
+    !p.text &&
+    p.config.format === "pdf" &&
+    selected.every((key) => {
+      const profile = list.find((v) => v.id === overrides[key]);
+      return !profile || (!profile.text && profile.config.format === "pdf");
+    });
   function select(k: string, rows = list) {
     const next = rows.find((v) => v.id === k) || rows[0];
     if (next) {
@@ -267,26 +290,48 @@ export function Batches() {
     setDocs(rows);
   }
   useEffect(() => {
-    Promise.all([
-      documents(),
-      loadProfiles(localStorage.getItem("defaultProfile") || "saved"),
-      refresh(),
-    ]).catch((e) => fail(e.message));
+    void Promise.all([documents(), loadProfiles(defaultId)]).catch((e) =>
+      fail(e.message),
+    );
+    void refresh().catch(() => setRefreshIssue(true));
   }, []);
   useEffect(() => {
-    if (!batches.some(active)) return;
-    const t = setTimeout(() => refresh().catch((e) => fail(e.message)), 700);
-    return () => clearTimeout(t);
-  }, [batches]);
+    if (busy || (!refreshIssue && !batches.some(active))) return;
+    let stopped = false;
+    let timer: ReturnType<typeof setTimeout>;
+    async function update() {
+      try {
+        const rows = await api<Batch[]>("/batches");
+        if (stopped) return;
+        show(rows);
+        setRefreshIssue(false);
+      } catch {
+        if (stopped) return;
+        setRefreshIssue(true);
+        timer = setTimeout(update, 1500);
+      }
+    }
+    timer = setTimeout(update, 700);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
+  }, [batches, busy, refreshIssue]);
   async function task(fn: () => Promise<void>) {
+    if (busy) return;
     lock(true);
     fail("");
     say("");
     try {
       await fn();
-      await refresh();
     } catch (e) {
       fail(String(e));
+    }
+    try {
+      await refresh();
+      setRefreshIssue(false);
+    } catch {
+      setRefreshIssue(true);
     } finally {
       lock(false);
       say("");
@@ -298,33 +343,38 @@ export function Batches() {
     });
   }
   async function add(files: File[]) {
+    if (files.length + selected.length > documentLimit) {
+      throw Error(`Select up to ${documentLimit} documents per batch.`);
+    }
     const errors = [];
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
       say("Importing " + (i + 1) + " of " + files.length);
-      const doc = await api<Card>("/documents", "POST", {
-        name: file.name.slice(0, 120),
-      });
+      let key: string | undefined;
       try {
+        const doc = await api<Card>("/documents", "POST", {
+          name: file.name.slice(0, 120),
+        });
+        key = doc.id;
         await poll(await upload(doc.id, [file], () => {}), () => {}, 250);
         pick((prev) => [...prev, doc.id]);
       } catch (e) {
         errors.push(file.name + " " + String(e));
-        await api("/documents/" + doc.id, "DELETE").catch(() => {});
+        if (key) await api("/documents/" + key, "DELETE").catch(() => {});
       }
     }
     await documents();
     fail(errors.join(" · "));
   }
   async function create() {
-    const body = Object.fromEntries(
-      selected
-        .filter((k) => overrides[k])
-        .map((k) => [k, values(list.find((v) => v.id === overrides[k])!)]),
-    );
+    const body: Record<string, Profile> = {};
+    for (const key of selected) {
+      const profile = list.find((v) => v.id === overrides[key]);
+      if (profile) body[key] = values(profile);
+    }
     const b = await api<Batch>("/batches", "POST", {
       profile: p,
-      combine,
+      combine: !!canCombine && combine,
       documents: selected,
       overrides: body,
     });
@@ -348,10 +398,11 @@ export function Batches() {
         </div>
         <button
           className="outline"
+          disabled={busy}
           onClick={() => {
             pick([]);
             override({});
-            select(localStorage.getItem("defaultProfile") || "saved");
+            select(defaultId);
             join(false);
           }}
         >
@@ -364,17 +415,32 @@ export function Batches() {
         <section className="box">
           <div className="row">
             <h2>Documents · {selected.length}</h2>
-            <button
-              onClick={() =>
-                pick(
-                  selected.length
-                    ? []
-                    : docs.filter((d) => d.count).map((d) => d.id),
-                )
-              }
-            >
-              {selected.length ? "Clear" : "Select all"}
-            </button>
+            <div className="row">
+              <button
+                disabled={
+                  busy ||
+                  !documentIds.length ||
+                  selected.length >= documentLimit
+                }
+                onClick={() =>
+                  pick(
+                    [...new Set([...selected, ...documentIds])].slice(
+                      0,
+                      documentLimit,
+                    ),
+                  )
+                }
+              >
+                Select{" "}
+                {documentIds.length > documentLimit ? "up to 100" : "all"}
+              </button>
+              <button
+                disabled={busy || !selected.length}
+                onClick={() => pick([])}
+              >
+                Clear
+              </button>
+            </div>
           </div>
           <label className="fileBatch">
             <FolderUp />
@@ -405,7 +471,10 @@ export function Batches() {
                   /\.(pdf|jpe?g|png)$/i.test(f.name),
                 );
                 e.target.value = "";
-                if (!files.length || files.length + selected.length > 100) {
+                if (
+                  !files.length ||
+                  files.length + selected.length > documentLimit
+                ) {
                   fail(
                     "Choose a folder with supported documents. Select up to 100 files in total.",
                   );
@@ -428,7 +497,12 @@ export function Batches() {
                 <label>
                   <input
                     type="checkbox"
-                    disabled={!d.count}
+                    disabled={
+                      busy ||
+                      !d.count ||
+                      (!selected.includes(d.id) &&
+                        selected.length >= documentLimit)
+                    }
                     checked={selected.includes(d.id)}
                     onChange={(e) =>
                       pick(
@@ -442,6 +516,7 @@ export function Batches() {
                 </label>
                 {selected.includes(d.id) && (
                   <select
+                    disabled={busy}
                     aria-label={"Profile for " + d.name}
                     value={overrides[d.id] || ""}
                     onChange={(e) =>
@@ -467,20 +542,36 @@ export function Batches() {
         <section className="box">
           <div className="row">
             <h2>Processing profile</h2>
-            <button onClick={() => edit(true)}>Manage</button>
+            <button disabled={busy || !p} onClick={() => edit(true)}>
+              Manage
+            </button>
           </div>
           {p && (
             <>
-              <Choice
-                label="Profile"
-                choices={choices(list)}
-                value={id}
-                onChange={(k) => select(k)}
-              />
-              <ProfileForm p={p} set={set} />
-              {!p.text && p.config.format === "pdf" && (
-                <Toggle label="Combine PDFs" value={combine} onChange={join} />
-              )}
+              <fieldset disabled={busy} className="batchFields">
+                <Choice
+                  label="Profile"
+                  choices={choices(list)}
+                  value={id}
+                  onChange={(k) => select(k)}
+                />
+                <ProfileForm p={p} set={set} />
+                {canCombine ? (
+                  <Toggle
+                    label="Combine PDFs"
+                    value={combine}
+                    onChange={join}
+                  />
+                ) : (
+                  !p.text &&
+                  p.config.format === "pdf" && (
+                    <p>
+                      Choose PDF profiles for every selected document to combine
+                      outputs.
+                    </p>
+                  )
+                )}
+              </fieldset>
               <button
                 disabled={busy || !selected.length}
                 className="primary recognize"
@@ -494,6 +585,10 @@ export function Batches() {
         </section>
       </div>
       <h2>Batch history</h2>
+      {refreshIssue && (
+        <p role="status">Progress temporarily unavailable. Reconnecting…</p>
+      )}
+      {!batches.length && <p>No batches yet.</p>}
       {batches.map((b) => {
         const done = b.items.filter((i) => i.state === "completed").length;
         const path = base + "/batches/" + b.id;
@@ -501,18 +596,28 @@ export function Batches() {
           <section className="box history" key={b.id}>
             <div className="row">
               <strong>
-                {b.profile.name} · {b.state}
+                {b.profile.name} · {stateLabels[b.state] || b.state}
               </strong>
               <span role="status">
                 {done} / {b.items.length} complete
               </span>
               {active(b) ? (
-                <button onClick={() => action(b.id, "/cancel")}>Cancel</button>
+                <button
+                  disabled={busy || b.state === "cancelling"}
+                  onClick={() => confirmCancel(b.id)}
+                >
+                  {b.state === "cancelling" ? "Stopping…" : "Cancel"}
+                </button>
               ) : (
                 <>
                   {b.state !== "completed" && (
-                    <button onClick={() => action(b.id, "/retry")}>
-                      Retry unfinished
+                    <button
+                      disabled={busy}
+                      onClick={() =>
+                        action(b.id, b.state === "draft" ? "/start" : "/retry")
+                      }
+                    >
+                      {b.state === "draft" ? "Start batch" : "Retry unfinished"}
                     </button>
                   )}
                   {!!done && (
@@ -521,9 +626,10 @@ export function Batches() {
                     </a>
                   )}
                   <a href={path + "/report"} download>
-                    Report
+                    Download batch report
                   </a>
                   <button
+                    disabled={busy}
                     onClick={() => {
                       if (confirm("Remove this batch from history?"))
                         action(b.id, "");
@@ -544,7 +650,11 @@ export function Batches() {
               }{" "}
               remaining · {b.elapsed}s
             </small>
-            <progress value={done} max={b.items.length || 1} />
+            <progress
+              aria-label="Documents completed"
+              value={done}
+              max={b.items.length || 1}
+            />
             {b.items.map((i) => (
               <div key={i.doc} className="row">
                 <span>
@@ -564,57 +674,85 @@ export function Batches() {
           </section>
         );
       })}
-      {editing && p && (
-        <Modal title="Manage profiles" close={() => edit(false)}>
-          <ErrorBox message={error} clear={() => fail("")} />
-          <Choice
-            label="Profile"
-            choices={choices(list)}
-            value={id}
-            onChange={(k) => select(k)}
-          />
-          <label className="control">
-            Profile name
-            <input
-              value={p.name}
-              onChange={(e) => set({ ...p, name: e.target.value })}
-            />
-          </label>
-          <ProfileForm p={p} set={set} />
+      {cancelBatch && (
+        <Modal title="Cancel batch?" close={() => confirmCancel(null)}>
+          <p>
+            Completed outputs are kept. You can retry unfinished documents
+            later.
+          </p>
           <div className="languageRow">
+            <button data-dialog-focus onClick={() => confirmCancel(null)}>
+              Keep processing
+            </button>
             <button
+              className="primary"
               onClick={() => {
-                localStorage.setItem("defaultProfile", id);
-                edit(false);
+                action(cancelBatch, "/cancel");
+                confirmCancel(null);
               }}
             >
-              Set default
-            </button>
-            {!current?.builtin && (
-              <>
-                <button onClick={() => task(() => save(false))}>
-                  Save changes
-                </button>
-                <button
-                  onClick={() =>
-                    task(async () => {
-                      if (confirm("Delete this profile?")) {
-                        await api("/profiles/" + id, "DELETE");
-                        await loadProfiles("saved");
-                        override({});
-                        edit(false);
-                      }
-                    })
-                  }
-                >
-                  Delete
-                </button>
-              </>
-            )}
-            <button className="primary" onClick={() => task(() => save(true))}>
-              Save as new
+              Cancel batch
             </button>
           </div>
+        </Modal>
+      )}
+      {editing && p && (
+        <Modal title="Manage profiles" close={() => edit(false)} busy={busy}>
+          <fieldset disabled={busy} className="batchFields">
+            <ErrorBox message={error} clear={() => fail("")} />
+            <Choice
+              label="Profile"
+              choices={choices(list)}
+              value={id}
+              onChange={(k) => select(k)}
+            />
+            <label className="control">
+              Profile name
+              <input
+                value={p.name}
+                onChange={(e) => set({ ...p, name: e.target.value })}
+              />
+            </label>
+            <ProfileForm p={p} set={set} />
+            <div className="languageRow">
+              <button
+                disabled={id === defaultId}
+                onClick={() => {
+                  localStorage.setItem("defaultProfile", id);
+                  edit(false);
+                }}
+              >
+                {id === defaultId ? "Current default" : "Set default"}
+              </button>
+              {!current?.builtin && (
+                <>
+                  <button onClick={() => task(() => save(false))}>
+                    Save changes
+                  </button>
+                  <button
+                    onClick={() =>
+                      task(async () => {
+                        if (confirm("Delete this profile?")) {
+                          await api("/profiles/" + id, "DELETE");
+                          await loadProfiles("saved");
+                          override({});
+                          edit(false);
+                        }
+                      })
+                    }
+                  >
+                    Delete
+                  </button>
+                </>
+              )}
+              <button
+                className="primary"
+                onClick={() => task(() => save(true))}
+              >
+                Save as new
+              </button>
+            </div>
+          </fieldset>
         </Modal>
       )}
     </main>

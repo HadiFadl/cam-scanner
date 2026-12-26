@@ -266,6 +266,18 @@ test("temporary session does not replace saved documents", async ({ page }) => {
     .locator("input[multiple]")
     .setInputFiles("../desktop/fixtures/ara.png");
   await expect(page.locator(".preview canvas")).toBeVisible();
+  await page.getByRole("button", { name: "End session" }).click();
+  await page
+    .getByRole("button", { name: "Discard temporary documents" })
+    .click();
+  await expect(page.getByText("eng.png", { exact: true })).toBeVisible();
+  await page.getByText("Settings", { exact: true }).click();
+  await page.getByLabel("Temporary session").check();
+  await page.getByText("Library", { exact: true }).click();
+  await page
+    .locator("input[multiple]")
+    .setInputFiles("../desktop/fixtures/ara.png");
+  await expect(page.locator(".preview canvas")).toBeVisible();
   await page.goto("./#/library");
   await page.reload();
   await expect(page.getByText("eng.png", { exact: true })).toBeVisible();
@@ -320,6 +332,28 @@ test("quota failure leaves original revision unchanged", async ({ page }) => {
   await page.reload();
   await expect(page.getByText("Page 1", { exact: true })).toBeVisible();
   await expect(page.getByText("Page 2", { exact: true })).toHaveCount(0);
+});
+test("storage estimates can fail without hiding saved documents", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(StorageManager.prototype, "estimate", {
+      value: () =>
+        Promise.reject(new DOMException("Unavailable", "NotAllowedError")),
+    });
+  });
+  await page.goto("./");
+  await page
+    .locator("input[multiple]")
+    .setInputFiles("../desktop/fixtures/eng.png");
+  await expect(page.locator(".preview canvas")).toBeVisible();
+  await page.goto("./#/library");
+  await page.reload();
+  await expect(page.getByText("eng.png", { exact: true })).toBeVisible();
+  await page.getByText("Storage and restore", { exact: true }).click();
+  await expect(
+    page.getByText("This browser does not provide a storage estimate."),
+  ).toBeVisible();
 });
 test("fallback preserves shared sources when IndexedDB rejects Blob storage", async ({
   page,
@@ -539,7 +573,7 @@ test("camera permission failure leaves file import available", async ({
     page.getByRole("button", { name: "Import files", exact: true }),
   ).toBeEnabled();
 });
-test("camera auto captures once and stops its stream on import", async ({
+test("camera reviews and retakes a page before importing and stopping the stream", async ({
   page,
   browserName,
 }) => {
@@ -580,7 +614,35 @@ test("camera auto captures once and stops its stream on import", async ({
     });
   });
   await page.goto("./");
+  await page.setViewportSize({ width: 360, height: 640 });
   await page.getByRole("button", { name: "Camera", exact: true }).click();
+  const review = page.getByRole("dialog", { name: "Review capture" });
+  const preview = review.getByRole("img", { name: "Captured page preview" });
+  await expect(preview).toBeVisible({ timeout: 30000 });
+  await expect
+    .poll(() => preview.evaluate((node: HTMLImageElement) => node.naturalWidth))
+    .toBeGreaterThan(0);
+  expect(
+    await review.evaluate((node) => node.scrollWidth <= node.clientWidth),
+  ).toBe(true);
+  const firstPhoto = await preview.getAttribute("src");
+  await expect(review.getByRole("button", { name: "Keep page" })).toBeFocused();
+  await expect(
+    page.getByRole("button", { name: "Import 1 captured" }),
+  ).toHaveCount(0);
+  await review.getByRole("button", { name: "Retake" }).click();
+  expect(
+    await page.evaluate(
+      (url) =>
+        fetch(url!).then(
+          () => true,
+          () => false,
+        ),
+      firstPhoto,
+    ),
+  ).toBe(false);
+  await page.getByRole("button", { name: "Capture now" }).click();
+  await review.getByRole("button", { name: "Keep page" }).click();
   const accept = page.getByRole("button", { name: "Import 1 captured" });
   await expect(accept).toBeVisible({ timeout: 30000 });
   await accept.click();

@@ -1377,3 +1377,14 @@ dialog:has(.readGrid) {
 @media (prefers-reduced-motion: reduce) {
   .spin { animation: none; }
 }
+
+.batchFields {
+  border: 0;
+  margin: 0;
+  min-inline-size: 0;
+  padding: 0;
+}
+.batch .heading,
+.batch .box .row {
+  flex-wrap: wrap;
+}
