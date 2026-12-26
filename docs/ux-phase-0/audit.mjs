@@ -62,21 +62,31 @@ async function stop(child) {
 
 async function startDesktop(theme) {
   const data = mkdtempSync(join(out, "desktop-"));
-  const child = start(
-    ".venv/bin/python",
-    [
-      "-m",
-      "uvicorn",
-      "cam_scanner.web.app:app",
-      "--port",
-      desktopPort,
-      "--host",
-      "127.0.0.1",
-      "--no-access-log",
-    ],
-    ".",
-    { SMARTSCAN_DATA: data },
-  );
+  const args = process.env.UX_DESKTOP_BUNDLE
+    ? [
+        "-c",
+        `import sys
+from pathlib import Path
+
+import uvicorn
+from cam_scanner.web.app import create_app
+
+app = create_app(frontend=Path(sys.argv[2]))
+uvicorn.run(app, host="127.0.0.1", port=int(sys.argv[1]), access_log=False)`,
+        desktopPort,
+        resolve(process.env.UX_DESKTOP_BUNDLE),
+      ]
+    : [
+        "-m",
+        "uvicorn",
+        "cam_scanner.web.app:app",
+        "--port",
+        desktopPort,
+        "--host",
+        "127.0.0.1",
+        "--no-access-log",
+      ];
+  const child = start(".venv/bin/python", args, ".", { SMARTSCAN_DATA: data });
   await waitFor(desktop + "api/v1/ready", child);
   const url = desktop + "api/v1/settings";
   const { values } = await (await fetch(url)).json();
@@ -232,11 +242,13 @@ async function openLibrary(page, edition) {
 }
 
 async function paint(page, edition) {
+  const beforeVisible = performance.now();
   if (edition === "web") await page.locator(".preview canvas").waitFor();
   else {
     await expect(button(page, "Export")).toBeEnabled({ timeout: 25000 });
     await page.locator(".surface img").first().waitFor();
   }
+  const visibleMs = performance.now() - beforeVisible;
   await page.evaluate(async () => {
     const visible = [...document.images].filter(
       (image) => image.getClientRects().length,
@@ -246,6 +258,7 @@ async function paint(page, edition) {
       requestAnimationFrame(() => requestAnimationFrame(finish)),
     );
   });
+  return { visibleMs, settleMs: performance.now() - beforeVisible - visibleMs };
 }
 
 async function readyToImport(page, edition) {
@@ -551,8 +564,11 @@ async function measure(edition, n, cache) {
         const begin = performance.now();
         await startImport(page, edition, files.slice(0, n));
         await submitImport(page, edition);
-        await paint(page, edition);
+        row.importInputMs = performance.now() - begin;
+        const preview = await paint(page, edition);
         row.importMs = performance.now() - begin;
+        row.importVisibleMs = preview.visibleMs;
+        row.importSettleMs = preview.settleMs;
         if (edition === "web")
           await page.evaluate(() => {
             window.uxWorkerTimings.length = 0;
@@ -636,6 +652,9 @@ const webServer =
           "--port",
           webPort,
           "--strictPort",
+          ...(process.env.UX_WEB_BUNDLE
+            ? ["--outDir", resolve(process.env.UX_WEB_BUNDLE)]
+            : []),
         ],
         "web",
       );
@@ -682,9 +701,11 @@ try {
     if (results.some((result) => !result.returnsFocus)) process.exitCode = 1;
   } else {
     const rows = [];
+    const groups = process.env.UX_GROUPS?.split(",");
     for (const edition of editions)
       for (const n of [1, 3])
         for (const cache of ["cold", "warm"]) {
+          if (groups && !groups.includes(`${edition}/${n}/${cache}`)) continue;
           rows.push(...(await measure(edition, n, cache)));
           writeFileSync(
             join(out, "measurements.json"),

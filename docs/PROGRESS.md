@@ -242,3 +242,11 @@ Completed 40 timed workflows across both editions, one and three pages, and five
 Verified Ruff lint and formatting, 238 Python tests, both production frontend builds, frontend unit checks, 25 desktop and 30 web Chromium scenarios, the packaged Linux smoke and the backup/restore regression. The four existing OCR packs matched pinned checksums. Physical camera, clean Windows installation, Supermium and hardware screen readers remain separate platform checks. See the [audit](UX_AUDIT.md), [acceptance protocol](UX_ACCEPTANCE.md), and [screenshot index](ux-phase-0/SCREENSHOTS.md).
 
 Accessibility follow-up verified keyboard import and PDF download in both editions. The export dialog focus-return gate failed in both editions because Escape leaves focus on the document body. The repository owner accepted the documented baseline exception for Phase 0, subject to CI passing. The defect remains open for separate application work. Phase 1 has not started.
+
+### Unified UX Phase 1 — shared application surfaces
+
+Applied the shared teal theme roles, action colors and focus styles in both production frontends. Library, Batches and Settings are reachable across desktop library screens. Import files is the primary desktop action and staged import and New document remain available. The web retains Camera, import options and the GitHub ribbon. Desktop library rename and delete now use accessible in-app dialogs. The Phase 0 Export focus exception is resolved in both editions.
+
+Verified 238 Python tests, Ruff lint and format, both production builds, 10 desktop and 15 web unit tests, and 25 desktop and 30 web Chromium scenarios. GitHub checks for the implementation and keyboard test passed on Chromium, Firefox and WebKit, along with both Python and desktop application jobs. See the [Phase 1 verification](ux-phase-1/RESULTS.md) for the visual evidence, keyboard results and performance comparison.
+
+Phase 1 reran all 40 baseline workflows. Five timing groups initially exceeded the 10% investigation threshold. Four cleared on the matched recheck and the remaining warm three-page web import cleared in a 15-run follow-up per revision. Peak RSS stayed within the investigation threshold. Phase 2 remains outside this change.

@@ -36,3 +36,7 @@ Application baseline `9bd0ce5dcb12211401f7f709b3bfe525f843f375`. **R** indicates
 | Diagnostics, preview resolution and workers | — | R/S | Packaged desktop exposes diagnostics. Source and settings capture show preview resolution and concurrency controls. |
 
 Sources: [public edition comparison](../web/src/Editions.tsx), [user guide](USER_GUIDE.md), [browser limitations](WEB_LIMITATIONS.md), [web export](../web/src/ExportDialog.tsx), [desktop export](../frontend/src/ExportDialog.tsx), [web regressions](../web/e2e/web.spec.ts), [desktop regressions](../frontend/e2e/app.spec.ts). Preserve each edition’s controls, output and recovery behavior during later phases.
+
+### Phase 1 preservation review
+
+The [Phase 1 verification](ux-phase-1/RESULTS.md) covers the shared theme, navigation, import, and dialog changes against this baseline. Browser Camera and desktop Batches remain separate entry points. Desktop staged import, empty projects, sort and pagination remain available. The approved Phase 0 export focus-return exception is resolved in both editions.
