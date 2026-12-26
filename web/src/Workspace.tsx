@@ -8,7 +8,7 @@ import { encode, exportPdf } from "./export";
 import { modes, type Mode } from "./tone";
 import { Crop } from "./Crop";
 import { download, backup, restore } from "./model";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   FilePlus2,
   Camera,
@@ -59,6 +59,7 @@ export function Workspace({ route, title }: { route: string; title: string }) {
   const [renaming, rename] = useState(false);
   const [draftName, setDraftName] = useState("");
   const [exporting, setExporting] = useState(false);
+  const recognitionPanelId = useId();
   const [recognitionOpen, setRecognitionOpen] = useState<boolean | null>(null);
   const recognitionHeading = useRef<HTMLButtonElement>(null);
   const [compare, comparing] = useState(false);
@@ -256,6 +257,32 @@ export function Workspace({ route, title }: { route: string; title: string }) {
       </div>
     </details>
   );
+  function startRecognition(allPages: boolean) {
+    if (!doc) return;
+    void run(async () => {
+      const pages = [...doc.pages];
+      const targets = allPages ? pages.map((_, index) => index) : [i];
+      try {
+        for (const index of targets) {
+          status(
+            "Recognizing page " + (index + 1) + " of " + pages.length + "…",
+          );
+          progress(0);
+          const ocr = await recognize(pages[index], lang, progress);
+          pages[index] = { ...pages[index], ocr };
+        }
+        await edit({ ...doc, pages });
+      } finally {
+        progress(null);
+      }
+    });
+  }
+
+  function goToPage(index: number) {
+    select(index);
+    comparing(false);
+  }
+
   function change(pages: Page[], at = i) {
     if (doc)
       void run(async () => {
@@ -321,8 +348,38 @@ export function Workspace({ route, title }: { route: string; title: string }) {
           </div>
           {importOptions}
           <div className="editor-layout">
-            <div className="review">
-              <div className="preview-toolbar row">
+            <section className="review" aria-label="Page preview">
+              <div className="preview-heading">
+                <h2>Page preview</h2>
+                <div
+                  className="preview-pagination"
+                  role="group"
+                  aria-label="Page navigation"
+                >
+                  <button
+                    disabled={i === 0}
+                    aria-label="Previous page"
+                    onClick={() => goToPage(i - 1)}
+                  >
+                    ‹
+                  </button>
+                  <span aria-live="polite">
+                    Page {i + 1} of {doc.pages.length}
+                  </span>
+                  <button
+                    disabled={i === doc.pages.length - 1}
+                    aria-label="Next page"
+                    onClick={() => goToPage(i + 1)}
+                  >
+                    ›
+                  </button>
+                </div>
+              </div>
+              <div
+                className="preview-toolbar row"
+                role="group"
+                aria-label="Preview controls"
+              >
                 <button
                   disabled={!past.length}
                   onClick={() =>
@@ -386,7 +443,7 @@ export function Workspace({ route, title }: { route: string; title: string }) {
                     : p
                 }
               />
-            </div>
+            </section>
             <aside className="page-panel" aria-label="Pages">
               <h2>
                 Pages <small>({doc.pages.length})</small>
@@ -396,17 +453,18 @@ export function Workspace({ route, title }: { route: string; title: string }) {
                   <button
                     key={v.id}
                     aria-pressed={i === j}
-                    onClick={() => {
-                      select(j);
-                      comparing(false);
-                    }}
+                    onClick={() => goToPage(j)}
                   >
                     <Thumbnail page={v} />
                     <span>Page {j + 1}</span>
                   </button>
                 ))}
               </div>
-              <div className="page-operations">
+              <div
+                className="page-operations"
+                role="group"
+                aria-label={"Manage page " + (i + 1)}
+              >
                 <button disabled={i === 0} onClick={() => move(i - 1)}>
                   Move earlier
                 </button>
@@ -569,87 +627,103 @@ export function Workspace({ route, title }: { route: string; title: string }) {
                   aria-label="Text recognition"
                   ref={recognitionHeading}
                   aria-expanded={recognitionOpen ?? !!p.ocr}
+                  aria-controls={recognitionPanelId}
                   onClick={() =>
                     setRecognitionOpen(!(recognitionOpen ?? !!p.ocr))
                   }
                 >
                   Text recognition
                 </button>
-                {(recognitionOpen ?? !!p.ocr) && (
-                  <div className="tool-content">
-                    <label>
-                      OCR language{" "}
-                      <select
-                        value={lang}
-                        onChange={(e) => language(e.target.value)}
+                <div
+                  id={recognitionPanelId}
+                  className="tool-content"
+                  hidden={!(recognitionOpen ?? !!p.ocr)}
+                >
+                  {(recognitionOpen ?? !!p.ocr) && (
+                    <fieldset className="recognition-setup">
+                      <legend>Recognition setup</legend>
+                      <label>
+                        OCR language{" "}
+                        <select
+                          value={lang}
+                          onChange={(e) => language(e.target.value)}
+                        >
+                          <option value="eng">English</option>
+                          <option value="ara">العربية</option>
+                          <option value="fra">Français</option>
+                          <option value="eng+ara+fra">
+                            English + العربية + Français
+                          </option>
+                        </select>
+                      </label>
+                      <div
+                        className="recognition-actions"
+                        role="group"
+                        aria-label="Recognition scope"
                       >
-                        <option value="eng">English</option>
-                        <option value="ara">العربية</option>
-                        <option value="fra">Français</option>
-                        <option value="eng+ara+fra">
-                          English + العربية + Français
-                        </option>
-                      </select>
-                    </label>
-                    {["Recognize page", "Recognize all"].map((label, j) => (
+                        <button
+                          className="primary"
+                          onClick={() => startRecognition(false)}
+                        >
+                          Recognize page
+                        </button>
+                        <button onClick={() => startRecognition(true)}>
+                          Recognize all
+                        </button>
+                      </div>
+                      {percent !== null && (
+                        <progress
+                          aria-label="Current page recognition progress"
+                          value={percent}
+                          max={100}
+                        />
+                      )}
+                    </fieldset>
+                  )}
+                  {(recognitionOpen ?? !!p.ocr) && p.ocr && (
+                    <div
+                      className="recognition-review"
+                      role="group"
+                      aria-label="Recognition review"
+                    >
+                      <strong>Recognized text</strong>
+                      <small>
+                        Page {i + 1} · {p.ocr.lang} · Confidence{" "}
+                        {p.ocr.confidence}%
+                      </small>
+                      {!p.ocr.words.length && (
+                        <p>
+                          No words recognized. Check the image and recognition
+                          language.
+                        </p>
+                      )}
+                      <textarea
+                        dir="auto"
+                        readOnly
+                        aria-label="Recognized text"
+                        value={p.ocr.text}
+                      />
                       <button
-                        key={label}
                         onClick={() =>
-                          run(async () => {
-                            try {
-                              const pages = [...doc.pages];
-                              for (let k = 0; k < pages.length; k++) {
-                                if (j === 0 && k !== i) continue;
-                                progress(0);
-                                const ocr = await recognize(
-                                  pages[k],
-                                  lang,
-                                  progress,
-                                );
-                                pages[k] = { ...pages[k], ocr };
-                              }
-                              await edit({ ...doc, pages });
-                            } finally {
-                              progress(null);
-                            }
-                          })
+                          download(new Blob([p.ocr!.text]), "text.txt")
                         }
                       >
-                        {label}
+                        Save TXT
                       </button>
-                    ))}
-                    {percent !== null && <progress value={percent} max={100} />}
-                    {p.ocr && (
-                      <>
-                        <small>Confidence {p.ocr.confidence}%</small>
-                        <textarea
-                          dir="auto"
-                          readOnly
-                          aria-label="Recognized text"
-                          value={p.ocr.text}
-                        />
-                        <button
-                          onClick={() =>
-                            download(new Blob([p.ocr!.text]), "text.txt")
-                          }
-                        >
-                          Save TXT
-                        </button>
-                        <button
-                          onClick={() =>
-                            download(
-                              new Blob([JSON.stringify(p.ocr)]),
-                              "ocr.json",
-                            )
-                          }
-                        >
-                          Save JSON
-                        </button>
-                      </>
-                    )}
-                  </div>
-                )}
-                <small className="ocr-summary">
+                      <button
+                        onClick={() =>
+                          download(
+                            new Blob([JSON.stringify(p.ocr)]),
+                            "ocr.json",
+                          )
+                        }
+                      >
+                        Save JSON
+                      </button>
+                    </div>
+                  )}
+                </div>
+                <small className="ocr-summary" role="status">
                   {doc.pages.filter((v) => v.ocr?.words.length).length} of{" "}
                   {doc.pages.length} pages recognized
                 </small>

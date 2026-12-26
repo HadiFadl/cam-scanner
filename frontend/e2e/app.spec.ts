@@ -167,6 +167,10 @@ test("A photograph", async ({ page: p }) => {
 });
 test("B scans", async ({ page: p }) => {
   await open(p, dir + "/pages.pdf");
+  const pages = p.getByRole("complementary", { name: "Pages", exact: true });
+  await expect(
+    pages.getByRole("button", { name: "Page 1", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
   await shot(p, "multipage");
   await button(p, "Move down").first().click();
   await expect.poll(async () => (await project(p)).pages[0].idx).toBe(1);
@@ -284,6 +288,9 @@ test("G recover", async ({ page: p }) => {
   await shot(p, "error");
   await open(p);
   await button(p, "Export").click();
+  await p
+    .getByText("Advanced layout and image options", { exact: true })
+    .click();
   await p.getByLabel("Margins (mm)").fill("9000");
   await button(p, "Export 1 page").click();
   await button(p, "Retry").click();
@@ -369,7 +376,7 @@ async function recognition(p: Page, lang: string, progress = false) {
 }
 async function searchable(p: Page, capture = false) {
   await button(p, "Export").click();
-  await p.getByText("Searchable PDF", { exact: true }).click();
+  await p.getByRole("radio", { name: /^Searchable PDF/ }).check();
   if (capture) await shot(p, "ocr-export");
   await button(p, "Export 1 page").click();
   const [file] = await Promise.all([

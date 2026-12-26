@@ -13,6 +13,22 @@ import {
 } from "./api";
 import { Choice, Modal, Progress, ErrorBox, Toggle } from "./ui";
 
+const formats = [
+  {
+    value: "pdf",
+    label: "PDF",
+    description: "Preserve eligible digital pages",
+  },
+  {
+    value: "searchable",
+    label: "Searchable PDF",
+    description: "Add a text layer to eligible scans",
+  },
+  { value: "jpeg", label: "JPEG", description: "Compressed page images" },
+  { value: "png", label: "PNG", description: "Lossless page images" },
+  { value: "tiff", label: "TIFF", description: "TIFF page images" },
+] as const;
+
 export function ExportDialog({
   project,
   selected,
@@ -27,9 +43,8 @@ export function ExportDialog({
   const [name, setName] = useState(project.name),
     [includeText, bundle] = useState(false),
     [savedOcr, reuse] = useState(false),
-    [searchable, enable] = useState(false),
     [recognition, setRecognition] = useState(prefs.recognition || initial),
-    [format, change] = useState("pdf"),
+    [choice, choose] = useState<(typeof formats)[number]["value"]>("pdf"),
     [profile, setProfile] = useState(prefs.profile),
     [dpi, resolution] = useState(prefs.dpi ? String(prefs.dpi) : ""),
     [quality, jpeg] = useState(""),
@@ -47,6 +62,8 @@ export function ExportDialog({
     [busy, wait] = useState(false),
     [error, fail] = useState(""),
     [custom, setCustom] = useState([210, 297]);
+  const searchable = choice === "searchable";
+  const format = searchable ? "pdf" : choice;
   const pages = project.pages.filter((p) => !only || selected.includes(p.id));
   const risks = pages.some((p) => p.info.signed),
     interactive = pages.some((p) => p.info.features),
@@ -55,6 +72,12 @@ export function ExportDialog({
         (p.info.hidden || p.info.kind === "ocr") &&
         (format !== "pdf" || p.settings.rasterize),
     );
+  function resetAcknowledgements() {
+    sign(false);
+    allow(false);
+    loss(false);
+  }
+
   async function start(retry = false) {
     wait(true);
     fail("");
@@ -117,6 +140,28 @@ export function ExportDialog({
       ) : (
         <>
           <fieldset disabled={busy}>
+            <fieldset className="export-options">
+              <legend>Choose a format</legend>
+              {formats.map(({ value, label, description }) => (
+                <label className="export-option" key={value}>
+                  <input
+                    type="radio"
+                    name="desktop-export-format"
+                    value={value}
+                    checked={choice === value}
+                    onChange={() => {
+                      choose(value);
+                      resetAcknowledgements();
+                    }}
+                  />
+                  <span>
+                    <strong>{label}</strong>
+                    <small>{description}</small>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+            <h3>Output settings</h3>
             <label className="control">
               Filename
               <input
@@ -125,51 +170,38 @@ export function ExportDialog({
                 maxLength={100}
               />
             </label>
-            <div className="formats">
-              {["pdf", "jpeg", "png", "tiff"].map((k) => (
-                <button
-                  aria-pressed={format === k}
-                  key={k}
-                  onClick={() => change(k)}
-                >
-                  {k.toUpperCase()}
-                </button>
-              ))}
-            </div>
-            {format === "pdf" && (
-              <>
-                <Toggle
-                  label="Searchable PDF"
-                  value={searchable}
-                  onChange={enable}
-                />
-                {searchable && (
-                  <>
-                    <Options value={recognition} set={setRecognition} />
-                    <Toggle
-                      label="Use saved page languages and layouts"
-                      value={savedOcr}
-                      onChange={reuse}
-                    />
-                    <Toggle
-                      label="Include TXT in ZIP"
-                      value={includeText}
-                      onChange={bundle}
-                    />
-                    <small>
-                      Preserve existing text and add an invisible layer to
-                      eligible scans. Check recognition accuracy before sharing.
-                    </small>
-                  </>
-                )}
-              </>
-            )}
             {!!selected.length && (
               <Toggle
                 label={"Only selected pages (" + selected.length + ")"}
                 value={only}
-                onChange={scope}
+                onChange={(next) => {
+                  scope(next);
+                  resetAcknowledgements();
+                }}
               />
+            )}
+            <p className="export-scope" role="status">
+              {pages.length} of {project.pages.length} pages in this export
+            </p>
+            {searchable && (
+              <fieldset className="export-recognition">
+                <legend>Text recognition</legend>
+                <p>
+                  Preserve existing text and add an invisible layer to eligible
+                  scans. Check recognition accuracy before sharing.
+                </p>
+                <Options value={recognition} set={setRecognition} />
+                <Toggle
+                  label="Use saved page languages and layouts"
+                  value={savedOcr}
+                  onChange={reuse}
+                />
+                <Toggle
+                  label="Include TXT in ZIP"
+                  value={includeText}
+                  onChange={bundle}
+                />
+              </fieldset>
             )}
             <Choice
               label="Quality profile"
@@ -191,104 +223,107 @@ export function ExportDialog({
               value={dpi}
               onChange={resolution}
             />
-            <Choice
-              label="Color mode"
-              choices={{
-                auto: "Automatic",
-                rgb: "RGB",
-                gray: "Grayscale",
-                binary: "Black & white",
-              }}
-              value={color}
-              onChange={colorize}
-            />
-            {format === "pdf" && (
-              <>
-                <Choice
-                  label="Image encoding"
-                  choices={{
-                    auto: "Automatic",
-                    jpeg: "JPEG",
-                    flate: "Lossless",
-                  }}
-                  value={encoding}
-                  onChange={encode}
-                />
-                <Choice
-                  label="Paper size"
-                  choices={{
-                    original: "Original",
-                    fit: "Fit content",
-                    auto: "Auto",
-                    A3: "A3",
-                    A4: "A4",
-                    A5: "A5",
-                    letter: "US Letter",
-                    legal: "US Legal",
-                    custom: "Custom",
-                  }}
-                  value={paper}
-                  onChange={size}
-                />
-                {paper === "custom" &&
-                  custom.map((v, i) => (
-                    <label className="control" key={i}>
-                      {i ? "Height" : "Width"} (mm)
-                      <input
-                        type="number"
-                        min="1"
-                        value={v}
-                        onChange={(e) =>
-                          setCustom(
-                            custom.map((x, j) =>
-                              i === j ? +e.target.value : x,
-                            ),
-                          )
-                        }
-                      />
-                    </label>
-                  ))}
-                <Choice
-                  label="Orientation"
-                  choices={{
-                    auto: "Automatic",
-                    portrait: "Portrait",
-                    landscape: "Landscape",
-                  }}
-                  value={orientation}
-                  onChange={rotate}
-                />
+            <details className="export-advanced">
+              <summary>Advanced layout and image options</summary>
+              <Choice
+                label="Color mode"
+                choices={{
+                  auto: "Automatic",
+                  rgb: "RGB",
+                  gray: "Grayscale",
+                  binary: "Black & white",
+                }}
+                value={color}
+                onChange={colorize}
+              />
+              {format === "pdf" && (
+                <>
+                  <Choice
+                    label="Image encoding"
+                    choices={{
+                      auto: "Automatic",
+                      jpeg: "JPEG",
+                      flate: "Lossless",
+                    }}
+                    value={encoding}
+                    onChange={encode}
+                  />
+                  <Choice
+                    label="Paper size"
+                    choices={{
+                      original: "Original",
+                      fit: "Fit content",
+                      auto: "Auto",
+                      A3: "A3",
+                      A4: "A4",
+                      A5: "A5",
+                      letter: "US Letter",
+                      legal: "US Legal",
+                      custom: "Custom",
+                    }}
+                    value={paper}
+                    onChange={size}
+                  />
+                  {paper === "custom" &&
+                    custom.map((v, i) => (
+                      <label className="control" key={i}>
+                        {i ? "Height" : "Width"} (mm)
+                        <input
+                          type="number"
+                          min="1"
+                          value={v}
+                          onChange={(e) =>
+                            setCustom(
+                              custom.map((x, j) =>
+                                i === j ? +e.target.value : x,
+                              ),
+                            )
+                          }
+                        />
+                      </label>
+                    ))}
+                  <Choice
+                    label="Orientation"
+                    choices={{
+                      auto: "Automatic",
+                      portrait: "Portrait",
+                      landscape: "Landscape",
+                    }}
+                    value={orientation}
+                    onChange={rotate}
+                  />
+                  <label className="control">
+                    Margins (mm)
+                    <input
+                      type="number"
+                      min="0"
+                      value={margin}
+                      onChange={(e) => pad(+e.target.value)}
+                    />
+                  </label>
+                  <Toggle
+                    label="Remove personal metadata"
+                    value={strip}
+                    onChange={privacy}
+                  />
+                </>
+              )}
+              {(format === "jpeg" ||
+                (format === "pdf" && encoding !== "flate")) && (
                 <label className="control">
-                  Margins (mm)
+                  JPEG quality
                   <input
                     type="number"
-                    min="0"
-                    value={margin}
-                    onChange={(e) => pad(+e.target.value)}
+                    placeholder="From profile"
+                    min={1}
+                    max={100}
+                    value={quality}
+                    onChange={(e) => jpeg(e.target.value)}
                   />
                 </label>
-                <Toggle
-                  label="Remove personal metadata"
-                  value={strip}
-                  onChange={privacy}
-                />
-              </>
-            )}
-            {(format === "jpeg" ||
-              (format === "pdf" && encoding !== "flate")) && (
-              <label className="control">
-                JPEG quality
-                <input
-                  type="number"
-                  placeholder="From profile"
-                  min={1}
-                  max={100}
-                  value={quality}
-                  onChange={(e) => jpeg(e.target.value)}
-                />
-              </label>
-            )}
-            <div className="notice">
+              )}
+            </details>
+            <div className="notice" role="group" aria-label="Export safeguards">
               <AlertTriangle />{" "}
               {format === "pdf"
                 ? "Digital content stays native unless rasterization is enabled on the page. PDF cropping hides content without redacting it."
@@ -317,13 +352,16 @@ export function ExportDialog({
               )}
             </div>
           </fieldset>
-          <Progress job={job} />
+          <Progress job={job} label="Preparing export" />
           <ErrorBox
             message={error}
             clear={() => fail("")}
             retry={job?.state === "failed" ? () => start(true) : undefined}
           />
           <footer>
+            <button onClick={close} disabled={busy}>
+              Cancel
+            </button>
             <button
               disabled={busy || !name.trim()}
               className="primary"

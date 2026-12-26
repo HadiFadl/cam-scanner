@@ -110,15 +110,19 @@ export function Modal({
     </dialog>
   );
 }
-export function Progress({ job }: { job: Job | null }) {
+export function Progress({ job, label }: { job: Job | null; label?: string }) {
   if (!job || !["queued", "running"].includes(job.state)) return null;
   return (
     <div role="status" className="progress">
       <LoaderCircle className="spin" />
       <span>
-        {job.kind} · {job.state} · {job.progress}/{job.total}
+        {label ?? job.kind} · {job.state} · {job.progress}/{job.total}
       </span>
-      <progress value={job.progress} max={job.total} />
+      <progress
+        aria-label={label ?? job.kind}
+        value={job.progress}
+        max={job.total}
+      />
       <button
         onClick={() =>
           void api("/jobs/" + job.id + "/cancel", "POST").catch(() =>

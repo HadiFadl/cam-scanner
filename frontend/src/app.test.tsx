@@ -178,8 +178,9 @@ it("scopes export and changes format", async () => {
   fireEvent.click(screen.getByLabelText("Select page 1"));
   fireEvent.click(button("Export"));
   fireEvent.click(screen.getByText("Only selected pages (1)"));
-  fireEvent.click(button("PNG"));
-  expect(button("PNG").getAttribute("aria-pressed")).toBe("true");
+  const png = screen.getByRole("radio", { name: /^PNG/ }) as HTMLInputElement;
+  fireEvent.click(png);
+  expect(png.checked).toBe(true);
   expect(button("Export 1 page")).toBeTruthy();
 });
 

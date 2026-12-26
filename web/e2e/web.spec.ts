@@ -756,6 +756,16 @@ test("unified export retains page extraction, split ZIP and JPEG", async ({
     "aria-pressed",
     "true",
   );
+  const navigation = page.getByRole("group", { name: "Page navigation" });
+  await expect(navigation.getByText("Page 2 of 2")).toBeVisible();
+  await navigation
+    .getByRole("button", { name: "Previous page" })
+    .press("Enter");
+  await expect(
+    page.getByRole("button", { name: "Page 1", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await navigation.getByRole("button", { name: "Next page" }).press("Enter");
+  await expect(navigation.getByText("Page 2 of 2")).toBeVisible();
   const single = page.waitForEvent("download");
   await downloadExport(page, "Extract page");
   expect((await single).suggestedFilename()).toBe("eng-2.pdf");

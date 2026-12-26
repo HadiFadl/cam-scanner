@@ -71,7 +71,11 @@ export function Options({
         <Languages />{" "}
         {provider?.version || provider?.error || "Checking Tesseract…"}
       </small>
-      <div className="languageRow">
+      <div
+        className="languageRow"
+        role="group"
+        aria-label="Recognition languages"
+      >
         {Array.from(
           new Set([
             ...Object.keys(labels),
@@ -332,9 +336,8 @@ export function Recognition({
   return (
     <Modal
       title={"Text recognition · Page " + (page.pos + 1)}
-      close={() => {
-        if (!busy) close();
-      }}
+      close={close}
+      busy={busy}
     >
       <div className="readGrid">
         <section>
@@ -393,7 +396,8 @@ export function Recognition({
           />
         </section>
         <section>
-          <fieldset disabled={busy}>
+          <fieldset disabled={busy} className="recognition-setup">
+            <legend>Recognition setup</legend>
             <Options value={settings} set={set} />
             <Choice
               label="Pages"
@@ -412,7 +416,7 @@ export function Recognition({
               Recognize text
             </button>
           </fieldset>
-          <Progress job={job} />
+          <Progress job={job} label="Recognizing text" />
           <ErrorBox
             message={error}
             clear={() => fail("")}
@@ -435,7 +439,12 @@ export function Recognition({
                   {copied ? "Copied" : "Copy"}
                 </button>
               </div>
-              <div className="transcript" dir="auto">
+              <div
+                className="transcript"
+                dir="auto"
+                tabIndex={0}
+                aria-label="Recognized text"
+              >
                 {result.raw || "No text extracted."}
               </div>
               <small>

@@ -418,9 +418,11 @@ export function Editor({
         </div>
       ) : (
         <>
-          <div className="tools">
+          <div className="tools" role="group" aria-label="Editing tools">
             <button
               aria-label="Toggle pages"
+              aria-expanded={left}
+              aria-controls={left ? "editor-pages" : undefined}
               disabled={!!points}
               onClick={() => {
                 rail(!left);
@@ -430,67 +432,80 @@ export function Editor({
               <PanelLeft />
             </button>
             <i />
-            <button
-              aria-label="Auto Scan"
-              disabled={native || draft.enhancement.preset === "photo"}
-              onClick={() => {
-                cancel();
-                edit({
-                  ...draft,
-                  automatic: true,
-                  deskew: true,
-                  corners: null,
-                  enhancement: { ...draft.enhancement, preset: "auto" },
-                });
-              }}
+            <div
+              className="tool-cluster"
+              role="group"
+              aria-label="Scan and geometry"
             >
-              <ScanLine />
-              <span>Auto Scan</span>
-            </button>
-            <button
-              aria-label="Crop"
-              disabled={draft.enhancement.preset === "photo"}
-              className={points ? "active" : ""}
-              onClick={() => openCrop()}
+              <button
+                aria-label="Auto Scan"
+                disabled={native || draft.enhancement.preset === "photo"}
+                onClick={() => {
+                  cancel();
+                  edit({
+                    ...draft,
+                    automatic: true,
+                    deskew: true,
+                    corners: null,
+                    enhancement: { ...draft.enhancement, preset: "auto" },
+                  });
+                }}
+              >
+                <ScanLine />
+                <span>Auto Scan</span>
+              </button>
+              <button
+                aria-label="Crop"
+                disabled={draft.enhancement.preset === "photo"}
+                className={points ? "active" : ""}
+                onClick={() => openCrop()}
+              >
+                <Crop />
+                <span>Crop</span>
+              </button>
+              <button
+                aria-label="Rotate"
+                disabled={!!points}
+                onClick={() =>
+                  edit({ ...draft, rotation: (draft.rotation + 90) % 360 })
+                }
+              >
+                <RotateCw />
+                <span>Rotate</span>
+              </button>
+            </div>
+            <div
+              className="tool-cluster"
+              role="group"
+              aria-label="Appearance and comparison"
             >
-              <Crop />
-              <span>Crop</span>
-            </button>
-            <button
-              aria-label="Rotate"
-              disabled={!!points}
-              onClick={() =>
-                edit({ ...draft, rotation: (draft.rotation + 90) % 360 })
-              }
-            >
-              <RotateCw />
-              <span>Rotate</span>
-            </button>
-            <button
-              aria-label="Enhance"
-              className={right && !points ? "active" : ""}
-              onClick={() => {
-                cancel();
-                panel(points ? true : !right);
-                if (window.innerWidth <= 950) rail(false);
-              }}
-            >
-              <SlidersHorizontal />
-              <span>Enhance</span>
-            </button>
-            <button
-              aria-label="Compare"
-              disabled={!!points || busy}
-              className={
-                ["Side by side", "Divider"].includes(mode) ? "active" : ""
-              }
-              onClick={() =>
-                view(mode === "Side by side" ? "Enhanced" : "Side by side")
-              }
-            >
-              <Columns2 />
-              <span>Compare</span>
-            </button>
+              <button
+                aria-label="Enhance"
+                aria-expanded={right && !points}
+                className={right && !points ? "active" : ""}
+                onClick={() => {
+                  cancel();
+                  panel(points ? true : !right);
+                  if (window.innerWidth <= 950) rail(false);
+                }}
+              >
+                <SlidersHorizontal />
+                <span>Enhance</span>
+              </button>
+              <button
+                aria-label="Compare"
+                disabled={!!points || busy}
+                className={
+                  ["Side by side", "Divider"].includes(mode) ? "active" : ""
+                }
+                onClick={() =>
+                  view(mode === "Side by side" ? "Enhanced" : "Side by side")
+                }
+              >
+                <Columns2 />
+                <span>Compare</span>
+              </button>
+            </div>
             <button
               aria-label="Recognize text"
               disabled={busy || !saved || !!points}
@@ -506,9 +521,11 @@ export function Editor({
           </div>
           <div className="workspace">
             {left && (
-              <aside className="rail">
+              <aside className="rail" id="editor-pages" aria-label="Pages">
                 <div className="row">
-                  <h3>Pages</h3>
+                  <h3>
+                    Pages <small>({doc.pages.length})</small>
+                  </h3>
                   <button
                     className="text"
                     onClick={() =>
@@ -548,6 +565,7 @@ export function Editor({
                     <button
                       className="mini"
                       aria-label={"Page " + (i + 1)}
+                      aria-pressed={i === index}
                       onClick={() => go(i)}
                     >
                       <img
@@ -564,6 +582,7 @@ export function Editor({
                     {i === index && (
                       <fieldset
                         className="miniActions"
+                        aria-label={"Manage page " + (i + 1)}
                         disabled={busy || !!points}
                       >
                         <button
@@ -621,7 +640,10 @@ export function Editor({
               busy={busy}
             />
             {(right || points) && (
-              <aside className={points ? "adjust cropping" : "adjust"}>
+              <aside
+                className={points ? "adjust cropping" : "adjust"}
+                aria-label={points ? "Crop review" : "Page adjustments"}
+              >
                 {points ? (
                   <>
                     <h3>
