@@ -117,8 +117,10 @@ export async function save(doc: Doc, remove = false) {
 }
 export const clear = async () =>
   temporary ? transient.clear() : db.docs.clear();
+export const maxDocumentPages = 50;
+export const maxDocumentBytes = 100 * 1024 ** 2;
 export function limits(count: number, bytes: number) {
-  if (count > 50 || bytes > 100 * 1024 ** 2)
+  if (count > maxDocumentPages || bytes > maxDocumentBytes)
     throw Error("Limit of 50 pages and 100 MB per document.");
 }
 function alternate(source: Blob, index?: number, edge?: number) {

@@ -10,33 +10,51 @@ export function Offline() {
       const registration = await navigator.serviceWorker.register(
         import.meta.env.BASE_URL + "sw.js",
       );
-      const installing = registration.installing;
-      if (installing)
-        await new Promise<void>((resolve, reject) => {
-          installing.addEventListener("statechange", () => {
-            if (installing.state === "redundant") reject(Error());
-            if (
-              installing.state === "activated" ||
-              installing.state === "installed"
-            )
-              resolve();
-          });
-        });
-      if (registration.active && registration.waiting) {
+      const worker =
+        registration.installing ?? registration.waiting ?? registration.active;
+      if (!worker) throw Error();
+      const state = await new Promise<ServiceWorkerState>((resolve, reject) => {
+        const timeout = window.setTimeout(() => finish(), 90000);
+        function finish(result?: ServiceWorkerState) {
+          window.clearTimeout(timeout);
+          worker!.removeEventListener("statechange", changed);
+          if (result) resolve(result);
+          else reject(Error());
+        }
+        function changed() {
+          const state = worker!.state;
+          if (state === "redundant") finish();
+          if (
+            state === "activated" ||
+            (state === "installed" &&
+              registration.active &&
+              registration.active !== worker)
+          )
+            finish(state);
+        }
+        worker.addEventListener("statechange", changed);
+        changed();
+      });
+      if (state === "installed") {
         set(
           "Update downloaded. Close all SmartScan tabs and reopen to finish.",
         );
         return;
       }
-      const ready = await navigator.serviceWorker.ready;
       const channel = new MessageChannel();
       const valid = await new Promise<boolean>((resolve) => {
-        const timeout = setTimeout(() => resolve(false), 45000);
-        channel.port1.onmessage = (e) => {
+        const finish = (ok: boolean) => {
           clearTimeout(timeout);
-          resolve(e.data === true);
+          channel.port1.close();
+          resolve(ok);
         };
-        ready.active!.postMessage("verify", [channel.port2]);
+        const timeout = setTimeout(() => finish(false), 45000);
+        channel.port1.onmessage = (e) => finish(e.data === true);
+        try {
+          worker.postMessage("verify", [channel.port2]);
+        } catch {
+          finish(false);
+        }
       });
       if (!valid) throw Error();
       set("Offline resources verified");

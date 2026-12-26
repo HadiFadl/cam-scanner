@@ -1162,3 +1162,33 @@ textarea:focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 3px;
 }
+
+.capture {
+  box-sizing: border-box;
+  max-height: 92dvh;
+}
+.capture h2 {
+  margin: 0 0 0.75rem;
+}
+.finderView video,
+.capturePreview {
+  max-width: 100%;
+  max-height: min(54dvh, 540px);
+}
+.capturePreview {
+  display: block;
+  margin-inline: auto;
+  object-fit: contain;
+}
+.captureActions,
+.sessionBanner {
+  flex-wrap: wrap;
+}
+.captureActions button {
+  min-height: 44px;
+}
+.sessionBanner {
+  padding: 0.75rem;
+  border: 1px solid currentColor;
+  border-radius: 0.75rem;
+}

@@ -6,7 +6,7 @@ Application baseline `9bd0ce5dcb12211401f7f709b3bfe525f843f375`. **R** indicates
 |---|---|---|---|
 | JPEG, PNG and PDF import | R | R | Import and automatic-scan scenarios. Keep malformed-input recovery and size limits. |
 | WebP import | S | — | Web file picker and decoder accept WebP. Desktop ingestion allows JPEG, PNG and PDF. |
-| Camera capture | R, simulated | — | Web camera denial and generated-stream tests cover file fallback and track cleanup. Physical camera behavior is outside this evidence. |
+| Camera capture | R, simulated | — | Web camera denial and generated-stream tests cover file fallback, review, retake and track cleanup. Physical camera behavior is outside this evidence. |
 | Empty project and encrypted PDF password | — | R/C | Desktop New document supports Create empty and authorized password entry. Backend handling is covered by Python. The working copy is unencrypted. |
 | Library search, rename and delete | R | R | Web first-run and deletion dialogs. Desktop library/editor and persistence paths. Keep separate document deletion and page deletion. |
 | Sort and pagination | Updated order only | S | Web lists the newest updates first, without a sort selector or pager. Desktop has interactive sorting and pagination. |
@@ -28,7 +28,7 @@ Application baseline `9bd0ce5dcb12211401f7f709b3bfe525f843f375`. **R** indicates
 | Batch ZIP | R/C | R/C | Web bundles selected library documents. Desktop runs processing jobs before download. |
 | Batch folders, profiles, history and recovery | — | R/C | Desktop batch regressions cover partial failure, retry and cancellation. Folder import is also exposed. Web progress and stop apply to a ZIP operation. |
 | Backup and restore | R/C | R/C | Web restores a per-document backup as a new copy. Packaged desktop has whole-library backup and restore with integrity and rollback checks. Formats differ. |
-| Temporary session | R | — | Web tests verify discard and the existing library is retained. Temporary storage is not encryption. |
+| Temporary session | R | — | Web tests verify the explicit end-session action, discard on reload and preservation of the saved library. Temporary storage is not encryption. |
 | Offline operation | R/C | R/C | Web verifies its prepared cache in offline Chromium. Packaged Linux smoke verifies local OCR and export with no PATH dependencies. Clean offline Windows installation has separate release gates. |
 | Light and dark theme | R | R | Paired screenshot walkthrough. |
 | Arabic and French UI | R/C | — | Web partially localizes navigation and applies RTL to Arabic. Both editions offer OCR languages independently of UI locale. |
