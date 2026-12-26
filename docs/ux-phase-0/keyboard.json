@@ -1,0 +1,24 @@
+[
+  {
+    "edition": "desktop",
+    "keyboardImport": true,
+    "accessibleDialog": true,
+    "keyboardPdfDownload": true,
+    "returnsFocus": false,
+    "focusAfterEscape": {
+      "tag": "BODY",
+      "label": "eng SavedImportExportAuto ScanCropRotateEnhanceCompareText1 pagePagesSelect all1"
+    }
+  },
+  {
+    "edition": "web",
+    "keyboardImport": true,
+    "accessibleDialog": true,
+    "keyboardPdfDownload": true,
+    "returnsFocus": false,
+    "focusAfterEscape": {
+      "tag": "BODY",
+      "label": "SmartScanLibraryCompare editionsHow it worksSettingsStar on GitHub Back to libra"
+    }
+  }
+]

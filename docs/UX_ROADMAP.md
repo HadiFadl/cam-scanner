@@ -4,7 +4,7 @@ Supersedes the web-only UX plan, not historical engine phases. Existing web Phas
 
 | Phase | Scope | Deliverable / gate |
 |---|---|---|
-| 0 | Both | Source audit, feature matrix, design specification, acceptance protocol; current runtime baseline still required before shared styling |
+| 0 | Both | Source and runtime audit, feature preservation matrix, design specification, screenshots, performance baselines and regression evidence |
 | 1 | Both | Shared tokens, navigation, library/import, dialogs and themes; preserve camera and batch entry points |
 | 2 | Both | Page rail, preview, grouped editing; preserve desktop comparison, sliders, margins, selected-page operations; web responsive layout |
 | 3 | Both | OCR selection/progress/review and format-first export; preserve word boxes, profiles, resolution, native safeguards |
@@ -15,4 +15,4 @@ Supersedes the web-only UX plan, not historical engine phases. Existing web Phas
 
 Dependencies: 0 runtime baseline -> 1 -> 2 -> 3 -> 4A/4B independently -> 5 -> 6. Fix critical accessibility/privacy regressions immediately, not only in Phase 5. No engine rewrite, new model downloads, cloud accounts, sync or feature parity mandate. Do not remove existing capabilities. See FEATURE_MATRIX.md and UX_ACCEPTANCE.md.
 
-Phase 0 status: documentation/source review complete to the extent recorded in UX_AUDIT.md; rendered comparison, runtime measurements and full walkthrough pending. Do not claim full Phase 0 acceptance until evidence is recorded.
+Phase 0 runtime evidence is recorded in the [audit](UX_AUDIT.md) and [acceptance results](ux-phase-0/RESULTS.md). The application remains at the pinned baseline. Both editions fail the export dialog focus-return gate. Phase 0 merge remains gated on resolution or explicit acceptance of that finding. Phase 1 is outside this work.

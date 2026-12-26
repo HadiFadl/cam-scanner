@@ -1,33 +1,60 @@
 # UX acceptance and baseline protocol
 
-## Before Phase 1
-
-Use the pinned baseline commit in UX_AUDIT.md, isolated SMARTSCAN_DATA and a fresh browser profile. Use synthetic fixtures only; no private documents or new model downloads. Record commit, OS, browser/version, CPU/RAM, viewport, device scale, theme, language packs, cache state and fixture hashes. Build both frontends before testing. Capture paired library, import, editor, crop, comparison, OCR, export, batch, settings, error and empty states at 1440x900 and 1024x768; web additionally 360x800 and 390x844; desktop installed window at 700x731. Capture light/dark. Store screenshots with baseline identifier and no document content from real users.
+Use the pinned application revision in [UX_AUDIT.md](UX_AUDIT.md), a disposable desktop library and a fresh browser profile. Use synthetic fixtures. Record commit, platform, browser version, processor and memory limits, viewport, device scale, theme, language packs, cache state and fixture hashes. Build both production frontends before testing. Consult [screenshots](ux-phase-0/SCREENSHOTS.md) for the paired capture set.
 
 ## Tasks and regression gates
 
-| Scenario | Expected |
+| Scenario | Evidence |
 |---|---|
-| First import, enhance, export | discoverable primary action; correct file and page count |
-| Uncertain crop, manual correction, undo | original recoverable; no missing marks synthesized |
-| Multipage reorder/duplicate/delete | correct output order, confirmation, reload persistence |
-| Native PDF and mixed pages | retain text/vectors where supported; explicit flatten warning; crop not redaction |
-| OCR English/Arabic/French/mixed | correct language selection, transcript, alignment and searchable export; no fabricated text |
-| Desktop advanced controls | sliders, margins, photo policy, comparison, selected-page processing remain usable |
-| Desktop batch | profiles, folder import, partial failure, retry/cancel, history |
-| Web camera and temporary session | denied permission fallback, track cleanup, discard, no saved-library overwrite |
-| Storage/offline | quota failure recovery, backup/restore, verified offline preparation; desktop offline install separately |
-| Accessibility | keyboard-only critical paths, visible focus, dialog return, labels, screen-reader review, RTL, reduced motion |
-| Responsive | no horizontal page overflow at supported sizes; usable preview and controls |
+| First import, enhance and export | Both editions imported the same synthetic pages, applied Optical Scan, recognized the current page and produced a valid PDF with the expected number of pages. |
+| Uncertain crop, manual correction and undo | Paired captures show keyboard-adjusted crop handles. Desktop pale and complex boundary tests exercise review. Web edit regression exercises Undo and Redo and verifies persistence. |
+| Multipage reorder, duplicate and delete | Page control audit and browser/desktop regressions. Validate the native page order and extracted PDF sizes separately from UI thumbnails. |
+| Native and mixed PDF | Ordinary export preserves eligible text and vectors. Web explicitly gates native flattening. Desktop crop messaging distinguishes CropBox from redaction. |
+| English, Arabic, French and mixed OCR | Browser language regressions and frozen desktop smoke exercise all four configurations with the pinned packs. Desktop OCR review includes word alignment, search, settings and PDF text extraction. |
+| Desktop advanced controls and batches | Desktop photo, vision, selected-page processing, partial failure, retry and cancellation tests. Source audit also records folder import, sliders, margins and batch history. |
+| Web camera and temporary session | Generated camera stream, denial fallback, track cleanup and session discard browser scenarios. |
+| Storage and offline | Web offline cache, quota failure, restart, IndexedDB fallback and restore scenarios. Desktop frozen-resource smoke and backup/restore/rollback tests. |
+| Keyboard, accessibility and localization | Keyboard import and PDF download passed in both editions. Both export dialogs had accessible names and took focus on entry. **Focus-return gate failed:** Escape closed the dialog and left focus on `BODY` in both editions. Crop keyboard handles and the Arabic RTL route passed. Screen-reader device certification remains separate. |
+| Responsive | Inspect the measured screenshot viewports and document scroll widths. The installed 700 × 731 Linux window has a 700 × 703 content viewport. |
 
-## Measurements (not yet collected)
+## Baseline environment and protocol
 
-For each edition run identical synthetic single-page and multipage tasks, five repetitions per cold/warm condition. Record median and range for import-to-preview, enhancement-to-preview, OCR, export, peak process memory where measurable, task actions and failures. Separate engine time from UI response; do not compare unlike processing settings. Record baseline and candidate in a table with fixture, environment, median, range, memory, action count and notes. Proposed investigation threshold: >10% median regression or >15% peak memory increase on same environment; rerun and explain before acceptance. No fabricated results. First-time usability target 90% completion is a future participant study, not an automated test result.
+Debian GNU/Linux 13 x86-64, AMD EPYC 9V74 with a two-CPU cgroup quota and 8 GiB memory limit. Python 3.12.14, Node 24.22.3, Chromium 156.0.8078.79 and Electron 45.8.2 for the packaged window. The timing viewport is 1440 × 900, DPR 1, light theme, English UI and reduced motion. Measurements use the static production web build on loopback and the production desktop React build served by the source Python backend on loopback. The packaged Linux window and frozen backend are verified separately.
 
-## Automated checks
+Fixtures are repository-generated synthetic images, each 1220 × 350 RGB. Import `eng.png` for the one-page task and `eng.png`, `fra.png`, `ara.png` in that order for the three-page task. Disable automatic import processing and select Optical Scan after the first preview. Enhance and OCR the first page only in both tasks, using English and text-block layout, then export the entire document as ordinary PDF. This keeps the UI task matched while acknowledging that the two engines use different render limits and algorithms. Verify that the transcript contains “Invoice” and reopen each downloaded PDF with strict pypdf parsing to check page count.
 
-Follow AGENTS.md and DEVELOPMENT.md: Python 3.12 Ruff check, Ruff format --check, pytest; Node 24 npm ci, lint, test, build and e2e in frontend and web as applicable. Existing desktop e2e covers native PDF, geometry, persistence, rapid edits, OCR, batches and vision; web e2e covers import, native PDF, crop, OCR, offline, quota, camera simulation, mobile and export. Verify pinned OCR packs before language/offline claims. No new model downloads without authorization. Use packaging/installer instructions for desktop release. Physical Windows, camera, Supermium and screen reader tests are separate from Playwright.
+| Fixture | SHA-256 |
+|---|---|
+| [eng.png](../desktop/fixtures/eng.png) | `06c95063acb265f5ed409f9a1ee41ad1b255d61dcb6f5733113082cbd52c56a0` |
+| [fra.png](../desktop/fixtures/fra.png) | `622d9b3d35a8126bee61d041360cd98e343fb7f9a26c394109ca5d2c7396e737` |
+| [ara.png](../desktop/fixtures/ara.png) | `f6b48e8d2bc6a4e29ef406cf321602163183967e8ef3633aabb21ebcb1095479` |
 
-## Evidence status
+The `eng`, `ara`, `fra` and `osd` packs matched [the repository checksums](../desktop/checksums.txt). English and orientation were already installed. Arabic and French were retrieved with explicit approval and checked before use. Native OCR ran with Tesseract 5.5.0 and the system Tesseract configs. Browser OCR used the local Tesseract.js resources generated by the project build.
 
-Source review complete for identified components; current paired screenshots, runtime measurements, full feature walkthrough and fresh test execution not performed in Phase 0 documentation commit. Record actual results before marking Phase 0 fully accepted. Documentation-only changes do not certify runtime behavior.
+- **Cold** starts with a new Chromium process/profile and, for desktop, a new Python server and library on every repetition. Wait for the library before timing import. OS cache is not flushed and application startup is excluded.
+- **Warm** discards one priming task, then keeps the process, profile and desktop service for five new imports of the same fixture set. Existing OCR results are not reused for the new pages.
+- **UI timing** starts at the instrumented upload, preset selection, recognition start or export confirmation. The endpoint is a decoded or newly drawn preview plus two animation frames, the confirmed transcript, or completed download. Desktop import includes its confirmation. Dialog setup and PDF revalidation are outside timing. Measure preview decoding, worker time and whole UI response as different quantities.
+- **Internal timing** uses saved desktop scanning and OCR durations and browser worker request-to-response intervals. The worker interval includes message transport and is narrower than time spent loading resources, preparing inputs, or painting the UI.
+- **Memory** samples the summed RSS of Chromium descendants and, on desktop, the backend and its workers at roughly 200 ms. Shared mappings can be counted in more than one process. Peaks may miss shorter spikes. Action counts include one file selection, manual enhancement, OCR panel/setting/start, desktop OCR close, and export controls; settings and wait time are excluded.
+
+## Reproduction
+
+From the repository root, build with the lockfiles and place checksum-matching OCR packs plus the system Tesseract configs in the ignored `build/kit`. Use only loopback and disposable profiles.
+
+```sh
+uv sync --locked --python 3.12
+(cd frontend && npm ci && npm run lint && npm test && npm run build)
+(cd web && npm ci && npm run lint && npm test)
+(cd web && TESSDATA_PREFIX="$PWD/../build/kit" npm run resources:prepare && npm run build)
+node docs/ux-phase-0/audit.mjs capture build/ux-phase-0
+node docs/ux-phase-0/audit.mjs keyboard build/ux-keyboard
+node docs/ux-phase-0/audit.mjs measure build/ux-measurements
+```
+
+Run Python with `uv run --locked` so subprocess CLI lookups inherit the project environment. Run both Playwright suites with `CHROME_PATH=/usr/bin/chromium`; set `TESSDATA_PREFIX` for the desktop suite. The packaged capture uses the staged Linux build from [PACKAGING.md](PACKAGING.md), a graphical or virtual X display and Chromium sandbox support. Set `UX_EDITION=desktop UX_PACKAGED=1` on the capture command and use a separate output directory. No production library or credentials are needed.
+
+## Measurements and regression results
+
+See [recorded timings and regression evidence](ux-phase-0/RESULTS.md).
+
+Investigate a subsequent candidate if the median increases by more than 10% or sampled peak RSS by more than 15% under the same procedure. Repeat the measurement and document the explanation before acceptance. The first-time usability target of 90% completion still requires a participant study.

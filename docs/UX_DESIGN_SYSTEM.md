@@ -27,3 +27,5 @@ Use system font stack, 4px spacing scale (4/8/12/16/24/32), restrained 6–12px 
 - Privacy: explain local processing and storage limits accurately, no account/cloud requirement or cross-edition sync promise.
 
 Implement tokens independently first; extract common components only where behavior and build boundaries match.
+
+Phase 0 observed layouts and differences are recorded in the [runtime audit](UX_AUDIT.md). The proposed tokens above remain a design reference for future work.
