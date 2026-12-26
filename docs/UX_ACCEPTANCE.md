@@ -58,3 +58,5 @@ Run Python with `uv run --locked` so subprocess CLI lookups inherit the project 
 See [recorded timings and regression evidence](ux-phase-0/RESULTS.md).
 
 Investigate a subsequent candidate if the median increases by more than 10% or sampled peak RSS by more than 15% under the same procedure. Repeat the measurement and document the explanation before acceptance. The first-time usability target of 90% completion still requires a participant study.
+
+The runner also accepts `UX_GROUPS` as comma-separated edition/page-count/cache groups, such as `desktop/3/cold,web/1/warm`. Set `UX_DESKTOP_BUNDLE` and `UX_WEB_BUNDLE` to built asset directories to compare revisions with the same loopback services. See the [Phase 1 verification](ux-phase-1/RESULTS.md) for an example comparison.

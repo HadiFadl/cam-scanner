@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useId, useRef, type ReactNode } from "react";
 
 /** Native dialog supplies modal focus containment and keyboard dismissal. */
 export function Modal({
@@ -14,10 +14,24 @@ export function Modal({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const heading = useId();
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = ref.current!;
+    const opener = document.activeElement;
     dialog.showModal();
-    return () => dialog.close();
+    return () => {
+      dialog.close();
+      // React can remove the dialog before native focus restoration completes.
+      queueMicrotask(() => {
+        if (
+          opener instanceof HTMLElement &&
+          opener.isConnected &&
+          document.activeElement === document.body &&
+          !document.querySelector("dialog[open]")
+        ) {
+          opener.focus({ preventScroll: true });
+        }
+      });
+    };
   }, []);
   return (
     <dialog

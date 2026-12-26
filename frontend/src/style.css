@@ -1,11 +1,23 @@
 :root {
-  --bg: #f6f8fa;
-  --panel: #fff;
-  --ink: #172536;
-  --muted: #617185;
-  --line: #dfe6eb;
-  --accent: #007e73;
-  --light: #e4f6f3;
+  --bg: #f4f7f9;
+  --surface: #fff;
+  --ink: #172939;
+  --muted: #52677a;
+  --line: #d7e2e7;
+  --accent: #006f64;
+  --accent-soft: #e1f5ef;
+  --action: #006f64;
+  --action-hover: #005c53;
+  --on-action: #fff;
+  --focus-ring: var(--accent);
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --surface-radius: 12px;
+  --dialog-backdrop: #102033a6;
+  --panel: var(--surface);
+  --light: var(--accent-soft);
   --stage: #e6ecf1;
   --alert: #924b08;
   --warm: #fff5df;
@@ -19,13 +31,13 @@
 }
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #10191f;
-  --panel: #19262e;
-  --ink: #edf6f8;
-  --muted: #adbfcd;
-  --line: #334553;
-  --accent: #55d8c4;
-  --light: #173c3b;
+  --bg: #101c24;
+  --surface: #192b37;
+  --ink: #edf6fb;
+  --muted: #b3c8d3;
+  --line: #374e5c;
+  --accent: #7eead7;
+  --accent-soft: #163b3c;
   --stage: #0c151b;
   --warm: #42351f;
   --alert: #ffda94;
@@ -96,7 +108,7 @@ button:disabled {
   cursor: default;
 }
 :focus-visible {
-  outline: 3px solid #24bfae;
+  outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
 }
 svg {
@@ -113,13 +125,13 @@ svg {
   font-weight: 600;
 }
 .primary {
-  background: #007f73;
-  color: white;
-  border-color: #007f73;
+  background: var(--action);
+  color: var(--on-action);
+  border-color: var(--action);
 }
 .primary:hover:not(:disabled) {
-  background: #006c61;
-  color: white;
+  background: var(--action-hover);
+  color: var(--on-action);
 }
 .outline {
   background: var(--panel);
@@ -175,7 +187,22 @@ nav,
 }
 .navinner {
   height: 72px;
-  gap: 24px;
+  gap: var(--space-6);
+}
+.navlinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.navlinks a {
+  padding: var(--space-2);
+  border-radius: var(--space-2);
+}
+.navlinks a[aria-current="page"] {
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 700;
 }
 .brand {
   font-size: 21px;
@@ -189,20 +216,13 @@ nav,
   width: 36px;
   height: 36px;
   border-radius: 10px;
-  background: #008b7c;
-  color: white;
+  background: var(--action);
+  color: var(--on-action);
 }
 .brand svg {
   width: 25px;
   height: 25px;
   stroke-width: 2.1;
-}
-.navlink {
-  margin-left: 24px;
-  color: var(--accent);
-  background: var(--light);
-  padding: 10px 15px;
-  font-size: 13px;
 }
 .private {
   color: var(--muted);
@@ -241,110 +261,39 @@ header,
     color-mix(in srgb, var(--light) 42%, var(--panel))
   );
   border: 1.5px dashed color-mix(in srgb, var(--accent) 56%, transparent);
-  border-radius: 18px;
+  border-radius: var(--surface-radius);
   overflow: hidden;
 }
-.drop:before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(#20a39155 1px, transparent 1px);
-  background-size: 16px 16px;
-  mask-image: linear-gradient(
-    90deg,
-    black,
-    transparent 30%,
-    transparent 70%,
-    black
-  );
-  z-index: -1;
-}
-.drop h2 {
-  font-size: 23px;
-}
-.drop p {
-  font-size: 13px;
-  margin-bottom: 0;
-}
-.drop p span {
-  margin: 0 4px;
-}
-.drop button {
-  border-color: #8bcfc4;
+.import-intro {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
   color: var(--accent);
-  margin-left: 22px;
 }
-.art {
-  width: 134px;
-  height: 115px;
-  position: relative;
-  filter: drop-shadow(0 8px 9px #00534416);
+.import-intro > svg {
+  width: 36px;
+  height: 36px;
 }
-.sheet {
-  position: absolute;
-  width: 75px;
-  height: 95px;
-  border-radius: 7px;
-  top: 8px;
-  left: 26px;
+.import-intro h2 {
+  color: var(--ink);
+  margin: 0;
 }
-.back {
-  background: linear-gradient(155deg, #75dace, #099184);
-  transform: rotate(-16deg) translateX(-5px);
+.import-intro p {
+  margin: 4px 0;
 }
-.front {
-  background: linear-gradient(155deg, white, #ecfcf9);
-  border: 1px solid #9fd8d0;
-  transform: rotate(9deg) translateX(7px);
-  padding: 13px;
+.import-intro small {
+  color: var(--muted);
 }
-.sheet i,
-.sheet b {
-  display: block;
-  background: #b2dbd6;
-  border-radius: 2px;
-  height: 4px;
-  margin-bottom: 7px;
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
 }
-.sheet i {
-  background: #209b8c;
-  height: 7px;
-  width: 25px;
-  margin-bottom: 10px;
-}
-.sheet em {
-  position: absolute;
-  right: 8px;
-  bottom: 8px;
-  background: #c7f4ea;
-  color: #008475;
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 100%;
-  font-weight: 700;
-}
-.scanline {
-  position: absolute;
-  top: 58%;
-  height: 3px;
-  background: #06c6a5;
-  box-shadow: 0 0 9px #06c6a590;
-  left: 0;
-  right: 0;
-  border-radius: 4px;
-}
-.brackets {
-  position: absolute;
-  inset: 4px 6px;
-  border: 3px solid #139f90;
-  border-radius: 9px;
-  mask:
-    linear-gradient(black, black) 50%/68% 100% no-repeat,
-    linear-gradient(black, black) 50%/100% 65% no-repeat,
-    linear-gradient(black, black);
-  mask-composite: subtract;
+.dialog-actions .danger {
+  background: #9b2835;
+  color: #fff;
 }
 .recent {
   margin: 40px 0 19px;
@@ -444,7 +393,12 @@ article a {
   padding: 4px 7px;
 }
 .caption {
-  padding: 16px;
+  padding: var(--space-4);
+}
+.card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px var(--space-3);
 }
 .caption strong,
 .file strong,
@@ -504,12 +458,12 @@ dialog {
   max-height: 91dvh;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: var(--surface-radius);
   box-shadow: 0 16px 60px #09182938;
   padding: 22px 26px;
 }
 dialog::backdrop {
-  background: #10203365;
+  background: var(--dialog-backdrop);
   backdrop-filter: blur(3px);
 }
 dialog header {
@@ -992,9 +946,6 @@ pre {
   .drop {
     gap: 20px;
   }
-  .art {
-    transform: scale(0.85);
-  }
   .drop button {
     margin: 0;
   }
@@ -1013,7 +964,6 @@ pre {
   .tools span,
   .toolbar small,
   .toolbar span:not(.grow),
-  .navlink,
   .private {
     display: none;
   }
@@ -1089,7 +1039,11 @@ pre {
     padding: 28px 0;
   }
   .navinner {
-    height: 58px;
+    min-height: 58px;
+    height: auto;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding-block: var(--space-2);
   }
   .control {
     flex-wrap: wrap;
@@ -1357,4 +1311,8 @@ dialog:has(.readGrid) {
 .paper-summary .row {
   text-transform: capitalize;
   font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin { animation: none; }
 }

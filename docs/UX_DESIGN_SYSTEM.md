@@ -1,6 +1,6 @@
-# Shared UX design specification (proposed)
+# Shared UX design specification
 
-Keep the existing SmartScan teal identity and independent engines. These tokens are proposed, not applied CSS. Map desktop --panel/--light and web --paper/--tint to semantic surface/accent-soft roles.
+Keep the existing SmartScan teal identity and independent engines. Phase 1 implements these roles independently in both frontend stylesheets. Existing desktop surface and highlight rules use `--panel` and `--light` aliases. Web uses `--paper` and `--tint` aliases.
 
 | Role | Light | Dark |
 |---|---|---|
@@ -12,7 +12,7 @@ Keep the existing SmartScan teal identity and independent engines. These tokens 
 | Accent | #006f64 | #7eead7 |
 | Accent soft | #e1f5ef | #163b3c |
 
-Use system font stack, 4px spacing scale (4/8/12/16/24/32), restrained 6–12px radii, visible focus, 44px touch targets on web. Verify WCAG AA contrast before adopting any token pair; do not use dark accent with white text without testing. Status must include text/icon, not color alone. Keep existing icon library; label icon-only controls. No decorative animations during processing; respect reduced motion.
+Both editions use their existing bundled Inter font with a sans-serif fallback. Phase 1 introduces an 8/12/16/24px spacing scale for the shared surfaces, 12px import and dialog radii, visible focus rings, and retains the web touch targets. The shared primary action uses white on #006f64 in both themes (6.07:1 contrast). Accent on the soft selection surface is 5.35:1 in light mode and 8.49:1 in dark mode. Status must include text/icon, not color alone. Keep existing icon library; label icon-only controls. No decorative animations during processing; respect reduced motion.
 
 ## Interaction contracts
 
@@ -28,4 +28,4 @@ Use system font stack, 4px spacing scale (4/8/12/16/24/32), restrained 6–12px 
 
 Implement tokens independently first; extract common components only where behavior and build boundaries match.
 
-Phase 0 observed layouts and differences are recorded in the [runtime audit](UX_AUDIT.md). The proposed tokens above remain a design reference for future work.
+Phase 0 observed layouts and differences are recorded in the [runtime audit](UX_AUDIT.md). Phase 0 captures retain the historical palette for comparison.

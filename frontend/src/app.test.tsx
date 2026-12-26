@@ -100,19 +100,13 @@ it("loads library cards and launches the file picker", async () => {
   );
   const choose = vi.fn();
   render(
-    <Library
-      name="SmartScan"
-      refresh={0}
-      choose={choose}
-      create={vi.fn()}
-      fail={vi.fn()}
-    />,
+    <Library refresh={0} choose={choose} create={vi.fn()} fail={vi.fn()} />,
   );
   expect(screen.getByRole("status").textContent).toContain("Loading");
   expect((await screen.findByText("Samples")).closest("a")?.hash).toBe(
     "#/document/doc",
   );
-  fireEvent.click(button("Browse files"));
+  fireEvent.click(button("Import files"));
   expect(choose).toHaveBeenCalledOnce();
 });
 it("exposes cancellation and actionable errors", () => {

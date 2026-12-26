@@ -77,7 +77,7 @@ test.afterAll(async () => {
   await stop();
   rmSync(dir, { recursive: true, force: true });
 });
-const button = (p: Page, name: string) =>
+const button = (p: Pick<Page, "getByRole">, name: string) =>
   p.getByRole("button", { name, exact: true });
 async function shot(p: Page, name: string) {
   await p.evaluate(async () => {
@@ -119,7 +119,16 @@ const project = async (p: Page) =>
   (await p.request.get("/api/v1/documents/" + p.url().split("/").pop())).json();
 async function download(p: Page, n = 1, capture = false) {
   await ready(p);
-  await button(p, "Export").click();
+  const trigger = button(p, "Export");
+  if (capture) {
+    await trigger.press("Enter");
+    await expect(
+      p.getByRole("dialog", { name: "Export document" }),
+    ).toBeVisible();
+    await p.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+  }
+  await trigger.click();
   if (capture) await shot(p, "export");
   await button(p, "Export " + n + " page" + (n === 1 ? "" : "s")).click();
   const [file] = await Promise.all([
@@ -237,7 +246,18 @@ test("F persistence", async ({ page: p }) => {
     p.getByRole("heading", { name: "Recent documents" }),
   ).toBeVisible();
   await shot(p, "library");
-  await p.goto("/#/settings");
+  const navigation = p.getByRole("navigation", { name: "Main navigation" });
+  await expect(
+    navigation.getByRole("link", { name: "Library" }),
+  ).toHaveAttribute("aria-current", "page");
+  await navigation.getByRole("link", { name: "Batches" }).click();
+  await expect(
+    p.getByRole("heading", { name: "Batch processing" }),
+  ).toBeVisible();
+  await navigation.getByRole("link", { name: "Settings" }).click();
+  await expect(
+    navigation.getByRole("link", { name: "Settings" }),
+  ).toHaveAttribute("aria-current", "page");
   await p.getByText("Dark theme").click();
   await button(p, "Save settings").click();
   await expect(p.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -245,7 +265,7 @@ test("F persistence", async ({ page: p }) => {
     .poll(() =>
       p.locator("html").evaluate((el) => getComputedStyle(el).backgroundColor),
     )
-    .toBe("rgb(16, 25, 31)");
+    .toBe("rgb(16, 28, 36)");
   await expect(p.locator(".thumb img").first()).toBeVisible();
   await shot(p, "dark");
 });
@@ -412,8 +432,21 @@ test("OCR search lifecycle", async ({ page: p }) => {
   await ready(p);
   expect(p.url()).toContain(doc.pages[0].id);
   await p.goto("/");
-  p.once("dialog", (d) => d.accept());
-  await button(p, "Delete eng").first().click();
+  await button(p, "Rename eng").first().press("Enter");
+  const rename = p.getByRole("dialog", { name: "Rename document" });
+  const name = rename.getByLabel("Document name");
+  await expect(name).toBeFocused();
+  await name.fill("Synthetic payment");
+  await name.press("Enter");
+  await expect(p.getByText("Synthetic payment", { exact: true })).toBeVisible();
+  const remove = button(p, "Delete Synthetic payment");
+  await remove.press("Enter");
+  const confirmation = p.getByRole("dialog", { name: "Delete document?" });
+  await expect(button(confirmation, "Cancel")).toBeFocused();
+  await p.keyboard.press("Escape");
+  await expect(remove).toBeFocused();
+  await remove.click();
+  await button(confirmation, "Delete document").click();
   await expect
     .poll(async () =>
       (await p.request.get("/api/v1/documents/" + doc.id)).status(),

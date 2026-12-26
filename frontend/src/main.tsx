@@ -13,7 +13,7 @@ import {
 } from "./api";
 import { Library, Preferences } from "./Library";
 import { Editor } from "./Editor";
-import { Modal, Progress, ErrorBox } from "./ui";
+import { LibraryNav, Modal, Progress, ErrorBox } from "./ui";
 import "@fontsource-variable/inter";
 import "./style.css";
 
@@ -198,6 +198,7 @@ function App() {
           e.target.value = "";
         }}
       />
+      {prefs && !id && <LibraryNav name={name} route={hash} />}
       {!files && err}
       {!prefs ? (
         !error && <div role="status">Opening library…</div>
@@ -232,7 +233,6 @@ function App() {
         />
       ) : (
         <Library
-          name={name}
           refresh={version}
           choose={choose}
           create={() => {
