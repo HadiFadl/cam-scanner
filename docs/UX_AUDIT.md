@@ -1,0 +1,39 @@
+# Cross-edition UX audit — Phase 0
+
+Application baseline `9bd0ce5dcb12211401f7f709b3bfe525f843f375` on `main`. Runtime audit continued from `9db4f0b` in PR #5. The application, lockfiles, packaging and engines match the pinned baseline. The previous browser-only UX work and historical engine phases are separate from this roadmap.
+
+See [acceptance and measurements](UX_ACCEPTANCE.md), [feature preservation](FEATURE_MATRIX.md), and the [screenshot index](ux-phase-0/SCREENSHOTS.md).
+
+## Visual and functional comparison
+
+| Area | Browser edition | Desktop edition | Preservation priority |
+|---|---|---|---|
+| Empty state and library | Import and Camera lead the page. Import settings are collapsed. The empty and no-results messages suggest the next action, and saved cards expose selection and deletion. | The library has a dedicated drop area, search, sort and batch entry. It separates the library from the editor. | P0 Keep camera and batch entry points distinct. Align labels and document card hierarchy without losing sort or pagination. |
+| Import and errors | The file picker or drop immediately starts local processing. Options show automatic enhancement and visible-edge behavior. Errors appear inline. | Selecting files opens New document, where files can be removed and the document named before import. The invalid PDF error stays in that modal. An authorized PDF can prompt for a password. | P0 Keep staging, feedback, password handling and validation. A native file picker is outside the webpage capture. The web import image shows the expanded in-app options. |
+| Editor layout | The wide editor has a page rail, central preview and grouped tools. At mobile sizes the preview and top-level Export precede most page controls. | The page rail combines thumbnails, selection and contextual page actions. Dedicated toolbars separate editing from pan, zoom and page navigation. The narrow packaged window uses panel toggles. | P0 Align vocabulary and preserve editor density where users need it. Keep desktop batch page operations and the preview-first web layout. |
+| Crop and recovery | Detect & crop opens a review dialog with numbered handles. The synthetic flat sheet reports no reliable boundary and lets the user adjust manually with arrow keys. | Crop switches the editor into a corner-adjustment view with named handles, a separate Apply crop action and optional boundary suggestions and margin controls. | P1 Keep uncertainty and manual fallback clear. Restore, reset and undo have distinct effects. PDF crop cannot redact. |
+| Comparison and enhancement | Edited and View original are adjacent toggles. The original view identifies itself as preview-only. A preset chooser and Auto Enhance page handle different operations. | Enhanced, Original, Side by side and Divider share the preview, with pan and zoom. The appearance panel contains preset cards, sliders, margins and quality/processing details. | P1 Preserve original access and the desktop tools. Benchmark memory before adding simultaneous web previews. |
+| OCR | An editor section exposes language, page/all actions, transcript and TXT/JSON. Opening it from export moves focus to recognition. | The separate dialog pairs the source with word boxes, transcript, language combinations, layouts, scope, search and low-confidence review. | P1 Keep language choices and progress understandable. Keep native text extraction distinct from OCR and preserve desktop alignment and finder controls. |
+| Export | The format-first dialog lists PDF, searchable PDF, page extraction, split ZIP, images and conditional letterhead matching. A missing OCR result disables searchable download. The native flatten warning requires acknowledgement. | A format dialog combines preset, page scope, OCR settings, DPI and validation. Export runs a job and then exposes Download. | P0 Keep warnings, scope, and output order. Preserve desktop profiles, validated native export, and the web's separate extract/match actions. |
+| Batch | Selecting documents in the library reveals ZIP export with stop/progress controls. | A dedicated batches view offers file/folder import, profiles, processing history, cancellation and retry. | P1 Use separate language for archive export and a processing job. Keep failed-item recovery and desktop history. |
+| Settings and storage | Settings exposes theme, UI locale, temporary session and offline preparation. Backup/restore operates on individual documents. | Settings includes default recognition, import and export settings, preview resolution and worker concurrency. The packaged app offers whole-library backup and diagnostics through the native menu. | P0 Keep privacy and recovery guidance edition-specific. Temporary mode is not encryption, and backup formats are different. |
+| Accessibility and localization | Captured keyboard focus on a numbered crop handle. Regression covers Escape, dialog dismissal, recognition focus handoff and partial Arabic RTL. | Captured keyboard adjustment of the named corner handles. Word boxes and review controls are exposed in the dialog. App-specific shortcuts supplement standard controls. | Preserve accessible names and keyboard recovery. Full locale coverage, hardware screen readers and subjective focus visibility need platform testing. |
+
+## Risks and boundaries
+
+- The browser and desktop share a product name and some control labels but use different rendering and recognition pipelines. The performance measurements use matched user actions where possible. Treat any inter-edition timing gap as descriptive.
+- A source or ordinary native PDF can preserve original text and vectors. Rasterization or searchable export has edition-specific consequences. Keep the source and preserve all warnings.
+- The web library can be evicted by the browser. The desktop library is unencrypted. Backup and offline verification differ by edition.
+- Synthetic documents, virtual camera tests and a packaged Debian window establish this baseline. They do not cover physical camera, Supermium, clean disconnected Windows installation, hardware screen readers or real document quality. These remain separate release and device checks.
+
+### Narrow packaged desktop observation
+
+The 700 × 731 Linux Electron window renders a 700 × 703 content viewport after the native menu. The toolbar becomes icon-only and collapses the page rail, giving the preview most of the available space. The crop capture also shows the transient “Pages imported” toast covering part of the bottom action strip. Corner keyboard input and crop completion still succeeded. Carry the toast position and icon discoverability into the later shared UX review.
+
+At 360 CSS pixels the web ribbon uses a flat tab, the navigation wraps to a second row and the preview remains above the page rail. The PDF dialog fits the viewport with its primary button in view. At 1024 × 768 the desktop export dialog starts with filename, format and quality controls and needs internal scrolling to reach the final action. No equivalent desktop setting should be lost when improving the visibility of that action.
+
+The runtime walkthrough and automated regressions are complementary. The screenshot sequence exposes control placement and state transitions. The regression suite checks result integrity, persistence, recognized text, search, recovery and batch behavior. The small OCR fixtures do not make a claim about full-page throughput or real-world recognition accuracy.
+
+### Accepted baseline exception
+
+In both editions, keyboard activation opens and focuses the named Export dialog. Escape dismisses it, but focus moves to the document body instead of returning to Export. Keyboard import and PDF download otherwise completed. The [keyboard evidence](ux-phase-0/keyboard.json) records the active element for each edition. This is an existing behavior at the pinned baseline. Phase 0 keeps the application code intact.

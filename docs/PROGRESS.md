@@ -228,3 +228,17 @@ were excluded locally. Desktop light/dark and 360px mobile
 layouts were visually reviewed with synthetic fixtures; physical devices and
 other browser engines still need verification. The existing CI workflow is
 responsible for full language/offline and cross-browser checks before release.
+
+### Unified UX Phase 0 — source audit and planning (2026-12-26)
+
+Reviewed both frontend source structures, documented feature preservation, proposed shared design tokens and edition-specific workflows, and defined a reproducible acceptance protocol. See UX_AUDIT.md, FEATURE_MATRIX.md, UX_DESIGN_SYSTEM.md, UX_ROADMAP.md and UX_ACCEPTANCE.md. Documentation only; no application or engine changes. Current paired screenshots, runtime measurements, full feature walkthrough and fresh test execution remain pending. Phase 0 is not fully accepted until those gates are recorded.
+
+### Unified UX Phase 0 — runtime evidence
+
+Audited the production browser and desktop frontends at application baseline `9bd0ce5`, including the packaged Linux Electron window at 700 × 731. Recorded 154 synthetic screenshots across the required sizes, states and themes. Reconciled the feature matrix with source, walkthrough and regression evidence. No application, dependency, packaging or engine changes.
+
+Completed 40 timed workflows across both editions, one and three pages, and five cold and five warm repetitions per group. Every export reopened with the expected page count. The one-page cold import medians were 1.68 s for desktop and 0.15 s for the web. Full timing, engine/worker intervals, ranges, memory, action counts and raw observations are in the [Phase 0 results](ux-phase-0/RESULTS.md).
+
+Verified Ruff lint and formatting, 238 Python tests, both production frontend builds, frontend unit checks, 25 desktop and 30 web Chromium scenarios, the packaged Linux smoke and the backup/restore regression. The four existing OCR packs matched pinned checksums. Physical camera, clean Windows installation, Supermium and hardware screen readers remain separate platform checks. See the [audit](UX_AUDIT.md), [acceptance protocol](UX_ACCEPTANCE.md), and [screenshot index](ux-phase-0/SCREENSHOTS.md).
+
+Accessibility follow-up verified keyboard import and PDF download in both editions. The export dialog focus-return gate failed in both editions because Escape leaves focus on the document body. The repository owner accepted the documented baseline exception for Phase 0, subject to CI passing. The defect remains open for separate application work. Phase 1 has not started.
