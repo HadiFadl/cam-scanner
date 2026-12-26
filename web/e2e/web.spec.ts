@@ -716,9 +716,12 @@ test("export warns before flattening an edited native PDF", async ({
   await expect(dialog.getByRole("button", { name: "Download" })).toBeEnabled();
   await dialog.getByRole("button", { name: "Cancel" }).click();
   await page.getByLabel("Enhancement").selectOption("Optical Scan");
-  await page
-    .getByRole("button", { name: "Export", exact: true })
-    .press("Enter");
+  const exportButton = page.getByRole("button", {
+    name: "Export",
+    exact: true,
+  });
+  await expect(exportButton).toBeEnabled();
+  await exportButton.press("Enter");
   dialog = page.getByRole("dialog", { name: "Export document" });
   await dialog.getByRole("radio", { name: /^PDF / }).check();
   await expect(
@@ -731,9 +734,7 @@ test("export warns before flattening an edited native PDF", async ({
   await expect(dialog.getByRole("button", { name: "Download" })).toBeDisabled();
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
-  await expect(
-    page.getByRole("button", { name: "Export", exact: true }),
-  ).toBeFocused();
+  await expect(exportButton).toBeFocused();
   const again = await chooseExport(page);
   await expect(again.getByRole("button", { name: "Download" })).toBeDisabled();
   await again.getByRole("button", { name: "Cancel" }).click();

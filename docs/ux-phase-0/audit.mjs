@@ -463,6 +463,7 @@ async function keyboard(edition) {
     const importButton = button(page, "Import files");
     if (edition === "web") {
       await readyToImport(page, edition);
+      await expect(importButton).toBeEnabled();
       await importButton.focus();
     }
     const chooser = page.waitForEvent("filechooser");
