@@ -17,7 +17,9 @@ export function Crop({
   const [detecting, setDetecting] = useState(false);
   const generation = useRef(0);
   const preview = useRef<HTMLCanvasElement | null>(null);
-  useEffect(() => () => { generation.current++; }, []);
+  useEffect(() => () => {
+    generation.current++;
+  }, []);
   function close() {
     generation.current++;
     setDetecting(false);
@@ -77,7 +79,12 @@ export function Crop({
         <p>
           {message} Rotation follows cropping.
         </p>
-        <button disabled={detecting} onClick={() => { if (preview.current) detect(preview.current); }}>
+        <button
+          disabled={detecting}
+          onClick={() => {
+            if (preview.current) detect(preview.current);
+          }}
+        >
           {detecting ? "Detecting edges…" : "Auto-detect edges"}
         </button>
         <div className="bounds">
