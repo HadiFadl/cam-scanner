@@ -350,7 +350,12 @@ export function Batches() {
     const errors = [];
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
-      say("Importing " + (i + 1) + " of " + files.length);
+      say(
+        tr("Importing {number} of {total}", {
+          number: i + 1,
+          total: files.length,
+        }),
+      );
       let key: string | undefined;
       try {
         const doc = await api<Card>("/documents", "POST", {
@@ -435,8 +440,11 @@ export function Batches() {
                   )
                 }
               >
-                {tr("Select")}{" "}
-                {documentIds.length > documentLimit ? "up to 100" : "all"}
+                {tr(
+                  documentIds.length > documentLimit
+                    ? "Select up to 100"
+                    : "Select all",
+                )}
               </button>
               <button
                 disabled={busy || !selected.length}

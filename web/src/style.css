@@ -1202,3 +1202,9 @@ textarea:focus-visible {
   min-inline-size: 0;
   overflow-wrap: anywhere;
 }
+
+@media (max-width: 790px) {
+  [dir="rtl"] header .brand {
+    margin-right: auto;
+  }
+}

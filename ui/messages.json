@@ -39,6 +39,10 @@
     "fr": "{text} · Confiance : {score} %",
     "ar": "{text} · الثقة {score}٪"
   },
+  "{used} MB used of approximately {quota} MB for this site": {
+    "fr": "{used} Mo utilisés sur environ {quota} Mo pour ce site",
+    "ar": "استخدم الموقع {used} ميغابايت من نحو {quota} ميغابايت"
+  },
   "% score": {
     "fr": "% de confiance",
     "ar": "٪ ثقة"
@@ -294,6 +298,10 @@
   "Brightness": {
     "fr": "Luminosité",
     "ar": "السطوع"
+  },
+  "Cached": {
+    "fr": "En cache",
+    "ar": "مخزّن مؤقتًا"
   },
   "Camera": {
     "fr": "Appareil photo",
@@ -563,6 +571,10 @@
     "fr": "Recadrer",
     "ar": "قص"
   },
+  "Crop & perspective": {
+    "fr": "Recadrage et perspective",
+    "ar": "القص والمنظور"
+  },
   "Crop & rotate": {
     "fr": "Recadrer et pivoter",
     "ar": "القص والتدوير"
@@ -803,6 +815,10 @@
     "fr": "Outils de modification",
     "ar": "أدوات التحرير"
   },
+  "Empty": {
+    "fr": "Vide",
+    "ar": "فارغ"
+  },
   "End session": {
     "fr": "Terminer la session",
     "ar": "إنهاء الجلسة"
@@ -923,6 +939,10 @@
     "fr": "Trouver un document",
     "ar": "العثور على مستند"
   },
+  "Find text in this document": {
+    "fr": "Chercher dans ce document",
+    "ar": "البحث عن نص في هذا المستند"
+  },
   "Find the edges": {
     "fr": "Trouver les bords",
     "ar": "العثور على الحواف"
@@ -971,6 +991,10 @@
     "fr": "Image entière",
     "ar": "الصورة كاملة"
   },
+  "Full image · review edges": {
+    "fr": "Image entière · vérifier les bords",
+    "ar": "الصورة الكاملة · راجع الحواف"
+  },
   "Full Offline · Release candidate. Unsigned builds require independent checksum verification.": {
     "fr": "Hors ligne complet · Version candidate. Vérifiez la somme de contrôle des versions non signées.",
     "ar": "إصدار كامل دون اتصال · نسخة مرشحة للإصدار. تحقّق من المجموع الاختباري للبنيات غير الموقّعة."
@@ -982,6 +1006,10 @@
   "Gamma": {
     "fr": "Gamma",
     "ar": "غاما"
+  },
+  "Gaussian": {
+    "fr": "Gaussien",
+    "ar": "غاوسي"
   },
   "Get advanced batch processing and more PDF export controls.": {
     "fr": "Accédez au traitement par lots avancé et à davantage d’options d’export PDF.",
@@ -995,6 +1023,10 @@
     "fr": "Niveaux de gris",
     "ar": "تدرّج رمادي"
   },
+  "Height": {
+    "fr": "Hauteur",
+    "ar": "الارتفاع"
+  },
   "Help": {
     "fr": "Aide",
     "ar": "مساعدة"
@@ -1002,6 +1034,14 @@
   "High": {
     "fr": "Élevée",
     "ar": "عالية"
+  },
+  "High Contrast Text": {
+    "fr": "Texte à fort contraste",
+    "ar": "نص عالي التباين"
+  },
+  "High quality": {
+    "fr": "Haute qualité",
+    "ar": "جودة عالية"
   },
   "Hold steady": {
     "fr": "Tenez l’appareil immobile",
@@ -1055,6 +1095,10 @@
     "fr": "Importez un fichier ou prenez une photo pour créer votre premier document.",
     "ar": "استورد ملفًا أو التقط صورة لإنشاء مستندك الأول."
   },
+  "Import a file to start your first scan.": {
+    "fr": "Importez un fichier pour commencer votre première numérisation.",
+    "ar": "استورد ملفًا لبدء المسح الأول."
+  },
   "Import a folder of PDFs and images": {
     "fr": "Importer un dossier de PDF et d’images",
     "ar": "استيراد مجلد يضم ملفات PDF وصورًا"
@@ -1086,6 +1130,10 @@
   "Import this synthetic image to practice cropping, text recognition and PDF export with no personal information.": {
     "fr": "Importez cette image fictive pour tester le recadrage, la reconnaissance de texte et l’export PDF sans données personnelles.",
     "ar": "استورد هذه الصورة الاصطناعية للتدرّب على القص والتعرّف على النص وتصدير PDF دون معلومات شخصية."
+  },
+  "Importing {number} of {total}": {
+    "fr": "Importation {number} sur {total}",
+    "ar": "جارٍ استيراد {number} من {total}"
   },
   "Importing…": {
     "fr": "Importation…",
@@ -1170,6 +1218,10 @@
   "Last modified": {
     "fr": "Dernière modification",
     "ar": "آخر تعديل"
+  },
+  "Letter": {
+    "fr": "Lettre",
+    "ar": "رسالة"
   },
   "Letterhead alignment creates a flattened PDF. Outer margins may be cropped. Review the copy before use.": {
     "fr": "L’alignement de l’en-tête crée un PDF aplati. Les marges extérieures peuvent être rognées. Vérifiez la copie avant utilisation.",
@@ -1267,13 +1319,25 @@
     "fr": "Maximale",
     "ar": "القصوى"
   },
+  "Maximum quality": {
+    "fr": "Qualité maximale",
+    "ar": "أعلى جودة"
+  },
   "Maximum trim": {
     "fr": "Rognage maximal",
     "ar": "الحد الأقصى للاقتطاع"
   },
+  "Mean": {
+    "fr": "Moyenne",
+    "ar": "المتوسط"
+  },
   "Minimum": {
     "fr": "Minimale",
     "ar": "الدنيا"
+  },
+  "Minimum size": {
+    "fr": "Taille minimale",
+    "ar": "أصغر حجم"
   },
   "Move down": {
     "fr": "Descendre",
@@ -1406,6 +1470,10 @@
   "One PDF per page in an archive": {
     "fr": "Un PDF par page dans une archive",
     "ar": "ملف PDF لكل صفحة في أرشيف"
+  },
+  "Only low confidence ({count})": {
+    "fr": "Confiance faible uniquement ({count})",
+    "ar": "الثقة المنخفضة فقط ({count})"
   },
   "Only selected pages ({count})": {
     "fr": "Pages sélectionnées uniquement ({count})",
@@ -1578,6 +1646,10 @@
   "Permanently delete “{name}” and all its files?": {
     "fr": "Supprimer définitivement « {name} » et tous ses fichiers ?",
     "ar": "هل تريد حذف «{name}» وجميع ملفاته نهائيًا؟"
+  },
+  "Permanently delete {name} from this browser? This cannot be undone.": {
+    "fr": "Supprimer définitivement {name} de ce navigateur ? Cette action est irréversible.",
+    "ar": "هل تريد حذف {name} من هذا المتصفح نهائيًا؟ لا يمكن التراجع عن هذا الإجراء."
   },
   "Permanently erase all SmartScan documents in this browser session? Back up important documents first. This cannot be undone.": {
     "fr": "Effacer définitivement tous les documents SmartScan de cette session ? Sauvegardez d’abord les documents importants. Cette action est irréversible.",
@@ -1814,6 +1886,10 @@
   "Redo": {
     "fr": "Rétablir",
     "ar": "إعادة"
+  },
+  "Reduce noise": {
+    "fr": "Réduire le bruit",
+    "ar": "تقليل الضوضاء"
   },
   "remaining ·": {
     "fr": "restants ·",
@@ -2079,6 +2155,10 @@
     "fr": "Rechercher dans le texte",
     "ar": "بحث في النص"
   },
+  "Search titles and recognized text": {
+    "fr": "Chercher dans les titres et le texte reconnu",
+    "ar": "البحث في العناوين والنص المتعرّف عليه"
+  },
   "Search unavailable": {
     "fr": "Recherche indisponible",
     "ar": "البحث غير متاح"
@@ -2126,6 +2206,14 @@
   "Select the text to copy manually.": {
     "fr": "Sélectionnez le texte à copier manuellement.",
     "ar": "حدد النص لنسخه يدويًا."
+  },
+  "Select up to 100": {
+    "fr": "Sélectionner jusqu’à 100",
+    "ar": "تحديد ما يصل إلى 100"
+  },
+  "Selected ({count})": {
+    "fr": "Sélection ({count})",
+    "ar": "المحددة ({count})"
   },
   "selected as ZIP": {
     "fr": "sélectionnés en ZIP",
@@ -2191,6 +2279,10 @@
     "fr": "Trier les documents",
     "ar": "فرز المستندات"
   },
+  "Source": {
+    "fr": "Source",
+    "ar": "المصدر"
+  },
   "Source before rotation": {
     "fr": "Source avant rotation",
     "ar": "الأصل قبل التدوير"
@@ -2251,6 +2343,14 @@
     "fr": "Stockage et restauration",
     "ar": "التخزين والاستعادة"
   },
+  "Storage nearly full. Back up your documents.": {
+    "fr": "Stockage presque plein. Sauvegardez vos documents.",
+    "ar": "مساحة التخزين ممتلئة تقريبًا. انسخ مستنداتك احتياطيًا."
+  },
+  "Straightened {angle}°": {
+    "fr": "Redressée de {angle}°",
+    "ar": "تم التصحيح بمقدار {angle}°"
+  },
   "Synthetic document": {
     "fr": "Document fictif",
     "ar": "مستند اصطناعي"
@@ -2282,6 +2382,10 @@
   "Text recognition": {
     "fr": "Reconnaissance de texte",
     "ar": "التعرّف على النص"
+  },
+  "Text recognition · Page {number}": {
+    "fr": "Reconnaissance de texte · Page {number}",
+    "ar": "التعرّف على النص · الصفحة {number}"
   },
   "The desktop app, localhost editor and CLI use a shared Python engine. OpenCV combines Canny edge detection and adaptive thresholding to find page contours, then scores possible crops using edge support, geometry and page content. It estimates fine rotation with Hough lines and uses a smoothed estimate of the paper’s lighting to reduce shadows. Uncertain crops go to review, and cleanup can be reverted if it removes ink or changes color too much.": {
     "fr": "L’application de bureau, l’éditeur local et la ligne de commande partagent un moteur Python. OpenCV associe la détection de Canny et le seuillage adaptatif pour trouver les contours, puis évalue les recadrages selon les bords, la géométrie et le contenu. Les lignes de Hough estiment la rotation fine, et une estimation lissée de l’éclairage réduit les ombres. Vérifiez les recadrages incertains et annulez le nettoyage s’il efface de l’encre ou modifie trop les couleurs.",
@@ -2331,6 +2435,10 @@
     "fr": "Coin supérieur droit",
     "ar": "الركن العلوي الأيمن"
   },
+  "Trim margins": {
+    "fr": "Rogner les marges",
+    "ar": "اقتطاع الهوامش"
+  },
   "Trim whitespace": {
     "fr": "Rogner les blancs",
     "ar": "اقتطاع المساحات البيضاء"
@@ -2363,6 +2471,10 @@
     "fr": "Annuler la modification",
     "ar": "تراجع"
   },
+  "Unindexed": {
+    "fr": "Non indexé",
+    "ar": "غير مفهرس"
+  },
   "Untitled document": {
     "fr": "Document sans titre",
     "ar": "مستند بلا عنوان"
@@ -2374,6 +2486,14 @@
   "Updating preview…": {
     "fr": "Mise à jour de l’aperçu…",
     "ar": "جارٍ تحديث المعاينة…"
+  },
+  "US Legal": {
+    "fr": "Légal US",
+    "ar": "المقاس القانوني الأمريكي"
+  },
+  "US Letter": {
+    "fr": "Lettre US",
+    "ar": "الرسالة الأمريكية"
   },
   "Use a modern browser with storage enabled over HTTPS or localhost.": {
     "fr": "Utilisez un navigateur récent avec le stockage autorisé, via HTTPS ou localhost.",
@@ -2419,9 +2539,17 @@
     "fr": "Blanchiment",
     "ar": "تبييض"
   },
+  "Width": {
+    "fr": "Largeur",
+    "ar": "العرض"
+  },
   "Workers (after restart)": {
     "fr": "Processus de traitement (après redémarrage)",
     "ar": "عمليات المعالجة (بعد إعادة التشغيل)"
+  },
+  "Working": {
+    "fr": "Traitement",
+    "ar": "قيد المعالجة"
   },
   "Working…": {
     "fr": "Traitement…",

@@ -592,7 +592,7 @@ export function Editor({
                       />
                     </button>
                     <small>
-                      {i + 1} · {i === index && busy ? "Working" : p.status}
+                      {i + 1} · {i === index && busy ? tr("Working") : p.status}
                       {p.status === "review" && <AlertTriangle />}
                     </small>
                     {i === index && (

@@ -102,8 +102,8 @@ export function Options({
                     set({ ...v, languages: next.join("+") });
                 }}
               >
-                {labels[k] || k}
-                {missing ? " · missing" : ""}
+                {tr(labels[k] || k)}
+                {missing ? " " + tr("· missing") : ""}
               </button>
             );
           })}
@@ -207,11 +207,11 @@ export function Finder({
           aria-label={tr("Search text")}
           type="search"
           value={q}
-          placeholder={
+          placeholder={tr(
             doc
               ? "Find text in this document"
-              : "Search titles and recognized text"
-          }
+              : "Search titles and recognized text",
+          )}
           onChange={(e) => {
             fail("Searching…");
             show([]);
@@ -219,7 +219,7 @@ export function Finder({
           }}
         />
       </label>
-      {q && <small>{error}</small>}
+      {q && <small role="status">{tr(error)}</small>}
       {hits.map((h) => (
         <a
           key={h.doc + h.page}
@@ -232,8 +232,9 @@ export function Finder({
           }}
         >
           <strong>
-            {h.name} · {h.page ? "Page " + (h.pos + 1) : "Empty"}{" "}
-            {!h.is_indexed && " · Unindexed"}
+            <bdi>{h.name}</bdi> ·{" "}
+            {h.page ? tr("Page {number}", { number: h.pos + 1 }) : tr("Empty")}{" "}
+            {!h.is_indexed && " · " + tr("Unindexed")}
           </strong>
           <span dir="auto">
             {h.snippet
@@ -336,7 +337,7 @@ export function Recognition({
   }
   return (
     <Modal
-      title={"Text recognition · Page " + (page.pos + 1)}
+      title={tr("Text recognition · Page {number}", { number: page.pos + 1 })}
       close={close}
       busy={busy}
     >
@@ -452,10 +453,10 @@ export function Recognition({
                 {result.raw || tr("No text extracted.")}
               </div>
               <small>
-                {result.status} ·{" "}
+                {tr(result.status)} ·{" "}
                 {result.settings.languages
                   .split("+")
-                  .map((language) => labels[language] ?? language)
+                  .map((language) => tr(labels[language] ?? language))
                   .join(" + ")}{" "}
                 · {result.cached ? "Cached" : Math.round(result.ms) + " ms"}{" "}
                 {result.confidence != null &&

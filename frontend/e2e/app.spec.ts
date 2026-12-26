@@ -755,6 +755,13 @@ test("Desktop interface language persists and localizes the guide", async ({
     );
     expect(response.ok()).toBe(true);
   } finally {
-    await p.request.put("/api/v1/settings", { data: original });
+    expect(
+      (
+        await p.request.put("/api/v1/settings", {
+          data: original,
+          headers: { "X-SmartScan": "1" },
+        })
+      ).ok(),
+    ).toBe(true);
   }
 });

@@ -166,7 +166,7 @@ export function Library({
               <p>
                 {query
                   ? tr("Try another search.")
-                  : "Import a file to start your first scan."}
+                  : tr("Import a file to start your first scan.")}
               </p>
             </div>
           ) : (

@@ -7,6 +7,11 @@ export const locales = {
   ar: "العربية",
 } as const;
 let locale: Locale = "en";
+let numbers = new Intl.NumberFormat(locale);
+let dates = new Intl.DateTimeFormat(locale, {
+  dateStyle: "medium",
+  timeStyle: "short",
+});
 
 export function parseLocale(value?: string | null): Locale {
   return value === "ar" || value === "fr" ? value : "en";
@@ -14,6 +19,11 @@ export function parseLocale(value?: string | null): Locale {
 
 export function applyLocale(value?: string | null) {
   locale = parseLocale(value);
+  numbers = new Intl.NumberFormat(locale);
+  dates = new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
   document.documentElement.lang = locale;
   document.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
 }
@@ -26,8 +36,7 @@ export function tr(message: string, values?: Record<string, string | number>) {
   return values
     ? text.replace(/\{(\w+)\}/g, (token, key: string) => {
         const value = values[key];
-        if (typeof value === "number")
-          return Intl.NumberFormat(locale).format(value);
+        if (typeof value === "number") return numbers.format(value);
         return value === undefined
           ? token
           : locale === "ar"
@@ -38,8 +47,5 @@ export function tr(message: string, values?: Record<string, string | number>) {
 }
 
 export function displayDate(value: number) {
-  return new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(value);
+  return dates.format(value);
 }

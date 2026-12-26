@@ -281,7 +281,10 @@ export function Capture({
       <p role="status">
         {full ? tr("Document capture limit reached.") : tr(hint)}
         {files.length > 0 &&
-          ` ${files.length} ${files.length === 1 ? "page" : "pages"} kept.`}
+          " " +
+            (files.length === 1
+              ? tr("Page kept.")
+              : tr("{count} pages kept.", { count: files.length }))}
       </p>
       <div className="row captureActions">
         {photo ? (
@@ -298,7 +301,7 @@ export function Capture({
                 queued.current.pages++;
                 queued.current.bytes += photo.size;
                 save([...files, photo]);
-                resume("Page kept.");
+                resume("");
               }}
             >
               {tr("Keep page")}

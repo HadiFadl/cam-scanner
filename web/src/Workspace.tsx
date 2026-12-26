@@ -142,11 +142,14 @@ export function Workspace({
       const { usage = 0, quota = 0 } = estimate ?? {};
       usageText(
         quota
-          ? `${Math.ceil(usage / 1048576)} MB used of approximately ${Math.floor(quota / 1048576)} MB for this site` +
+          ? tr("{used} MB used of approximately {quota} MB for this site", {
+              used: Math.ceil(usage / 1048576),
+              quota: Math.floor(quota / 1048576),
+            }) +
               (usage > quota * 0.8
-                ? " · Storage nearly full. Back up your documents."
+                ? " · " + tr("Storage nearly full. Back up your documents.")
                 : "")
-          : "This browser does not provide a storage estimate.",
+          : tr("This browser does not provide a storage estimate."),
       );
     }
   }
@@ -511,10 +514,10 @@ export function Workspace({
                 {p.corners
                   ? tr("Perspective corrected")
                   : p.skew
-                    ? "Straightened " + p.skew + "°"
+                    ? tr("Straightened {angle}°", { angle: p.skew })
                     : p.source.type === "application/pdf" && !p.mode
                       ? tr("Native PDF")
-                      : "Full image · review edges"}
+                      : tr("Full image · review edges")}
               </p>
               <Preview
                 page={
@@ -980,10 +983,10 @@ export function Workspace({
                 onClick={() => {
                   confirmAction({
                     title: "Delete document?",
-                    message:
-                      "Permanently delete " +
-                      d.name +
-                      " from this browser? This cannot be undone.",
+                    message: tr(
+                      "Permanently delete {name} from this browser? This cannot be undone.",
+                      { name: d.name },
+                    ),
                     action: "Delete document",
                     proceed: () =>
                       void run(async () => {
