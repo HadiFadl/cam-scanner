@@ -141,12 +141,13 @@ function space() {
   return Math.floor((stat.bavail * stat.bsize) / 1048576);
 }
 let lastFailure;
+let maintaining = false;
 async function diagnostics() {
   let status;
   try {
     status = "Verified " + (await verify(true)) + " files";
   } catch (e) {
-    status = "Repair from offline installer · " + e.message;
+    status = "Repair from the complete offline installer · " + e.message;
   }
   const report = [
     "SmartScan " + app.getVersion() + " · Full Offline",
@@ -165,55 +166,74 @@ async function diagnostics() {
   const result = await dialog.showMessageBox(win, {
     title: "Diagnostics",
     message: report,
-    detail: "Local data · " + home,
+    detail:
+      "Library location: " +
+      library +
+      "\nThe exported report includes system versions, resource verification and error codes.",
     buttons: ["Close", "Export report"],
+    cancelId: 0,
   });
   if (result.response === 1) {
     const { filePath } = await dialog.showSaveDialog(win, {
       defaultPath: "SmartScan-diagnostics.txt",
     });
-    if (filePath) fs.writeFileSync(filePath, report, { flag: "wx" });
+    if (!filePath) return;
+    try {
+      fs.writeFileSync(filePath, report, { flag: "wx", mode: 0o600 });
+    } catch (err) {
+      if (err.code !== "EEXIST") throw err;
+      error("Choose a new filename. The existing diagnostics report was kept.");
+    }
   }
 }
 async function maintain(isRestore) {
-  if (maintenance) return;
-  const { filePaths } = await dialog.showOpenDialog(win, {
-    properties: ["openDirectory"],
-    title: isRestore
-      ? "Choose a trusted SmartScan backup"
-      : "Choose a private backup destination",
-  });
-  if (!filePaths.length) return;
-  const { response } = await dialog.showMessageBox(win, {
-    type: "warning",
-    message: isRestore
-      ? "Restore this trusted local backup?"
-      : "Back up the entire unencrypted library?",
-    detail:
-      "Wait for Saved and finish all jobs first. SmartScan will close. The previous library is kept on restore. Only use your own backups.",
-    buttons: ["Cancel", "Continue"],
-    defaultId: 0,
-    cancelId: 0,
-  });
-  if (response !== 1) return;
-  maintenance = true;
-  win.setEnabled(false);
+  if (maintaining) return;
+  maintaining = true;
   try {
+    const { filePaths } = await dialog.showOpenDialog(win, {
+      properties: ["openDirectory"],
+      title: isRestore
+        ? "Choose a trusted SmartScan backup"
+        : "Choose a private backup destination",
+    });
+    if (!filePaths.length) return;
+    const { response } = await dialog.showMessageBox(win, {
+      type: "warning",
+      message: isRestore
+        ? "Restore this trusted local backup?"
+        : "Back up the entire unencrypted library?",
+      detail: isRestore
+        ? "Finish processing and wait for Saved. SmartScan closes to verify and restore the backup. The previous library is retained. Restart after the result."
+        : "Finish processing and wait for Saved. SmartScan closes to create and verify the backup. Keep the backup in a private location. Restart after the result.",
+      buttons: [
+        "Cancel",
+        isRestore ? "Restore and close" : "Back up and close",
+      ],
+      defaultId: 0,
+      cancelId: 0,
+    });
+    if (response !== 1) return;
+    maintenance = true;
+    win.setEnabled(false);
     await stop();
     const saved = await (isRestore ? restore : backup)(library, filePaths[0]);
     await dialog.showMessageBox({
-      message: isRestore
-        ? "Restored. Previous library retained at"
-        : "Backup verified",
-      detail: saved,
+      message: isRestore ? "Library restored" : "Backup verified",
+      detail:
+        (isRestore ? "Previous library retained at:\n" : "Backup saved at:\n") +
+        saved +
+        "\n\nReopen SmartScan to continue.",
     });
   } catch {
     error(
       "Operation failed. Check free space, permissions and backup integrity. Keep your original files.",
     );
   } finally {
-    maintenance = false;
-    app.quit();
+    maintaining = false;
+    if (maintenance) {
+      maintenance = false;
+      app.quit();
+    }
   }
 }
 function menu() {

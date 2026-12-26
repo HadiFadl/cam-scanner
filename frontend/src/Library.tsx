@@ -395,6 +395,18 @@ export function Preferences({
           Save settings
         </button>
       </div>
+      <section className="box">
+        <h2>Backup and diagnostics</h2>
+        <p>
+          In the installed app, use SmartScan → Back up library or Restore
+          library. Both actions close SmartScan. Finish processing and wait for
+          Saved first.
+        </p>
+        <p>
+          Use Help → Diagnostics and file verification to check the installation
+          and export a local report.
+        </p>
+      </section>
     </main>
   );
 }
