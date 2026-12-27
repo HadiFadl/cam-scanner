@@ -708,6 +708,8 @@ export function Workspace({
                           ...doc,
                           pages: doc.pages.map((v) => (v === p ? result : v)),
                         });
+                        if (!result.corners)
+                          report("No reliable page boundary detected. Optical enhancement applied without cropping; use Detect & crop for manual adjustment.");
                       })
                     }
                   >

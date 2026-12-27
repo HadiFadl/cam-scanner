@@ -2574,5 +2574,41 @@
   "Zoom out": {
     "fr": "Zoom arrière",
     "ar": "تصغير"
+  },
+  "Looking for page edges. You can adjust corners manually.": {
+    "fr": "Recherche des bords. Vous pouvez ajuster les coins manuellement.",
+    "ar": "جارٍ البحث عن حواف الصفحة. يمكنك ضبط الأركان يدويًا."
+  },
+  "Review detected edges. Drag handles or use arrow keys.": {
+    "fr": "Vérifiez les bords détectés. Faites glisser les poignées ou utilisez les flèches.",
+    "ar": "راجع الحواف المكتشفة. اسحب المقابض أو استخدم مفاتيح الأسهم."
+  },
+  "No reliable boundary found. Set four corners manually.": {
+    "fr": "Aucun contour fiable. Placez les quatre coins manuellement.",
+    "ar": "لم يُعثر على حدود موثوقة. اضبط الأركان الأربعة يدويًا."
+  },
+  "Automatic detection unavailable. Adjust four corners manually.": {
+    "fr": "Détection automatique indisponible. Ajustez les quatre coins manuellement.",
+    "ar": "الكشف التلقائي غير متاح. اضبط الأركان الأربعة يدويًا."
+  },
+  "Manual corners selected. Review and apply the crop.": {
+    "fr": "Coins définis manuellement. Vérifiez et appliquez le recadrage.",
+    "ar": "تم تحديد الأركان يدويًا. راجع القص وطبّقه."
+  },
+  "Rotation follows cropping.": {
+    "fr": "La rotation suit le recadrage.",
+    "ar": "يُطبّق التدوير بعد القص."
+  },
+  "Detecting edges…": {
+    "fr": "Détection des bords…",
+    "ar": "جارٍ اكتشاف الحواف…"
+  },
+  "Auto-detect edges": {
+    "fr": "Détecter automatiquement les bords",
+    "ar": "اكتشاف الحواف تلقائيًا"
+  },
+  "No reliable page boundary detected. Optical enhancement applied without cropping; use Detect & crop for manual adjustment.": {
+    "fr": "Aucun contour fiable détecté. L’amélioration optique a été appliquée sans recadrage. Utilisez Détecter et recadrer pour régler les coins manuellement.",
+    "ar": "لم تُكتشف حدود موثوقة للصفحة. طُبّق التحسين البصري دون قص. استخدم اكتشاف وقص لضبط الأركان يدويًا."
   }
 }

@@ -23,7 +23,9 @@ export function vision(
   visible = false,
 ): Promise<ImageData | Corners | null> {
   return new Promise((resolve, reject) => {
-    const worker = new Worker(import.meta.env.BASE_URL + "vision.js");
+    const worker = corners
+      ? new Worker(new URL("./warp.worker.ts", import.meta.url), { type: "module" })
+      : new Worker(import.meta.env.BASE_URL + "vision.js");
     const stop = () => {
       worker.terminate();
       clearTimeout(timer);
@@ -36,7 +38,9 @@ export function vision(
     worker.onerror = fail;
     worker.onmessage = ({ data }) => {
       stop();
-      if (data === "failed") fail();
+      if (data === "failed" || data?.error) fail();
+      else if (corners && data?.pixels)
+        resolve(new ImageData(new Uint8ClampedArray(data.pixels), data.width, data.height));
       else resolve(data);
     };
     const image = canvas
