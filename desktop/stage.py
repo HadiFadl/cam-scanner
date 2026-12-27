@@ -226,6 +226,7 @@ def main():
     (root / "default_app.asar").unlink(missing_ok=True)
     app = root / "app"
     shutil.copytree("desktop/app", app)
+    shutil.copy2("ui/messages.json", app / "messages.json")
     icon(app)
     shutil.copytree("build/frozen/backend", root / "backend", symlinks=not WIN)
     shutil.copytree("frontend/dist", root / "frontend")

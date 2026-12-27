@@ -1,0 +1,59 @@
+.skip-link {
+  position: fixed;
+  inset-block-start: 0.5rem;
+  inset-inline-start: 0.5rem;
+  transform: translateY(-200%);
+  padding: 0.7rem 1rem;
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--focus-ring);
+  border-radius: 0.5rem;
+  z-index: 20;
+}
+.skip-link:focus {
+  transform: none;
+}
+#main-content:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+.guide-sample {
+  display: block;
+  width: min(100%, 610px);
+  height: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+:root {
+  --control-border: #687f90;
+}
+[data-theme="dark"] {
+  --control-border: #91a9b8;
+}
+:is(
+  input:not([type="range"], [type="checkbox"], [type="radio"], [type="file"]),
+  select,
+  textarea
+) {
+  border-color: var(--control-border);
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (forced-colors: active) {
+  .skip-link,
+  :focus-visible,
+  #main-content:focus-visible {
+    outline: 2px solid Highlight;
+  }
+  [aria-current="page"],
+  [aria-pressed="true"] {
+    outline: 1px solid Highlight;
+  }
+}

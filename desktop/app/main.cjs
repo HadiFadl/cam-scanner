@@ -15,7 +15,26 @@ const { once } = require("node:events");
 const { createInterface } = require("node:readline");
 const { setTimeout: delay } = require("node:timers/promises");
 const { backup, restore, hash } = require("./backup.cjs");
+const messages = require("./messages.json");
 const root = process.resourcesPath;
+let menuLocale = "en";
+function tr(message) {
+  return messages[message]?.[menuLocale] ?? message;
+}
+async function readMenuLocale() {
+  if (!origin) return "en";
+  try {
+    const response = await fetch(origin + "/api/v1/settings", {
+      headers: { "x-smartscan-session": token },
+      redirect: "error",
+      signal: AbortSignal.timeout(1500),
+    });
+    const locale = response.ok && (await response.json()).values?.locale;
+    return locale === "ar" || locale === "fr" ? locale : "en";
+  } catch {
+    return menuLocale;
+  }
+}
 const win32 = process.platform === "win32";
 const exe = path.join(root, "backend", win32 ? "backend.exe" : "backend");
 const smoke = process.env.SMARTSCAN_SMOKE === "1";
@@ -164,13 +183,17 @@ async function diagnostics() {
     status,
   ].join("\n");
   const result = await dialog.showMessageBox(win, {
-    title: "Diagnostics",
+    title: tr("Diagnostics"),
     message: report,
     detail:
-      "Library location: " +
+      tr("Library location") +
+      ": " +
       library +
-      "\nThe exported report includes system versions, resource verification and error codes.",
-    buttons: ["Close", "Export report"],
+      "\n" +
+      tr(
+        "The exported report includes system versions, resource verification and error codes.",
+      ),
+    buttons: [tr("Close"), tr("Export report")],
     cancelId: 0,
   });
   if (result.response === 1) {
@@ -182,7 +205,9 @@ async function diagnostics() {
       fs.writeFileSync(filePath, report, { flag: "wx", mode: 0o600 });
     } catch (err) {
       if (err.code !== "EEXIST") throw err;
-      error("Choose a new filename. The existing diagnostics report was kept.");
+      error(
+        tr("Choose a new filename. The existing diagnostics report was kept."),
+      );
     }
   }
 }
@@ -193,21 +218,25 @@ async function maintain(isRestore) {
     const { filePaths } = await dialog.showOpenDialog(win, {
       properties: ["openDirectory"],
       title: isRestore
-        ? "Choose a trusted SmartScan backup"
-        : "Choose a private backup destination",
+        ? tr("Choose a trusted SmartScan backup")
+        : tr("Choose a private backup destination"),
     });
     if (!filePaths.length) return;
     const { response } = await dialog.showMessageBox(win, {
       type: "warning",
       message: isRestore
-        ? "Restore this trusted local backup?"
-        : "Back up the entire unencrypted library?",
+        ? tr("Restore this trusted local backup?")
+        : tr("Back up the entire unencrypted library?"),
       detail: isRestore
-        ? "Finish processing and wait for Saved. SmartScan closes to verify and restore the backup. The previous library is retained. Restart after the result."
-        : "Finish processing and wait for Saved. SmartScan closes to create and verify the backup. Keep the backup in a private location. Restart after the result.",
+        ? tr(
+            "Finish processing and wait for Saved. SmartScan closes to verify and restore the backup. The previous library is retained. Restart after the result.",
+          )
+        : tr(
+            "Finish processing and wait for Saved. SmartScan closes to create and verify the backup. Keep the backup in a private location. Restart after the result.",
+          ),
       buttons: [
-        "Cancel",
-        isRestore ? "Restore and close" : "Back up and close",
+        tr("Cancel"),
+        isRestore ? tr("Restore and close") : tr("Back up and close"),
       ],
       defaultId: 0,
       cancelId: 0,
@@ -218,15 +247,21 @@ async function maintain(isRestore) {
     await stop();
     const saved = await (isRestore ? restore : backup)(library, filePaths[0]);
     await dialog.showMessageBox({
-      message: isRestore ? "Library restored" : "Backup verified",
+      message: isRestore ? tr("Library restored") : tr("Backup verified"),
       detail:
-        (isRestore ? "Previous library retained at:\n" : "Backup saved at:\n") +
+        (isRestore
+          ? tr("Previous library retained at")
+          : tr("Backup saved at")) +
+        ":\n" +
         saved +
-        "\n\nReopen SmartScan to continue.",
+        "\n\n" +
+        tr("Reopen SmartScan to continue."),
     });
   } catch {
     error(
-      "Operation failed. Check free space, permissions and backup integrity. Keep your original files.",
+      tr(
+        "Operation failed. Check free space, permissions and backup integrity. Keep your original files.",
+      ),
     );
   } finally {
     maintaining = false;
@@ -242,7 +277,9 @@ function menu() {
       .then(fn)
       .catch(() =>
         error(
-          "Could not complete the operation. Check the location and permissions.",
+          tr(
+            "Could not complete the operation. Check the location and permissions.",
+          ),
         ),
       );
   Menu.setApplicationMenu(
@@ -250,8 +287,8 @@ function menu() {
       {
         label: "SmartScan",
         submenu: [
-          { label: "Back up library…", click: safe(() => maintain(false)) },
-          { label: "Restore library…", click: safe(() => maintain(true)) },
+          { label: tr("Back up library…"), click: safe(() => maintain(false)) },
+          { label: tr("Restore library…"), click: safe(() => maintain(true)) },
           { type: "separator" },
           { role: "quit" },
         ],
@@ -268,26 +305,27 @@ function menu() {
       },
       { role: "windowMenu" },
       {
-        label: "Help",
+        label: tr("Help"),
         submenu: [
           {
-            label: "Offline guide",
+            label: tr("Offline guide"),
             accelerator: "F1",
             click: safe(() =>
               shell.openPath(path.join(root, "help", "Guide.txt")),
             ),
           },
           {
-            label: "Diagnostics and file verification",
+            label: tr("Diagnostics and file verification"),
             click: safe(diagnostics),
           },
           {
-            label: "About SmartScan",
+            label: tr("About SmartScan"),
             click: () =>
               dialog.showMessageBox(win, {
                 message: "SmartScan " + app.getVersion(),
-                detail:
+                detail: tr(
                   "Full Offline · Release candidate. Unsigned builds require independent checksum verification.",
+                ),
               }),
           },
         ],
@@ -318,6 +356,7 @@ async function start() {
     return;
   }
   await launch();
+  menuLocale = await readMenuLocale();
   fs.writeFileSync(mark, "ok");
   const ses = session.fromPartition("smartscan");
   const local = (url) =>
@@ -338,6 +377,17 @@ async function start() {
     });
   });
   ses.webRequest.onCompleted((d) => {
+    if (
+      d.method === "PUT" &&
+      d.url === origin + "/api/v1/settings" &&
+      d.statusCode === 200
+    ) {
+      void readMenuLocale().then((locale) => {
+        if (locale === menuLocale || closing) return;
+        menuLocale = locale;
+        menu();
+      });
+    }
     if (!local(d.url) || d.statusCode < 500) return;
     const code = Object.entries(d.responseHeaders ?? {}).find(
       ([key]) => key.toLowerCase() === "x-smartscan-failure",

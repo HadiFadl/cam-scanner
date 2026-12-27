@@ -17,6 +17,7 @@ class Strict(BaseModel):
 class Prefs(Strict):
     recognition: Config = Config()
     theme: Literal["light", "dark"] = "light"
+    locale: Literal["en", "fr", "ar"] = "en"
     preset: Preset = "auto"
     profile: Literal[
         "maximum", "high", "balanced", "compact", "minimum", "lossless", "custom"

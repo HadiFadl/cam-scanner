@@ -1,3 +1,4 @@
+import json
 import time
 from io import BytesIO
 from pathlib import Path
@@ -26,6 +27,21 @@ def client(root):
 def api(tmp_path):
     with client(tmp_path) as c:
         yield c
+
+
+def test_interface_locale_preserves_older_settings_format(tmp_path):
+    with client(tmp_path) as c:
+        old = c.get("settings").json()["values"]
+        assert old.pop("locale") == "en"
+        assert c.put("settings", json={**old, "locale": "ar"}).json()["locale"] == "ar"
+        updated = c.put("settings", json={**old, "theme": "dark"}).json()
+        assert updated["locale"] == "ar"
+        with db(tmp_path) as connection:
+            saved = connection.execute("SELECT value FROM preferences").fetchone()
+            assert json.loads(saved[0]) == {**old, "theme": "dark"}
+            assert connection.execute("PRAGMA user_version").fetchone()[0] == 2
+    with client(tmp_path) as c:
+        assert c.get("settings").json()["values"] == updated
 
 
 def new(c):

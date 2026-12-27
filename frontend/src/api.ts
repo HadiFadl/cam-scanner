@@ -29,6 +29,7 @@ export const defaults: Settings = {
 export type Prefs = {
   recognition?: import("./Recognition").OCR;
   theme: string;
+  locale?: import("../../ui/i18n").Locale;
   edge: number;
   preset: string;
   trim: boolean;

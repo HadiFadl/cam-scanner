@@ -1,3 +1,5 @@
+import { applyLocale, tr } from "../../ui/i18n";
+import { Guide } from "./Guide";
 import { Batches } from "./Batches";
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
@@ -16,6 +18,7 @@ import { Editor } from "./Editor";
 import { LibraryNav, Modal, Progress, ErrorBox } from "./ui";
 import "@fontsource-variable/inter";
 import "./style.css";
+import "../../ui/accessibility.css";
 
 class Boundary extends Component<{ children: ReactNode }> {
   state = { error: false };
@@ -24,15 +27,15 @@ class Boundary extends Component<{ children: ReactNode }> {
   }
   render() {
     return this.state.error ? (
-      <main className="settings">
-        <h1>Unable to display this project</h1>
+      <main id="main-content" tabIndex={-1} className="settings">
+        <h1>{tr("Unable to display this project")}</h1>
         <button
           onClick={() => {
             location.hash = "/";
             location.reload();
           }}
         >
-          Return to library
+          {tr("Return to library")}
         </button>
       </main>
     ) : (
@@ -69,6 +72,7 @@ function App() {
       api<{ name: string }>("/ready"),
     ])
       .then(([s, r]) => {
+        applyLocale(s.values.locale);
         settings(s.values);
         brand(r.name);
         document.title = r.name;
@@ -189,7 +193,7 @@ function App() {
       <input
         hidden
         type="file"
-        aria-label="Choose files"
+        aria-label={tr("Choose files")}
         multiple
         accept="image/png,image/jpeg,application/pdf"
         ref={picker}
@@ -198,10 +202,20 @@ function App() {
           e.target.value = "";
         }}
       />
+      <a
+        className="skip-link"
+        href="#main-content"
+        onClick={(e) => {
+          e.preventDefault();
+          document.getElementById("main-content")?.focus();
+        }}
+      >
+        {tr("Skip to content")}
+      </a>
       {prefs && !id && <LibraryNav name={name} route={hash} />}
       {!files && err}
       {!prefs ? (
-        !error && <div role="status">Opening library…</div>
+        !error && <div role="status">{tr("Opening library…")}</div>
       ) : id ? (
         <Editor
           key={id}
@@ -217,6 +231,8 @@ function App() {
         />
       ) : hash === "#/batches" ? (
         <Batches />
+      ) : hash === "#/help" ? (
+        <Guide />
       ) : hash === "#/settings" ? (
         <Preferences
           values={prefs}
@@ -224,6 +240,7 @@ function App() {
           save={(v) =>
             api<Prefs>("/settings", "PUT", v)
               .then((s) => {
+                applyLocale(s.locale);
                 settings(s);
                 notify("Settings saved");
                 location.hash = "/";
@@ -244,7 +261,7 @@ function App() {
       )}
       {drag && (
         <div className="drag">
-          <UploadCloud /> Drop to import
+          <UploadCloud /> {tr("Drop to import")}
         </div>
       )}
       {notice && (
@@ -253,13 +270,13 @@ function App() {
         </div>
       )}
       {files && (
-        <Modal title={id ? "Add pages" : "New document"} close={close}>
+        <Modal title={id ? tr("Add pages") : tr("New document")} close={close}>
           {!id && (
             <label className="control">
-              Document name
+              {tr("Document name")}
               <input
                 value={title}
-                placeholder="Untitled document"
+                placeholder={tr("Untitled document")}
                 onChange={(e) => rename(e.target.value)}
                 maxLength={120}
               />
@@ -268,7 +285,7 @@ function App() {
           {!files.length ? (
             <button className="dropSmall" onClick={choose}>
               <UploadCloud />
-              Choose files or drop them here
+              {tr("Choose files or drop them here")}
             </button>
           ) : (
             files.map((f, i) => (
@@ -277,7 +294,7 @@ function App() {
                 <strong>{f.name}</strong>
                 <small>{bytes(f.size)}</small>
                 <button
-                  aria-label="Remove file"
+                  aria-label={tr("Remove file")}
                   disabled={busy}
                   onClick={() => list(files.filter((_, j) => i !== j))}
                 >
@@ -289,11 +306,12 @@ function App() {
           {error.toLowerCase().includes("password") && (
             <>
               <p>
-                Opening an authorized PDF stores an unencrypted working copy and
-                previews on this device.
+                {tr(
+                  "Opening an authorized PDF stores an unencrypted working copy and previews on this device.",
+                )}
               </p>
               <label className="control">
-                PDF password
+                {tr("PDF password")}
                 <input
                   type="password"
                   autoComplete="off"
@@ -308,7 +326,7 @@ function App() {
           <Progress job={job} />
           <footer>
             <button disabled={busy} onClick={close}>
-              Cancel
+              {tr("Cancel")}
             </button>
             {!files.length && !id ? (
               <button
@@ -322,7 +340,7 @@ function App() {
                     .catch((e) => fail(e.message))
                 }
               >
-                Create empty
+                {tr("Create empty")}
               </button>
             ) : (
               <button
@@ -330,7 +348,7 @@ function App() {
                 disabled={busy || !files.length}
                 onClick={start}
               >
-                {busy ? "Importing…" : "Import files"}
+                {busy ? tr("Importing…") : tr("Import files")}
               </button>
             )}
           </footer>

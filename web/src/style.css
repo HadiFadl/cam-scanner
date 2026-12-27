@@ -451,7 +451,7 @@ summary {
 .review .row {
   margin-bottom: 10px;
 }
-input[aria-label="Fine rotation"] {
+input.fine-rotation-input {
   width: 6em;
   margin-left: 6px;
 }
@@ -1191,4 +1191,20 @@ textarea:focus-visible {
   padding: 0.75rem;
   border: 1px solid currentColor;
   border-radius: 0.75rem;
+}
+
+[dir="rtl"] .preview-pagination button,
+[dir="rtl"] .editor-heading > a svg {
+  direction: ltr;
+  transform: scaleX(-1);
+}
+[dir="rtl"] .item-info {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 790px) {
+  [dir="rtl"] header .brand {
+    margin-right: auto;
+  }
 }

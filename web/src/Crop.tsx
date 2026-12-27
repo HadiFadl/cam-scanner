@@ -1,3 +1,4 @@
+import { tr } from "../../ui/i18n";
 import { useEffect, useRef, useState } from "react";
 import { Modal } from "./Modal";
 import { raster, type Page } from "./model";
@@ -71,13 +72,13 @@ export function Crop({
         })
       }
     >
-      Detect & crop
+      {tr("Detect & crop")}
     </button>
   ) : (
-    <Modal title="Review crop" wide close={close}>
+    <Modal title={tr("Review crop")} wide close={close}>
       <div className="crop">
         <p>
-          {message} Rotation follows cropping.
+          {tr(message)} {tr("Rotation follows cropping.")}
         </p>
         <button
           disabled={detecting}
@@ -85,10 +86,10 @@ export function Crop({
             if (preview.current) detect(preview.current);
           }}
         >
-          {detecting ? "Detecting edges…" : "Auto-detect edges"}
+          {tr(detecting ? "Detecting edges…" : "Auto-detect edges")}
         </button>
-        <div className="bounds">
-          <img src={src} alt="Source before rotation" />
+        <div className="bounds" dir="ltr">
+          <img src={src} alt={tr("Source before rotation")} />
           <svg viewBox="0 0 1 1" preserveAspectRatio="none">
             <polygon
               points={points.join(" ")}
@@ -108,7 +109,7 @@ export function Crop({
             return (
               <button
                 key={j}
-                aria-label={"Corner " + (j + 1)}
+                aria-label={tr("Corner {number}", { number: j + 1 })}
                 style={{ left: x * 100 + "%", top: y * 100 + "%" }}
                 onPointerDown={(e) =>
                   e.currentTarget.setPointerCapture(e.pointerId)
@@ -162,9 +163,9 @@ export function Crop({
               close();
             }}
           >
-            Apply crop
+            {tr("Apply crop")}
           </button>
-          <button onClick={close}>Cancel</button>
+          <button onClick={close}>{tr("Cancel")}</button>
         </div>
       </div>
     </Modal>

@@ -1,3 +1,4 @@
+import { displayDate, tr } from "../../ui/i18n";
 import { Capture } from "./Capture";
 import { scan } from "./scan";
 import { Thumbnail } from "./Thumbnail";
@@ -48,16 +49,20 @@ function Preview({ page }: { page: Page }) {
   useEffect(() => {
     let active = true;
     const node = ref.current!;
-    node.textContent = "Rendering…";
+    node.textContent = tr("Rendering page…");
     raster(page)
       .then((c) => {
-        if (active) node.replaceChildren(c);
+        if (active) {
+          c.setAttribute("role", "img");
+          c.setAttribute("aria-label", tr("Document preview"));
+          node.replaceChildren(c);
+        }
       })
       .catch((error) => {
         if (active)
           node.textContent = error?.message?.startsWith("Both PDF readers")
             ? error.message
-            : "Cannot render this page.";
+            : tr("Cannot render this page.");
       });
     return () => {
       active = false;
@@ -137,11 +142,14 @@ export function Workspace({
       const { usage = 0, quota = 0 } = estimate ?? {};
       usageText(
         quota
-          ? `${Math.ceil(usage / 1048576)} MB used of approximately ${Math.floor(quota / 1048576)} MB for this site` +
+          ? tr("{used} MB used of approximately {quota} MB for this site", {
+              used: Math.ceil(usage / 1048576),
+              quota: Math.floor(quota / 1048576),
+            }) +
               (usage > quota * 0.8
-                ? " · Storage nearly full. Back up your documents."
+                ? " · " + tr("Storage nearly full. Back up your documents.")
                 : "")
-          : "This browser does not provide a storage estimate.",
+          : tr("This browser does not provide a storage estimate."),
       );
     }
   }
@@ -183,7 +191,12 @@ export function Workspace({
       if (auto)
         for (let n = doc?.pages.length ?? 0; n < pages.length; n++) {
           if (epoch !== sessionEpoch) return;
-          status("Scanning page " + (n + 1) + " of " + pages.length + "…");
+          status(
+            tr("Scanning page {number} of {total}…", {
+              number: n + 1,
+              total: pages.length,
+            }),
+          );
           try {
             const { source, index } = pages[n];
             if (source.type === "application/pdf") {
@@ -246,7 +259,7 @@ export function Workspace({
         onClick={() => input.current?.click()}
       >
         <FilePlus2 size={18} />
-        {doc ? "Add pages" : "Import files"}
+        {doc ? tr("Add pages") : tr("Import files")}
       </button>
       {capturing && (
         <Capture
@@ -267,14 +280,15 @@ export function Workspace({
         onClick={() => capture(true)}
       >
         <Camera size={18} />
-        Camera
+        {tr("Camera")}
       </button>
     </>
   );
   const importOptions = (
     <details className="import-options">
       <summary>
-        <SlidersHorizontal size={16} aria-hidden="true" /> Import options
+        <SlidersHorizontal size={16} aria-hidden="true" />{" "}
+        {tr("Import options")}
       </summary>
       <div className="row">
         {" "}
@@ -284,15 +298,19 @@ export function Workspace({
             checked={auto}
             onChange={(e) => enable(e.target.checked)}
           />{" "}
-          Auto Enhance
+          {tr("Auto Enhance")}
         </label>
-        <label title="Use a supported visible outline even if a corner reaches the frame">
+        <label
+          title={tr(
+            "Use a supported visible outline even if a corner reaches the frame",
+          )}
+        >
           <input
             type="checkbox"
             checked={visible}
             onChange={(e) => allowVisible(e.target.checked)}
           />{" "}
-          Crop visible page edges
+          {tr("Crop visible page edges")}
         </label>
       </div>
     </details>
@@ -306,7 +324,10 @@ export function Workspace({
         for (const index of targets) {
           if (epoch !== sessionEpoch) return;
           status(
-            "Recognizing page " + (index + 1) + " of " + pages.length + "…",
+            tr("Recognizing page {number} of {total}…", {
+              number: index + 1,
+              total: pages.length,
+            }),
           );
           progress(0);
           const ocr = await recognize(pages[index], lang, progress);
@@ -336,7 +357,7 @@ export function Workspace({
         select(at);
       });
   }
-  if (!initialized) return <p role="status">Opening library…</p>;
+  if (!initialized) return <p role="status">{tr("Opening library…")}</p>;
   function move(to: number) {
     if (!doc || !p) return;
     const pages = [...doc.pages];
@@ -347,6 +368,27 @@ export function Workspace({
   return (
     <fieldset
       disabled={busy}
+      onKeyDown={(e) => {
+        if (
+          !doc ||
+          busy ||
+          e.defaultPrevented ||
+          e.altKey ||
+          e.ctrlKey ||
+          e.metaKey ||
+          (e.target as HTMLElement).closest("input,select,textarea,dialog") ||
+          !["ArrowRight", "ArrowLeft"].includes(e.key)
+        )
+          return;
+        const forward =
+          e.key ===
+          (document.documentElement.dir === "rtl" ? "ArrowLeft" : "ArrowRight");
+        const next = i + (forward ? 1 : -1);
+        if (next >= 0 && next < doc.pages.length) {
+          e.preventDefault();
+          goToPage(next);
+        }
+      }}
       onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
         e.preventDefault();
@@ -361,12 +403,12 @@ export function Workspace({
           add(Array.from(e.dataTransfer.files));
       }}
     >
-      {busy && <p role="status">{activity || "Working…"}</p>}
-      {error && <p role="alert">{error}</p>}
+      {busy && <p role="status">{activity || tr("Working…")}</p>}
+      {error && <p role="alert">{tr(error)}</p>}
       {doc && p ? (
         <>
           <a className="back-library" href="#/library">
-            <ArrowLeft size={16} /> Back to library
+            <ArrowLeft size={16} /> {tr("Back to library")}
           </a>
           <div className="editor-heading">
             <div className="document-title">
@@ -377,39 +419,42 @@ export function Workspace({
                   rename(true);
                 }}
               >
-                Rename
+                {tr("Rename")}
               </button>
             </div>
             <div className="editor-primary-actions">
               {upload}
               <button className="primary" onClick={() => setExporting(true)}>
-                <Download size={18} /> Export
+                <Download size={18} /> {tr("Export")}
               </button>
             </div>
           </div>
           {importOptions}
           <div className="editor-layout">
-            <section className="review" aria-label="Page preview">
+            <section className="review" aria-label={tr("Page preview")}>
               <div className="preview-heading">
-                <h2>Page preview</h2>
+                <h2>{tr("Page preview")}</h2>
                 <div
                   className="preview-pagination"
                   role="group"
-                  aria-label="Page navigation"
+                  aria-label={tr("Page navigation")}
                 >
                   <button
                     disabled={i === 0}
-                    aria-label="Previous page"
+                    aria-label={tr("Previous page")}
                     onClick={() => goToPage(i - 1)}
                   >
                     ‹
                   </button>
                   <span aria-live="polite">
-                    Page {i + 1} of {doc.pages.length}
+                    {tr("Page {number} of {total}", {
+                      number: i + 1,
+                      total: doc.pages.length,
+                    })}
                   </span>
                   <button
                     disabled={i === doc.pages.length - 1}
-                    aria-label="Next page"
+                    aria-label={tr("Next page")}
                     onClick={() => goToPage(i + 1)}
                   >
                     ›
@@ -419,7 +464,7 @@ export function Workspace({
               <div
                 className="preview-toolbar row"
                 role="group"
-                aria-label="Preview controls"
+                aria-label={tr("Preview controls")}
               >
                 <button
                   disabled={!past.length}
@@ -434,7 +479,7 @@ export function Workspace({
                     })
                   }
                 >
-                  Undo
+                  {tr("Undo")}
                 </button>
                 <button
                   disabled={!future.length}
@@ -449,28 +494,30 @@ export function Workspace({
                     })
                   }
                 >
-                  Redo
+                  {tr("Redo")}
                 </button>
 
                 <button
                   aria-pressed={!compare}
                   onClick={() => comparing(false)}
                 >
-                  Edited
+                  {tr("Edited")}
                 </button>
                 <button aria-pressed={compare} onClick={() => comparing(true)}>
-                  View original
+                  {tr("View original")}
                 </button>
-                {compare && <span>Preview only · export uses edits</span>}
+                {compare && (
+                  <span>{tr("Preview only · export uses edits")}</span>
+                )}
               </div>
               <p className="page-status" role="status">
                 {p.corners
-                  ? "Perspective corrected"
+                  ? tr("Perspective corrected")
                   : p.skew
-                    ? "Straightened " + p.skew + "°"
+                    ? tr("Straightened {angle}°", { angle: p.skew })
                     : p.source.type === "application/pdf" && !p.mode
-                      ? "Native PDF"
-                      : "Full image · review edges"}
+                      ? tr("Native PDF")
+                      : tr("Full image · review edges")}
               </p>
               <Preview
                 page={
@@ -485,11 +532,12 @@ export function Workspace({
                 }
               />
             </section>
-            <aside className="page-panel" aria-label="Pages">
+            <aside className="page-panel" aria-label={tr("Pages")}>
               <h2>
-                Pages <small>({doc.pages.length})</small>
+                {tr("Pages") + " "}
+                <small>({doc.pages.length})</small>
               </h2>
-              <div className="pages" aria-label="Document pages">
+              <div className="pages" aria-label={tr("Document pages")}>
                 {doc.pages.map((v, j) => (
                   <button
                     key={v.id}
@@ -497,23 +545,23 @@ export function Workspace({
                     onClick={() => goToPage(j)}
                   >
                     <Thumbnail page={v} />
-                    <span>Page {j + 1}</span>
+                    <span>{tr("Page {number}", { number: j + 1 })}</span>
                   </button>
                 ))}
               </div>
               <div
                 className="page-operations"
                 role="group"
-                aria-label={"Manage page " + (i + 1)}
+                aria-label={tr("Manage page {number}", { number: i + 1 })}
               >
                 <button disabled={i === 0} onClick={() => move(i - 1)}>
-                  Move earlier
+                  {tr("Move earlier")}
                 </button>
                 <button
                   disabled={i === doc.pages.length - 1}
                   onClick={() => move(i + 1)}
                 >
-                  Move later
+                  {tr("Move later")}
                 </button>
                 <button
                   onClick={() => {
@@ -522,7 +570,7 @@ export function Workspace({
                     change(pages, i + 1);
                   }}
                 >
-                  Duplicate
+                  {tr("Duplicate")}
                 </button>
                 <button
                   disabled={doc.pages.length === 1}
@@ -542,14 +590,17 @@ export function Workspace({
                     });
                   }}
                 >
-                  Remove page
+                  {tr("Remove page")}
                 </button>
               </div>
             </aside>
-            <aside className="tool-panel" aria-label="Editing tools">
-              <h2>Edit page {i + 1}</h2>
+            <aside className="tool-panel" aria-label={tr("Editing tools")}>
+              <h2>
+                {tr("Edit page") + " "}
+                {i + 1}
+              </h2>
               <details className="tool-group" open>
-                <summary>Crop &amp; rotate</summary>
+                <summary>{tr("Crop & rotate")}</summary>
                 <div className="tool-content">
                   <button
                     onClick={() =>
@@ -562,12 +613,13 @@ export function Workspace({
                       )
                     }
                   >
-                    Rotate
+                    {tr("Rotate")}
                   </button>
                   <label>
-                    Fine rotation
+                    {tr("Fine rotation")}
                     <input
-                      aria-label="Fine rotation"
+                      aria-label={tr("Fine rotation")}
+                      className="fine-rotation-input"
                       type="number"
                       step="0.1"
                       min="-10"
@@ -617,15 +669,15 @@ export function Workspace({
                       )
                     }
                   >
-                    Restore original
+                    {tr("Restore original")}
                   </button>
                 </div>
               </details>
               <details className="tool-group" open>
-                <summary>Enhance</summary>
+                <summary>{tr("Enhance")}</summary>
                 <div className="tool-content">
                   <label>
-                    Enhancement{" "}
+                    {tr("Enhancement")}{" "}
                     <select
                       value={p.mode ?? "Original"}
                       onChange={(e) =>
@@ -644,8 +696,9 @@ export function Workspace({
                     </select>
                   </label>
                   <p>
-                    Review fine text and signatures before export. Black & White
-                    discards color.
+                    {tr(
+                      "Review fine text and signatures before export. Black & White discards color.",
+                    )}
                   </p>
                   <button
                     onClick={() =>
@@ -660,14 +713,14 @@ export function Workspace({
                       })
                     }
                   >
-                    Auto Enhance page
+                    {tr("Auto Enhance page")}
                   </button>
                 </div>
               </details>
               <div className="tool-group">
                 <button
                   className="tool-toggle"
-                  aria-label="Text recognition"
+                  aria-label={tr("Text recognition")}
                   ref={recognitionHeading}
                   aria-expanded={recognitionOpen ?? !!p.ocr}
                   aria-controls={recognitionPanelId}
@@ -675,7 +728,7 @@ export function Workspace({
                     setRecognitionOpen(!(recognitionOpen ?? !!p.ocr))
                   }
                 >
-                  Text recognition
+                  {tr("Text recognition")}
                 </button>
                 <div
                   id={recognitionPanelId}
@@ -684,9 +737,9 @@ export function Workspace({
                 >
                   {(recognitionOpen ?? !!p.ocr) && (
                     <fieldset className="recognition-setup">
-                      <legend>Recognition setup</legend>
+                      <legend>{tr("Recognition setup")}</legend>
                       <label>
-                        OCR language{" "}
+                        {tr("OCR language")}{" "}
                         <select
                           value={lang}
                           onChange={(e) => language(e.target.value)}
@@ -703,21 +756,21 @@ export function Workspace({
                       <div
                         className="recognition-actions"
                         role="group"
-                        aria-label="Recognition scope"
+                        aria-label={tr("Recognition scope")}
                       >
                         <button
                           className="primary"
                           onClick={() => startRecognition(false)}
                         >
-                          Recognize page
+                          {tr("Recognize page")}
                         </button>
                         <button onClick={() => startRecognition(true)}>
-                          Recognize all
+                          {tr("Recognize all")}
                         </button>
                       </div>
                       {percent !== null && (
                         <progress
-                          aria-label="Current page recognition progress"
+                          aria-label={tr("Current page recognition progress")}
                           value={percent}
                           max={100}
                         />
@@ -728,24 +781,27 @@ export function Workspace({
                     <div
                       className="recognition-review"
                       role="group"
-                      aria-label="Recognition review"
+                      aria-label={tr("Recognition review")}
                     >
-                      <strong>Recognized text</strong>
+                      <strong>{tr("Recognized text")}</strong>
                       <small>
-                        Page {i + 1} ·{" "}
-                        {recognitionLanguages[p.ocr.lang] ?? p.ocr.lang} ·
-                        Confidence {p.ocr.confidence}%
+                        {tr("Page") + " "}
+                        {i + 1} ·{" "}
+                        {recognitionLanguages[p.ocr.lang] ?? p.ocr.lang}{" "}
+                        {tr("· Confidence") + " "}
+                        {p.ocr.confidence}%
                       </small>
                       {!p.ocr.words.length && (
                         <p>
-                          No words recognized. Check the image and recognition
-                          language.
+                          {tr(
+                            "No words recognized. Check the image and recognition language.",
+                          )}
                         </p>
                       )}
                       <textarea
                         dir="auto"
                         readOnly
-                        aria-label="Recognized text"
+                        aria-label={tr("Recognized text")}
                         value={p.ocr.text}
                       />
                       <button
@@ -753,7 +809,7 @@ export function Workspace({
                           download(new Blob([p.ocr!.text]), "text.txt")
                         }
                       >
-                        Save TXT
+                        {tr("Save TXT")}
                       </button>
                       <button
                         onClick={() =>
@@ -763,30 +819,30 @@ export function Workspace({
                           )
                         }
                       >
-                        Save JSON
+                        {tr("Save JSON")}
                       </button>
                     </div>
                   )}
                 </div>
                 <small className="ocr-summary" role="status">
-                  {doc.pages.filter((v) => v.ocr?.words.length).length} of{" "}
-                  {doc.pages.length} pages recognized
+                  {doc.pages.filter((v) => v.ocr?.words.length).length}{" "}
+                  {tr("of")} {doc.pages.length} {tr("pages recognized")}
                 </small>
               </div>
               <div className="tool-group export-shortcut">
                 <button onClick={() => setExporting(true)}>
-                  <Download size={16} /> Export document
+                  <Download size={16} /> {tr("Export document")}
                 </button>
                 <button
                   onClick={() => download(backup(doc), doc.name + ".smartscan")}
                 >
-                  Back up document
+                  {tr("Back up document")}
                 </button>
               </div>
             </aside>
           </div>
           {renaming && (
-            <Modal title="Rename document" close={() => rename(false)}>
+            <Modal title={tr("Rename document")} close={() => rename(false)}>
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -797,7 +853,7 @@ export function Workspace({
                 }}
               >
                 <label className="rename-label">
-                  Document name
+                  {tr("Document name")}
                   <input
                     autoFocus
                     value={draftName}
@@ -808,14 +864,14 @@ export function Workspace({
                 </label>
                 <div className="dialog-actions">
                   <button type="button" onClick={() => rename(false)}>
-                    Cancel
+                    {tr("Cancel")}
                   </button>
                   <button
                     className="primary"
                     type="submit"
                     disabled={!draftName.trim()}
                   >
-                    Save name
+                    {tr("Save name")}
                   </button>
                 </div>
               </form>
@@ -850,21 +906,24 @@ export function Workspace({
             <div className="import-intro">
               <UploadCloud size={36} aria-hidden="true" />
               <div>
-                <h2>Start a new scan</h2>
-                <p>Drop files here or use your camera.</p>
-                <small>JPEG, PNG, WebP or PDF · 50 MB per file</small>
+                <h2>{tr("Start a new scan")}</h2>
+                <p>{tr("Drop files here or use your camera.")}</p>
+                <small>{tr("JPEG, PNG, WebP or PDF · 50 MB per file")}</small>
               </div>
             </div>
             <div className="import-actions">{upload}</div>
             {importOptions}
           </section>
           <div className="row">
-            <h2>Documents · {items.length}</h2>
+            <h2>
+              {tr("Documents ·") + " "}
+              {items.length}
+            </h2>
             <input
               disabled={!items.length}
               type="search"
-              placeholder="Find a document"
-              aria-label="Search"
+              placeholder={tr("Find a document")}
+              aria-label={tr("Search")}
               value={query}
               onChange={(e) => search(e.target.value)}
             />
@@ -873,17 +932,19 @@ export function Workspace({
           {!items.length && (
             <div className="library-empty">
               <FileText size={30} aria-hidden="true" />
-              <strong>No documents yet</strong>
+              <strong>{tr("No documents yet")}</strong>
               <p>
-                Import a file or take a photo to create your first document.
+                {tr(
+                  "Import a file or take a photo to create your first document.",
+                )}
               </p>
             </div>
           )}
           {items.length > 0 && !filtered.length && (
             <div className="library-empty">
               <SearchX size={30} aria-hidden="true" />
-              <strong>No matching documents</strong>
-              <button onClick={() => search("")}>Clear search</button>
+              <strong>{tr("No matching documents")}</strong>
+              <button onClick={() => search("")}>{tr("Clear search")}</button>
             </div>
           )}
           {filtered.map((d) => (
@@ -891,7 +952,7 @@ export function Workspace({
               <Thumbnail page={d.pages[0]} />
               <input
                 type="checkbox"
-                aria-label={"Select " + d.name}
+                aria-label={tr("Select {name}", { name: d.name })}
                 checked={selected.includes(d.id)}
                 onChange={(e) =>
                   choose(
@@ -902,16 +963,20 @@ export function Workspace({
                 }
               />
               <div className="item-info">
-                <a href={"#/editor/" + d.id}>{d.name}</a>
+                <a href={"#/editor/" + d.id}>
+                  <bdi>{d.name}</bdi>
+                </a>
                 <small>
-                  {d.pages.length} {d.pages.length === 1 ? "page" : "pages"} ·{" "}
-                  {new Date(d.updated).toLocaleDateString()}
+                  {d.pages.length}{" "}
+                  {d.pages.length === 1 ? tr("page") : tr("pages")} ·{" "}
+                  {displayDate(d.updated)}
                 </small>
                 {normalize(query) &&
                   d.pages.map((v, j) =>
                     normalize(v.ocr?.text ?? "").includes(normalize(query)) ? (
                       <a key={v.id} href={"#/editor/" + d.id + "/" + j}>
-                        Match on page {j + 1}
+                        {tr("Match on page") + " "}
+                        {j + 1}
                       </a>
                     ) : null,
                   )}
@@ -920,10 +985,10 @@ export function Workspace({
                 onClick={() => {
                   confirmAction({
                     title: "Delete document?",
-                    message:
-                      "Permanently delete " +
-                      d.name +
-                      " from this browser? This cannot be undone.",
+                    message: tr(
+                      "Permanently delete {name} from this browser? This cannot be undone.",
+                      { name: d.name },
+                    ),
                     action: "Delete document",
                     proceed: () =>
                       void run(async () => {
@@ -934,19 +999,21 @@ export function Workspace({
                   });
                 }}
               >
-                Delete
+                {tr("Delete")}
               </button>
             </section>
           ))}
           <details>
-            <summary>Storage and restore</summary>
+            <summary>{tr("Storage and restore")}</summary>
             <p>
               {temporary
-                ? "Restored documents stay in this tab and are discarded when the session ends."
+                ? tr(
+                    "Restored documents stay in this tab and are discarded when the session ends.",
+                  )
                 : usage}
             </p>
             <label>
-              Restore backup as a new document{" "}
+              {tr("Restore backup as a new document")}{" "}
               <input
                 type="file"
                 accept=".smartscan"
@@ -978,7 +1045,7 @@ export function Workspace({
                   })
                 }
               >
-                Clear library
+                {tr("Clear library")}
               </button>
             )}
           </details>

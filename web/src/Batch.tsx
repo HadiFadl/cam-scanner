@@ -1,3 +1,4 @@
+import { tr } from "../../ui/i18n";
 import { useRef, useState } from "react";
 import { type Doc, download } from "./model";
 import { exportPdf } from "./export";
@@ -62,7 +63,7 @@ export function Batch({ docs }: { docs: Doc[] }) {
           checked={searchable}
           onChange={(e) => ocr(e.target.checked)}
         />
-        Searchable (requires OCR)
+        {tr("Searchable (requires OCR)")}
       </label>
       <button
         disabled={busy}
@@ -74,14 +75,19 @@ export function Batch({ docs }: { docs: Doc[] }) {
           void execute();
         }}
       >
-        Export {docs.length} selected as ZIP
+        {tr("Export") + " "}
+        {docs.length} {tr("selected as ZIP")}
       </button>
       {warning && (
-        <Modal title="Review batch export" close={() => warn(false)}>
-          <p>Some PDFs will be flattened, losing text and vectors. Continue?</p>
+        <Modal title={tr("Review batch export")} close={() => warn(false)}>
+          <p>
+            {tr(
+              "Some PDFs will be flattened, losing text and vectors. Continue?",
+            )}
+          </p>
           <div className="dialog-actions">
             <button autoFocus onClick={() => warn(false)}>
-              Cancel
+              {tr("Cancel")}
             </button>
             <button
               className="primary"
@@ -90,14 +96,14 @@ export function Batch({ docs }: { docs: Doc[] }) {
                 void execute();
               }}
             >
-              Continue export
+              {tr("Continue export")}
             </button>
           </div>
         </Modal>
       )}
       {busy && (
         <button onClick={() => (stop.current = true)}>
-          Stop after document
+          {tr("Stop after document")}
         </button>
       )}
       <small role="status">{status}</small>

@@ -1,3 +1,4 @@
+import { tr } from "../../ui/i18n";
 import { useState, useEffect } from "react";
 import { api, base, poll, type Job, type Project, type Page } from "./api";
 import { Modal, ErrorBox, Progress, Choice, Toggle } from "./ui";
@@ -74,7 +75,7 @@ export function Options({
       <div
         className="languageRow"
         role="group"
-        aria-label="Recognition languages"
+        aria-label={tr("Recognition languages")}
       >
         {Array.from(
           new Set([
@@ -101,14 +102,14 @@ export function Options({
                     set({ ...v, languages: next.join("+") });
                 }}
               >
-                {labels[k] || k}
-                {missing ? " · missing" : ""}
+                {tr(labels[k] || k)}
+                {missing ? " " + tr("· missing") : ""}
               </button>
             );
           })}
       </div>
       <Choice
-        label="Text layout"
+        label={tr("Text layout")}
         choices={{
           3: "Automatic / columns",
           4: "Single column",
@@ -121,9 +122,9 @@ export function Options({
         onChange={(x) => set({ ...v, psm: +x })}
       />
       <details>
-        <summary>Recognition settings</summary>
+        <summary>{tr("Recognition settings")}</summary>
         <Choice
-          label="OCR resolution"
+          label={tr("OCR resolution")}
           value={String(v.dpi)}
           choices={{
             150: "150 DPI",
@@ -134,7 +135,7 @@ export function Options({
           onChange={(x) => set({ ...v, dpi: +x })}
         />
         <Choice
-          label="Prepare text"
+          label={tr("Prepare text")}
           value={v.preprocess}
           choices={{
             gray: "Grayscale",
@@ -145,12 +146,12 @@ export function Options({
           onChange={(x) => set({ ...v, preprocess: x })}
         />
         <Toggle
-          label="Check orientation and script"
+          label={tr("Check orientation and script")}
           value={v.orientation}
           onChange={(orientation) => set({ ...v, orientation })}
         />
         <Toggle
-          label="Include photos"
+          label={tr("Include photos")}
           value={v.photos}
           onChange={(photos) => set({ ...v, photos })}
         />
@@ -203,14 +204,14 @@ export function Finder({
       <label>
         <Search />
         <input
-          aria-label="Search text"
+          aria-label={tr("Search text")}
           type="search"
           value={q}
-          placeholder={
+          placeholder={tr(
             doc
               ? "Find text in this document"
-              : "Search titles and recognized text"
-          }
+              : "Search titles and recognized text",
+          )}
           onChange={(e) => {
             fail("Searching…");
             show([]);
@@ -218,7 +219,7 @@ export function Finder({
           }}
         />
       </label>
-      {q && <small>{error}</small>}
+      {q && <small role="status">{tr(error)}</small>}
       {hits.map((h) => (
         <a
           key={h.doc + h.page}
@@ -231,8 +232,9 @@ export function Finder({
           }}
         >
           <strong>
-            {h.name} · {h.page ? "Page " + (h.pos + 1) : "Empty"}{" "}
-            {!h.is_indexed && " · Unindexed"}
+            <bdi>{h.name}</bdi> ·{" "}
+            {h.page ? tr("Page {number}", { number: h.pos + 1 }) : tr("Empty")}{" "}
+            {!h.is_indexed && " · " + tr("Unindexed")}
           </strong>
           <span dir="auto">
             {h.snippet
@@ -335,22 +337,22 @@ export function Recognition({
   }
   return (
     <Modal
-      title={"Text recognition · Page " + (page.pos + 1)}
+      title={tr("Text recognition · Page {number}", { number: page.pos + 1 })}
       close={close}
       busy={busy}
     >
       <div className="readGrid">
         <section>
           <div className="row">
-            <strong>Document view</strong>
+            <strong>{tr("Document view")}</strong>
             <button onClick={() => scale(zoom === 1 ? 2 : 1)}>
-              {zoom === 1 ? "Zoom in" : "Fit page"}
+              {zoom === 1 ? tr("Zoom in") : tr("Fit page")}
             </button>
           </div>
-          <div className="readCanvas">
+          <div className="readCanvas" dir="ltr">
             <div style={{ width: zoom * 100 + "%" }}>
               <img
-                alt="Recognition source"
+                alt={tr("Recognition source")}
                 src={
                   words.length
                     ? base + endpoint + "/image?key=" + result!.key
@@ -372,7 +374,10 @@ export function Recognition({
                       (confidence < 65 ? "uncertain " : "") +
                       (active === i ? "focused" : "")
                     }
-                    aria-label={text + " " + confidence + "%"}
+                    aria-label={tr("{text} · Confidence {score}%", {
+                      text,
+                      score: confidence,
+                    })}
                     onClick={() => focus(i)}
                     style={{
                       left: (x / w) * 100 + "%",
@@ -397,10 +402,10 @@ export function Recognition({
         </section>
         <section>
           <fieldset disabled={busy} className="recognition-setup">
-            <legend>Recognition setup</legend>
+            <legend>{tr("Recognition setup")}</legend>
             <Options value={settings} set={set} />
             <Choice
-              label="Pages"
+              label={tr("Pages")}
               choices={{
                 page: "Current page",
                 ...(selected.length
@@ -413,10 +418,10 @@ export function Recognition({
             />
             <button className="primary recognize" onClick={() => start()}>
               <ScanText />
-              Recognize text
+              {tr("Recognize text")}
             </button>
           </fieldset>
-          <Progress job={job} label="Recognizing text" />
+          <Progress job={job} label={tr("Recognizing text")} />
           <ErrorBox
             message={error}
             clear={() => fail("")}
@@ -425,9 +430,9 @@ export function Recognition({
           {result && result.status !== "unindexed" ? (
             <>
               <div className="row">
-                <h3>Recognized text</h3>
+                <h3>{tr("Recognized text")}</h3>
                 <button
-                  aria-label="Copy text"
+                  aria-label={tr("Copy text")}
                   onClick={() =>
                     navigator.clipboard
                       .writeText(result.raw)
@@ -436,22 +441,22 @@ export function Recognition({
                   }
                 >
                   <Copy />
-                  {copied ? "Copied" : "Copy"}
+                  {tr(copied ? "Copied" : "Copy")}
                 </button>
               </div>
               <div
                 className="transcript"
                 dir="auto"
                 tabIndex={0}
-                aria-label="Recognized text"
+                aria-label={tr("Recognized text")}
               >
-                {result.raw || "No text extracted."}
+                {result.raw || tr("No text extracted.")}
               </div>
               <small>
-                {result.status} ·{" "}
+                {tr(result.status)} ·{" "}
                 {result.settings.languages
                   .split("+")
-                  .map((language) => labels[language] ?? language)
+                  .map((language) => tr(labels[language] ?? language))
                   .join(" + ")}{" "}
                 · {result.cached ? "Cached" : Math.round(result.ms) + " ms"}{" "}
                 {result.confidence != null &&
@@ -488,7 +493,7 @@ export function Recognition({
                 </>
               )}
               <details>
-                <summary>Recognition details</summary>
+                <summary>{tr("Recognition details")}</summary>
                 <pre>
                   {JSON.stringify(
                     {
@@ -509,13 +514,14 @@ export function Recognition({
                     .catch((e) => fail(e.message))
                 }
               >
-                Remove indexed text
+                {tr("Remove indexed text")}
               </button>
             </>
           ) : (
             <p>
-              Run recognition to index this page. Existing PDF text is read
-              directly.
+              {tr(
+                "Run recognition to index this page. Existing PDF text is read directly.",
+              )}
             </p>
           )}
           <div className="languageRow">

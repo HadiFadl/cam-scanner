@@ -14,7 +14,7 @@ Use the pinned application revision in [UX_AUDIT.md](UX_AUDIT.md), a disposable 
 | Desktop advanced controls and batches | Desktop photo, vision, selected-page processing, partial failure, retry and cancellation tests. Source audit also records folder import, sliders, margins and batch history. |
 | Web camera and temporary session | Generated camera stream, denial fallback, track cleanup and session discard browser scenarios. |
 | Storage and offline | Web offline cache, quota failure, restart, IndexedDB fallback and restore scenarios. Desktop frozen-resource smoke and backup/restore/rollback tests. |
-| Keyboard, accessibility and localization | Keyboard import and PDF download passed in both editions. Both export dialogs had accessible names and took focus on entry. **Accepted baseline exception:** Escape closed the dialog and left focus on `BODY` in both editions. The focus-return check failed and the defect remains open. Crop keyboard handles and the Arabic RTL route passed. Screen-reader device certification remains separate. |
+| Keyboard, accessibility and localization | Keyboard import and PDF download passed in both editions. Both export dialogs had accessible names and took focus on entry. **Accepted baseline exception:** Escape closed the dialog and left focus on `BODY` in both editions. The focus-return check failed at the Phase 0 baseline and was corrected in Phase 1. Crop keyboard handles and the Arabic RTL route passed. Screen-reader device certification remains separate. |
 | Responsive | Inspect the measured screenshot viewports and document scroll widths. The installed 700 × 731 Linux window has a 700 × 703 content viewport. |
 
 ## Baseline environment and protocol
@@ -60,3 +60,5 @@ See [recorded timings and regression evidence](ux-phase-0/RESULTS.md).
 Investigate a subsequent candidate if the median increases by more than 10% or sampled peak RSS by more than 15% under the same procedure. Repeat the measurement and document the explanation before acceptance. The first-time usability target of 90% completion still requires a participant study.
 
 The runner also accepts `UX_GROUPS` as comma-separated edition/page-count/cache groups, such as `desktop/3/cold,web/1/warm`. Set `UX_DESKTOP_BUNDLE` and `UX_WEB_BUNDLE` to built asset directories to compare revisions with the same loopback services. See the [Phase 1 verification](ux-phase-1/RESULTS.md) for an example comparison.
+
+See the [Phase 5 and 6 verification](ux-phases-5-6/RESULTS.md) for English, French and Arabic checks, compact layouts and release evidence.

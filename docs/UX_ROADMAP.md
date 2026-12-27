@@ -22,3 +22,5 @@ Phase 1 applies the shared theme, navigation, library and dialog contracts. Keyb
 Phases 2 and 3 align the editor, recognition and export workflows across editions. Desktop retains side-by-side and divider comparison, selected-page tools and advanced PDF options. The web retains preview-first narrow layouts and its existing export choices. See [Phases 2 and 3 verification](ux-phases-2-3/RESULTS.md).
 
 Phases 4A and 4B refine browser capture, temporary sessions and offline feedback, and desktop batches, profile selection, recovery and maintenance. See [Phase 4 verification](ux-phase-4/RESULTS.md).
+
+Phases 5 and 6 add localized controls, right-to-left layouts, keyboard and motion refinements, synthetic guidance and separate release verification for both editions. See the [Phase 5 and 6 results](ux-phases-5-6/RESULTS.md).

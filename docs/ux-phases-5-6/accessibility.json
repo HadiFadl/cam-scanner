@@ -1,0 +1,66 @@
+[
+  {
+    "name": "web-en-light-library",
+    "violations": [],
+    "viewport": 390,
+    "width": 390,
+    "language": "en",
+    "direction": "ltr"
+  },
+  {
+    "name": "web-ar-dark-settings",
+    "violations": [],
+    "viewport": 390,
+    "width": 390,
+    "language": "ar",
+    "direction": "rtl"
+  },
+  {
+    "name": "web-ar-dark-editor",
+    "violations": [],
+    "viewport": 390,
+    "width": 390,
+    "language": "ar",
+    "direction": "rtl"
+  },
+  {
+    "name": "web-ar-dark-export",
+    "violations": [],
+    "viewport": 390,
+    "width": 390,
+    "language": "ar",
+    "direction": "rtl"
+  },
+  {
+    "name": "desktop-en-light-library",
+    "violations": [],
+    "viewport": 700,
+    "width": 700,
+    "language": "en",
+    "direction": "ltr"
+  },
+  {
+    "name": "desktop-ar-dark-guide",
+    "violations": [],
+    "viewport": 700,
+    "width": 700,
+    "language": "ar",
+    "direction": "rtl"
+  },
+  {
+    "name": "desktop-fr-light-settings",
+    "violations": [],
+    "viewport": 700,
+    "width": 700,
+    "language": "fr",
+    "direction": "ltr"
+  },
+  {
+    "name": "desktop-fr-light-batch",
+    "violations": [],
+    "viewport": 700,
+    "width": 700,
+    "language": "fr",
+    "direction": "ltr"
+  }
+]

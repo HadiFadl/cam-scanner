@@ -25,7 +25,7 @@ test("static hash routes and preferences", async ({ page }) => {
   await page.getByRole("combobox").selectOption("ar");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await expect(page.getByLabel("Dark mode")).toBeChecked();
+  await expect(page.getByLabel("الوضع الداكن")).toBeChecked();
   await page.getByText("المكتبة").click();
   await expect(page.getByRole("heading", { name: "المكتبة" })).toBeVisible();
 });
@@ -878,4 +878,61 @@ test("unified export retains page extraction, split ZIP and JPEG", async ({
   expect((await jpeg).suggestedFilename()).toBe("eng-2.jpeg");
   const bytes = await readFile(await (await jpeg).path());
   expect([...bytes.subarray(0, 2)]).toEqual([255, 216]);
+});
+
+test("Arabic workspace has named editor actions and a keyboard skip link", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("./#/settings");
+  await page.getByLabel("Language").selectOption("ar");
+  await page.getByRole("link", { name: "المكتبة", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  const skip = page.getByRole("link", { name: "الانتقال إلى المحتوى" });
+  await skip.focus();
+  await skip.press("Enter");
+  await expect(page.getByRole("main")).toBeFocused();
+  const motion = await page
+    .locator(".brand-mark")
+    .evaluate((node) => getComputedStyle(node, "::after").animationName);
+  expect(motion).toBe("none");
+  await page
+    .locator("input[multiple]")
+    .setInputFiles("../desktop/fixtures/eng.png");
+  await expect(page.getByRole("img", { name: "معاينة المستند" })).toBeVisible();
+  const exportButton = page.getByRole("button", { name: "تصدير", exact: true });
+  await exportButton.press("Enter");
+  const dialog = page.getByRole("dialog", { name: "تصدير المستند" });
+  await expect(
+    dialog.getByRole("radio", { name: /PDF قابل للبحث/ }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(exportButton).toBeFocused();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+});
+
+test("French guide serves the synthetic sample locally", async ({ page }) => {
+  await page.goto("./#/settings");
+  await page.getByLabel("Language").selectOption("fr");
+  await page.getByRole("link", { name: "Fonctionnement" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Numériser un exemple" }),
+  ).toBeVisible();
+  const preview = page.getByRole("img", { name: "Document fictif" });
+  await expect
+    .poll(() =>
+      preview.evaluate((node) => (node as HTMLImageElement).naturalWidth),
+    )
+    .toBeGreaterThan(0);
+  const sample = page.getByRole("link", {
+    name: "Télécharger l’image d’exemple",
+  });
+  const response = await page.request.get(
+    new URL((await sample.getAttribute("href"))!, page.url()).href,
+  );
+  expect(response.ok()).toBe(true);
+  expect(response.headers()["content-type"]).toContain("image/png");
 });

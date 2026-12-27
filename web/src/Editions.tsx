@@ -1,3 +1,5 @@
+import { editionNotes } from "../../ui/guide";
+import { tr } from "../../ui/i18n";
 import { Check, X } from "lucide-react";
 
 const features = [
@@ -30,8 +32,8 @@ function Availability({ available }: { available: boolean }) {
     <span
       className={available ? "edition-status included" : "edition-status"}
       role="img"
-      aria-label={label}
-      title={label}
+      aria-label={tr(label)}
+      title={tr(label)}
     >
       <Icon size={19} strokeWidth={3} aria-hidden="true" />
     </span>
@@ -41,28 +43,36 @@ function Availability({ available }: { available: boolean }) {
 export function Editions() {
   return (
     <>
-      <h1>Compare editions</h1>
+      <h1>{tr("Compare editions")}</h1>
+      <div>
+        {editionNotes.map((note) => (
+          <p key={note}>{tr(note)}</p>
+        ))}
+      </div>
       <p className="edition-legend">
         <span>
-          <Availability available /> Included
+          <Availability available /> {tr("Included")}
         </span>
         <span>
-          <Availability available={false} /> Unavailable
+          <Availability available={false} /> {tr("Unavailable")}
         </span>
       </p>
-      <section className="edition-comparison" aria-label="Feature comparison">
+      <section
+        className="edition-comparison"
+        aria-label={tr("Feature comparison")}
+      >
         <table>
           <thead>
             <tr>
-              <th scope="col">Feature</th>
-              <th scope="col">Web edition</th>
-              <th scope="col">Desktop edition</th>
+              <th scope="col">{tr("Feature")}</th>
+              <th scope="col">{tr("Web edition")}</th>
+              <th scope="col">{tr("Desktop edition")}</th>
             </tr>
           </thead>
           <tbody>
             {features.map(([feature, web, desktop]) => (
               <tr key={feature}>
-                <th scope="row">{feature}</th>
+                <th scope="row">{tr(feature)}</th>
                 <td>
                   <Availability available={web} />
                 </td>
@@ -76,7 +86,7 @@ export function Editions() {
       </section>
       <p>
         <a href="https://github.com/HadiFadl/cam-scanner/releases/tag/v1.0.0-rc.9">
-          Download the desktop prerelease
+          {tr("Download the desktop prerelease")}
         </a>
       </p>
     </>

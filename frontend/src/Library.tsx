@@ -1,3 +1,4 @@
+import { displayDate, locales, parseLocale, tr } from "../../ui/i18n";
 import { Finder, Options, initial } from "./Recognition";
 import { useEffect, useState } from "react";
 import {
@@ -94,42 +95,42 @@ export function Library({
   const closeAction = () => selectAction(null);
   return (
     <>
-      <main className="library">
+      <main id="main-content" tabIndex={-1} className="library">
         <div className="row heading">
           <div>
-            <h1>Document library</h1>
-            <p>Scan, enhance and organize your documents.</p>
+            <h1>{tr("Document library")}</h1>
+            <p>{tr("Scan, enhance and organize your documents.")}</p>
           </div>
           <button className="outline" onClick={create}>
             <Plus />
-            New document
+            {tr("New document")}
           </button>
         </div>
         <Finder />
-        <section className="drop" aria-label="Import files">
+        <section className="drop" aria-label={tr("Import files")}>
           <div className="import-intro">
             <UploadCloud aria-hidden="true" />
             <div>
-              <h2>Start a new scan</h2>
-              <p>Drop files here to import.</p>
-              <small>JPEG, PNG or PDF · 50 MB per file</small>
+              <h2>{tr("Start a new scan")}</h2>
+              <p>{tr("Drop files here to import.")}</p>
+              <small>{tr("JPEG, PNG or PDF · 50 MB per file")}</small>
             </div>
           </div>
           <button onClick={choose} className="primary">
             <Files aria-hidden="true" />
-            Import files
+            {tr("Import files")}
           </button>
         </section>
         <section>
           <div className="row recent">
-            <h2>Recent documents</h2>
+            <h2>{tr("Recent documents")}</h2>
             <span className="grow" />
             <label className="search">
               <Search />
               <input
                 type="search"
-                aria-label="Search documents"
-                placeholder="Search documents"
+                aria-label={tr("Search documents")}
+                placeholder={tr("Search documents")}
                 value={query}
                 onChange={(e) => {
                   search(e.target.value);
@@ -140,30 +141,32 @@ export function Library({
             <label className="sort">
               <ArrowDownWideNarrow />
               <select
-                aria-label="Sort documents"
+                aria-label={tr("Sort documents")}
                 value={sort}
                 onChange={(e) => {
                   order(e.target.value);
                   move(0);
                 }}
               >
-                <option value="recent">Last modified</option>
-                <option value="name">Name</option>
+                <option value="recent">{tr("Last modified")}</option>
+                <option value="name">{tr("Name")}</option>
               </select>
             </label>
           </div>
           {!items ? (
-            <div role="status">Loading library…</div>
+            <div role="status">{tr("Loading library…")}</div>
           ) : !items.length ? (
             <div className="empty">
               <span>
                 <FolderOpen />
               </span>
-              <h3>{query ? "No matching documents" : "No documents yet"}</h3>
+              <h3>
+                {query ? tr("No matching documents") : tr("No documents yet")}
+              </h3>
               <p>
                 {query
-                  ? "Try another search."
-                  : "Import a file to start your first scan."}
+                  ? tr("Try another search.")
+                  : tr("Import a file to start your first scan.")}
               </p>
             </div>
           ) : (
@@ -182,35 +185,33 @@ export function Library({
                         <Files />
                       )}
                       <span>
-                        {item.count} page{item.count === 1 ? "" : "s"}
+                        {item.count} {tr("page")}
+                        {item.count === 1 ? "" : "s"}
                       </span>
                     </div>
                     <div className="caption">
-                      <strong>{item.name}</strong>
+                      <strong>
+                        <bdi>{item.name}</bdi>
+                      </strong>
                       <div className="card-meta">
                         <small>
                           {item.indexed_count
                             ? item.indexed_count + " indexed"
                             : "Unindexed"}
                         </small>
-                        <small>
-                          {new Date(item.modified * 1000).toLocaleString(
-                            undefined,
-                            { dateStyle: "medium", timeStyle: "short" },
-                          )}
-                        </small>
+                        <small>{displayDate(item.modified * 1000)}</small>
                       </div>
                     </div>
                   </a>
                   <footer>
                     <button
-                      aria-label={"Rename " + item.name}
+                      aria-label={tr("Rename {name}", { name: item.name })}
                       onClick={() => openAction(item)}
                     >
                       <Pencil />
                     </button>
                     <button
-                      aria-label={"Delete " + item.name}
+                      aria-label={tr("Delete {name}", { name: item.name })}
                       onClick={() => openAction(item, true)}
                     >
                       <Trash2 />
@@ -222,17 +223,19 @@ export function Library({
           )}
           <div className="row">
             {offset > 0 && (
-              <button onClick={() => move(offset - 24)}>Previous</button>
+              <button onClick={() => move(offset - 24)}>
+                {tr("Previous")}
+              </button>
             )}
             {items?.length === 24 && (
-              <button onClick={() => move(offset + 24)}>Next</button>
+              <button onClick={() => move(offset + 24)}>{tr("Next")}</button>
             )}
           </div>
         </section>
       </main>
       {action && (
         <Modal
-          title={action.delete ? "Delete document?" : "Rename document"}
+          title={action.delete ? tr("Delete document?") : tr("Rename document")}
           close={closeAction}
           busy={busy}
         >
@@ -243,10 +246,14 @@ export function Library({
             }}
           >
             {action.delete ? (
-              <p>Permanently delete “{action.item.name}” and all its files?</p>
+              <p>
+                {tr("Permanently delete “{name}” and all its files?", {
+                  name: action.item.name,
+                })}
+              </p>
             ) : (
               <label className="control">
-                Document name
+                {tr("Document name")}
                 <input
                   value={draft}
                   onChange={(event) => rename(event.target.value)}
@@ -264,13 +271,13 @@ export function Library({
                 data-dialog-focus={action.delete || undefined}
                 onClick={closeAction}
               >
-                Cancel
+                {tr("Cancel")}
               </button>
               <button
                 className={action.delete ? "danger" : "primary"}
                 disabled={busy || (!action.delete && !draft.trim())}
               >
-                {action.delete ? "Delete document" : "Save name"}
+                {action.delete ? tr("Delete document") : tr("Save name")}
               </button>
             </footer>
           </form>
@@ -298,34 +305,47 @@ export function Preferences({
   }
   useEffect(load, [fail]);
   return (
-    <main className="settings">
-      <h1>Settings</h1>
+    <main id="main-content" tabIndex={-1} className="settings">
+      <h1>{tr("Settings")}</h1>
       <section className="box">
-        <h2>Recognition defaults</h2>
+        <h2>{tr("Recognition defaults")}</h2>
         <Options
           value={v.recognition || initial}
           set={(recognition) => set({ ...v, recognition })}
         />
-        <h2>Workspace</h2>
+        <h2>{tr("Workspace")}</h2>
+        <label className="control">
+          {tr("Interface language")}
+          <select
+            value={v.locale ?? "en"}
+            onChange={(e) => set({ ...v, locale: parseLocale(e.target.value) })}
+          >
+            {Object.entries(locales).map(([code, label]) => (
+              <option key={code} value={code} lang={code}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
         <Toggle
-          label="Dark theme"
+          label={tr("Dark theme")}
           value={v.theme === "dark"}
           onChange={(b) => set({ ...v, theme: b ? "dark" : "light" })}
         />
         <Choice
-          label="Default enhancement"
+          label={tr("Default enhancement")}
           choices={presets}
           value={v.preset}
           onChange={(preset) => set({ ...v, preset })}
         />
         <Choice
-          label="Export profile"
+          label={tr("Export profile")}
           choices={profiles}
           value={v.profile}
           onChange={(profile) => set({ ...v, profile })}
         />
         <Choice
-          label="Export DPI"
+          label={tr("Export DPI")}
           value={String(v.dpi || "")}
           choices={{
             "": "From profile",
@@ -338,23 +358,23 @@ export function Preferences({
           onChange={(n) => set({ ...v, dpi: Number(n) || null })}
         />
         <Toggle
-          label="Auto Scan on import (edges and deskew)"
+          label={tr("Auto Scan on import (edges and deskew)")}
           value={v.automatic}
           onChange={(automatic) => set({ ...v, automatic })}
         />
         <Toggle
-          label="Trim whitespace on import"
+          label={tr("Trim whitespace on import")}
           value={v.trim}
           onChange={(trim) => set({ ...v, trim })}
         />
         <Choice
-          label="Preview resolution"
+          label={tr("Preview resolution")}
           choices={{ 800: "800 px", 1200: "1200 px", 1600: "1600 px" }}
           value={String(v.edge)}
           onChange={(n) => set({ ...v, edge: Number(n) })}
         />
         <Choice
-          label="Workers (after restart)"
+          label={tr("Workers (after restart)")}
           choices={{ 1: "1", 2: "2", 3: "3", 4: "4" }}
           value={String(v.concurrency)}
           onChange={(n) => set({ ...v, concurrency: Number(n) })}
@@ -370,7 +390,7 @@ export function Preferences({
                 .catch((e) => fail(e.message))
             }
           >
-            Clear unused previews
+            {tr("Clear unused previews")}
           </button>
         </div>
       </section>
@@ -389,22 +409,23 @@ export function Preferences({
             })
           }
         >
-          Reset defaults
+          {tr("Reset defaults")}
         </button>
         <button className="primary" onClick={() => save(v)}>
-          Save settings
+          {tr("Save settings")}
         </button>
       </div>
       <section className="box">
-        <h2>Backup and diagnostics</h2>
+        <h2>{tr("Backup and diagnostics")}</h2>
         <p>
-          In the installed app, use SmartScan → Back up library or Restore
-          library. Both actions close SmartScan. Finish processing and wait for
-          Saved first.
+          {tr(
+            "In the installed app, use SmartScan → Back up library or Restore library. Both actions close SmartScan. Finish processing and wait for Saved first.",
+          )}
         </p>
         <p>
-          Use Help → Diagnostics and file verification to check the installation
-          and export a local report.
+          {tr(
+            "Use Help → Diagnostics and file verification to check the installation and export a local report.",
+          )}
         </p>
       </section>
     </main>

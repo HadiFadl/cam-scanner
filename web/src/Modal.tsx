@@ -1,3 +1,4 @@
+import { tr } from "../../ui/i18n";
 import { useLayoutEffect, useId, useRef, type ReactNode } from "react";
 
 /** Native dialog supplies modal focus containment and keyboard dismissal. */
@@ -43,7 +44,7 @@ export function Modal({
         close();
       }}
     >
-      <h2 id={heading}>{title}</h2>
+      <h2 id={heading}>{tr(title)}</h2>
       {children}
     </dialog>
   );
@@ -65,10 +66,10 @@ export function ConfirmDialog({
 }) {
   return (
     <Modal title={confirmation.title} close={close}>
-      <p>{confirmation.message}</p>
+      <p>{tr(confirmation.message)}</p>
       <div className="dialog-actions">
         <button autoFocus onClick={close}>
-          Cancel
+          {tr("Cancel")}
         </button>
         <button
           className="danger"
@@ -77,7 +78,7 @@ export function ConfirmDialog({
             confirmation.proceed();
           }}
         >
-          {confirmation.action}
+          {tr(confirmation.action)}
         </button>
       </div>
     </Modal>

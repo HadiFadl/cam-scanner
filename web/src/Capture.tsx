@@ -1,3 +1,4 @@
+import { tr } from "../../ui/i18n";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { valid, vision, type Corners } from "./vision";
 import { supported } from "./scan";
@@ -44,7 +45,11 @@ function CapturePreview({ photo }: { photo: File }) {
     };
   }, [photo]);
   return (
-    <img ref={image} className="capturePreview" alt="Captured page preview" />
+    <img
+      ref={image}
+      className="capturePreview"
+      alt={tr("Captured page preview")}
+    />
   );
 }
 
@@ -236,7 +241,7 @@ export function Capture({
   }, [photo]);
   const full = files.length >= maxPages || queued.current.bytes >= maxBytes;
   function discard() {
-    if ((!photo && !files.length) || confirm("Discard captured pages?"))
+    if ((!photo && !files.length) || confirm(tr("Discard captured pages?")))
       finish([]);
   }
   function resume(message: string) {
@@ -258,7 +263,7 @@ export function Capture({
         discard();
       }}
     >
-      <h2 id={title}>{photo ? "Review capture" : "Capture pages"}</h2>
+      <h2 id={title}>{photo ? tr("Review capture") : tr("Capture pages")}</h2>
       <div className="finderView" hidden={!!photo}>
         <video ref={video} muted playsInline />
         <svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
@@ -274,9 +279,12 @@ export function Capture({
       </div>
       {photo && <CapturePreview photo={photo} />}
       <p role="status">
-        {full ? "Document capture limit reached." : hint}
+        {full ? tr("Document capture limit reached.") : tr(hint)}
         {files.length > 0 &&
-          ` ${files.length} ${files.length === 1 ? "page" : "pages"} kept.`}
+          " " +
+            (files.length === 1
+              ? tr("Page kept.")
+              : tr("{count} pages kept.", { count: files.length }))}
       </p>
       <div className="row captureActions">
         {photo ? (
@@ -284,7 +292,7 @@ export function Capture({
             <button
               onClick={() => resume("Position the page and capture again.")}
             >
-              Retake
+              {tr("Retake")}
             </button>
             <button
               ref={reviewAction}
@@ -293,10 +301,10 @@ export function Capture({
                 queued.current.pages++;
                 queued.current.bytes += photo.size;
                 save([...files, photo]);
-                resume("Page kept.");
+                resume("");
               }}
             >
-              Keep page
+              {tr("Keep page")}
             </button>
           </>
         ) : (
@@ -309,14 +317,14 @@ export function Capture({
                   automatic.current = e.target.checked;
                 }}
               />{" "}
-              Auto capture
+              {tr("Auto capture")}
             </label>
             <button
               ref={captureAction}
               disabled={!ready || locked || full}
               onClick={() => void snap()}
             >
-              Capture now
+              {tr("Capture now")}
             </button>
             {files.length > 0 && (
               <>
@@ -327,7 +335,7 @@ export function Capture({
                     say("Position the next page.");
                   }}
                 >
-                  Next page
+                  {tr("Next page")}
                 </button>
                 <button
                   ref={importAction}
@@ -335,14 +343,16 @@ export function Capture({
                   disabled={locked}
                   onClick={() => finish(files)}
                 >
-                  Import {files.length} captured
+                  {tr("Import {count} captured", { count: files.length })}
                 </button>
               </>
             )}
-            {!ready && <button onClick={fallback}>Device camera</button>}
+            {!ready && (
+              <button onClick={fallback}>{tr("Device camera")}</button>
+            )}
           </>
         )}
-        <button onClick={discard}>Cancel</button>
+        <button onClick={discard}>{tr("Cancel")}</button>
       </div>
     </dialog>
   );

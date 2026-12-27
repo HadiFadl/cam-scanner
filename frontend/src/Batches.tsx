@@ -1,3 +1,4 @@
+import { tr } from "../../ui/i18n";
 import { useEffect, useState } from "react";
 import { Layers, Download, Plus, FolderUp } from "lucide-react";
 import {
@@ -66,7 +67,7 @@ const values = (p: Profile): Profile => ({
   text: p.text,
 });
 const choices = (list: Stored[]) =>
-  Object.fromEntries(list.map((p) => [p.id, p.name]));
+  Object.fromEntries(list.map((p) => [p.id, p.builtin ? tr(p.name) : p.name]));
 function ProfileForm({ p, set }: { p: Profile; set: (p: Profile) => void }) {
   const change = (v: Partial<Profile>) => set({ ...p, ...v });
   const config = (v: Partial<Profile["config"]>) =>
@@ -76,7 +77,7 @@ function ProfileForm({ p, set }: { p: Profile; set: (p: Profile) => void }) {
   return (
     <>
       <Choice
-        label="Enhancement"
+        label={tr("Enhancement")}
         choices={{ saved: "Use page settings", ...presets }}
         value={p.controls?.enhancement.preset || "saved"}
         onChange={(preset) =>
@@ -90,19 +91,19 @@ function ProfileForm({ p, set }: { p: Profile; set: (p: Profile) => void }) {
       />
       {p.controls && c.enhancement.preset !== "photo" && (
         <details>
-          <summary>Image adjustments</summary>
+          <summary>{tr("Image adjustments")}</summary>
           <Toggle
-            label="Detect edges"
+            label={tr("Detect edges")}
             value={c.automatic}
             onChange={(automatic) => change({ controls: { ...c, automatic } })}
           />
           <Toggle
-            label="Deskew"
+            label={tr("Deskew")}
             value={c.deskew}
             onChange={(deskew) => change({ controls: { ...c, deskew } })}
           />
           <Toggle
-            label="Trim whitespace"
+            label={tr("Trim whitespace")}
             value={!!c.enhancement.trim_whitespace}
             onChange={(trim_whitespace) =>
               change({
@@ -114,7 +115,7 @@ function ProfileForm({ p, set }: { p: Profile; set: (p: Profile) => void }) {
             }
           />
           <Toggle
-            label="Keep colors"
+            label={tr("Keep colors")}
             value={c.enhancement.preserve_colors ?? true}
             onChange={(preserve_colors) =>
               change({
@@ -160,7 +161,7 @@ function ProfileForm({ p, set }: { p: Profile; set: (p: Profile) => void }) {
         </details>
       )}
       <Choice
-        label="Output format"
+        label={tr("Output format")}
         value={output}
         choices={{
           pdf: "PDF",
@@ -181,16 +182,16 @@ function ProfileForm({ p, set }: { p: Profile; set: (p: Profile) => void }) {
         }}
       />
       <Choice
-        label="Quality"
+        label={tr("Quality")}
         choices={profiles}
         value={p.config.profile}
         onChange={(profile) => config({ profile })}
       />
       {p.config.profile === "compact" && (
-        <small>Check small print after compression.</small>
+        <small>{tr("Check small print after compression.")}</small>
       )}
       <details>
-        <summary>Output settings</summary>
+        <summary>{tr("Output settings")}</summary>
         <Choice
           label="DPI"
           value={String(p.config.dpi || "")}
@@ -199,7 +200,7 @@ function ProfileForm({ p, set }: { p: Profile; set: (p: Profile) => void }) {
         />
         {output === "pdf" && (
           <Choice
-            label="Paper"
+            label={tr("Paper")}
             value={p.config.paper}
             choices={{
               original: "Original",
@@ -212,12 +213,12 @@ function ProfileForm({ p, set }: { p: Profile; set: (p: Profile) => void }) {
         )}
         {["pdf", "jpeg"].includes(output) && (
           <label className="control">
-            JPEG quality
+            {tr("JPEG quality")}
             <input
               type="number"
               min="1"
               max="100"
-              placeholder="From profile"
+              placeholder={tr("From profile")}
               value={p.config.jpeg_quality || ""}
               onChange={(e) =>
                 config({ jpeg_quality: +e.target.value || null })
@@ -228,7 +229,7 @@ function ProfileForm({ p, set }: { p: Profile; set: (p: Profile) => void }) {
       </details>
       {output === "pdf" && (
         <Toggle
-          label="Searchable PDF"
+          label={tr("Searchable PDF")}
           value={!!p.ocr}
           onChange={(v) => change({ ocr: v ? initial : null })}
         />
@@ -349,7 +350,12 @@ export function Batches() {
     const errors = [];
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
-      say("Importing " + (i + 1) + " of " + files.length);
+      say(
+        tr("Importing {number} of {total}", {
+          number: i + 1,
+          total: files.length,
+        }),
+      );
       let key: string | undefined;
       try {
         const doc = await api<Card>("/documents", "POST", {
@@ -391,10 +397,10 @@ export function Batches() {
     edit(false);
   }
   return (
-    <main className="library batch">
+    <main id="main-content" tabIndex={-1} className="library batch">
       <div className="row heading">
         <div>
-          <h1>Batch processing</h1>
+          <h1>{tr("Batch processing")}</h1>
         </div>
         <button
           className="outline"
@@ -407,14 +413,17 @@ export function Batches() {
           }}
         >
           <Plus />
-          New batch
+          {tr("New batch")}
         </button>
       </div>
       <ErrorBox message={error} clear={() => fail("")} />
       <div className="batchGrid">
         <section className="box">
           <div className="row">
-            <h2>Documents · {selected.length}</h2>
+            <h2>
+              {tr("Documents ·") + " "}
+              {selected.length}
+            </h2>
             <div className="row">
               <button
                 disabled={
@@ -431,22 +440,25 @@ export function Batches() {
                   )
                 }
               >
-                Select{" "}
-                {documentIds.length > documentLimit ? "up to 100" : "all"}
+                {tr(
+                  documentIds.length > documentLimit
+                    ? "Select up to 100"
+                    : "Select all",
+                )}
               </button>
               <button
                 disabled={busy || !selected.length}
                 onClick={() => pick([])}
               >
-                Clear
+                {tr("Clear")}
               </button>
             </div>
           </div>
           <label className="fileBatch">
             <FolderUp />
-            {note || "Import files as separate documents"}
+            {note || tr("Import files as separate documents")}
             <input
-              aria-label="Import batch files"
+              aria-label={tr("Import batch files")}
               disabled={busy}
               type="file"
               multiple
@@ -459,9 +471,9 @@ export function Batches() {
             />
           </label>
           <label className="fileBatch">
-            Import a folder of PDFs and images
+            {tr("Import a folder of PDFs and images")}
             <input
-              aria-label="Import folder"
+              aria-label={tr("Import folder")}
               disabled={busy}
               type="file"
               multiple
@@ -512,21 +524,24 @@ export function Batches() {
                       )
                     }
                   />
-                  {d.name} <small>· {d.count} pages</small>
+                  {d.name}{" "}
+                  <small>
+                    · {d.count} {tr("pages")}
+                  </small>
                 </label>
                 {selected.includes(d.id) && (
                   <select
                     disabled={busy}
-                    aria-label={"Profile for " + d.name}
+                    aria-label={tr("Profile for {name}", { name: d.name })}
                     value={overrides[d.id] || ""}
                     onChange={(e) =>
                       override({ ...overrides, [d.id]: e.target.value })
                     }
                   >
-                    <option value="">Batch defaults</option>
+                    <option value="">{tr("Batch defaults")}</option>
                     {list.map((v) => (
                       <option key={v.id} value={v.id}>
-                        {v.name}
+                        {v.builtin ? tr(v.name) : v.name}
                       </option>
                     ))}
                   </select>
@@ -535,30 +550,32 @@ export function Batches() {
             ))}
           </div>
           <small>
-            Outputs follow selection order. Review signed documents, forms and
-            existing text individually. Unsupported conversions stop that item.
+            {tr(
+              "Outputs follow selection order. Review signed documents, forms and existing text individually. Unsupported conversions stop that item.",
+            )}
           </small>
         </section>
         <section className="box">
           <div className="row">
-            <h2>Processing profile</h2>
+            <h2>{tr("Processing profile")}</h2>
             <button disabled={busy || !p} onClick={() => edit(true)}>
-              Manage
+              {tr("Manage")}
             </button>
           </div>
           {p && (
             <>
               <fieldset disabled={busy} className="batchFields">
                 <Choice
-                  label="Profile"
+                  label={tr("Profile")}
                   choices={choices(list)}
+                  literalChoices
                   value={id}
                   onChange={(k) => select(k)}
                 />
                 <ProfileForm p={p} set={set} />
                 {canCombine ? (
                   <Toggle
-                    label="Combine PDFs"
+                    label={tr("Combine PDFs")}
                     value={combine}
                     onChange={join}
                   />
@@ -566,8 +583,9 @@ export function Batches() {
                   !p.text &&
                   p.config.format === "pdf" && (
                     <p>
-                      Choose PDF profiles for every selected document to combine
-                      outputs.
+                      {tr(
+                        "Choose PDF profiles for every selected document to combine outputs.",
+                      )}
                     </p>
                   )
                 )}
@@ -578,17 +596,19 @@ export function Batches() {
                 onClick={() => task(create)}
               >
                 <Layers />
-                Start processing
+                {tr("Start processing")}
               </button>
             </>
           )}
         </section>
       </div>
-      <h2>Batch history</h2>
+      <h2>{tr("Batch history")}</h2>
       {refreshIssue && (
-        <p role="status">Progress temporarily unavailable. Reconnecting…</p>
+        <p role="status">
+          {tr("Progress temporarily unavailable. Reconnecting…")}
+        </p>
       )}
-      {!batches.length && <p>No batches yet.</p>}
+      {!batches.length && <p>{tr("No batches yet.")}</p>}
       {batches.map((b) => {
         const done = b.items.filter((i) => i.state === "completed").length;
         const path = base + "/batches/" + b.id;
@@ -596,17 +616,17 @@ export function Batches() {
           <section className="box history" key={b.id}>
             <div className="row">
               <strong>
-                {b.profile.name} · {stateLabels[b.state] || b.state}
+                {b.profile.name} · {tr(stateLabels[b.state] || b.state)}
               </strong>
               <span role="status">
-                {done} / {b.items.length} complete
+                {done} / {b.items.length} {tr("complete")}
               </span>
               {active(b) ? (
                 <button
                   disabled={busy || b.state === "cancelling"}
                   onClick={() => confirmCancel(b.id)}
                 >
-                  {b.state === "cancelling" ? "Stopping…" : "Cancel"}
+                  {b.state === "cancelling" ? tr("Stopping…") : tr("Cancel")}
                 </button>
               ) : (
                 <>
@@ -617,50 +637,55 @@ export function Batches() {
                         action(b.id, b.state === "draft" ? "/start" : "/retry")
                       }
                     >
-                      {b.state === "draft" ? "Start batch" : "Retry unfinished"}
+                      {b.state === "draft"
+                        ? tr("Start batch")
+                        : tr("Retry unfinished")}
                     </button>
                   )}
                   {!!done && (
                     <a href={path + "/download"} download>
-                      <Download /> {b.combine ? "Combined PDF" : "Download ZIP"}
+                      <Download />{" "}
+                      {b.combine ? tr("Combined PDF") : tr("Download ZIP")}
                     </a>
                   )}
                   <a href={path + "/report"} download>
-                    Download batch report
+                    {tr("Download batch report")}
                   </a>
                   <button
                     disabled={busy}
                     onClick={() => {
-                      if (confirm("Remove this batch from history?"))
+                      if (confirm(tr("Remove this batch from history?")))
                         action(b.id, "");
                     }}
                   >
-                    Remove
+                    {tr("Remove")}
                   </button>
                 </>
               )}
             </div>
             <small>
               {b.items.reduce((s, i) => s + (i.progress || 0), 0)} /{" "}
-              {b.items.reduce((s, i) => s + (i.total || 0), 0)} pages ·{" "}
-              {b.items.filter((i) => i.state === "failed").length} failed ·{" "}
+              {b.items.reduce((s, i) => s + (i.total || 0), 0)} {tr("pages ·")}{" "}
+              {b.items.filter((i) => i.state === "failed").length}{" "}
+              {tr("failed ·")}{" "}
               {
                 b.items.filter((i) => ["queued", "running"].includes(i.state))
                   .length
               }{" "}
-              remaining · {b.elapsed}s
+              {tr("remaining ·") + " "}
+              {b.elapsed}s
             </small>
             <progress
-              aria-label="Documents completed"
+              aria-label={tr("Documents completed")}
               value={done}
               max={b.items.length || 1}
             />
             {b.items.map((i) => (
               <div key={i.doc} className="row">
                 <span>
-                  {i.name} · {i.state} {i.progress}/{i.total}
+                  <bdi>{i.name}</bdi> · {tr(i.state)} {i.progress}/{i.total}
                 </span>
-                {i.error && <strong role="alert">{i.error}</strong>}
+                {i.error && <strong role="alert">{tr(i.error)}</strong>}
                 {i.output && (
                   <>
                     <small>{i.output.warnings.join(" ")}</small>
@@ -675,14 +700,15 @@ export function Batches() {
         );
       })}
       {cancelBatch && (
-        <Modal title="Cancel batch?" close={() => confirmCancel(null)}>
+        <Modal title={tr("Cancel batch?")} close={() => confirmCancel(null)}>
           <p>
-            Completed outputs are kept. You can retry unfinished documents
-            later.
+            {tr(
+              "Completed outputs are kept. You can retry unfinished documents later.",
+            )}
           </p>
           <div className="languageRow">
             <button data-dialog-focus onClick={() => confirmCancel(null)}>
-              Keep processing
+              {tr("Keep processing")}
             </button>
             <button
               className="primary"
@@ -691,23 +717,28 @@ export function Batches() {
                 confirmCancel(null);
               }}
             >
-              Cancel batch
+              {tr("Cancel batch")}
             </button>
           </div>
         </Modal>
       )}
       {editing && p && (
-        <Modal title="Manage profiles" close={() => edit(false)} busy={busy}>
+        <Modal
+          title={tr("Manage profiles")}
+          close={() => edit(false)}
+          busy={busy}
+        >
           <fieldset disabled={busy} className="batchFields">
             <ErrorBox message={error} clear={() => fail("")} />
             <Choice
-              label="Profile"
+              label={tr("Profile")}
               choices={choices(list)}
+              literalChoices
               value={id}
               onChange={(k) => select(k)}
             />
             <label className="control">
-              Profile name
+              {tr("Profile name")}
               <input
                 value={p.name}
                 onChange={(e) => set({ ...p, name: e.target.value })}
@@ -722,17 +753,17 @@ export function Batches() {
                   edit(false);
                 }}
               >
-                {id === defaultId ? "Current default" : "Set default"}
+                {id === defaultId ? tr("Current default") : tr("Set default")}
               </button>
               {!current?.builtin && (
                 <>
                   <button onClick={() => task(() => save(false))}>
-                    Save changes
+                    {tr("Save changes")}
                   </button>
                   <button
                     onClick={() =>
                       task(async () => {
-                        if (confirm("Delete this profile?")) {
+                        if (confirm(tr("Delete this profile?"))) {
                           await api("/profiles/" + id, "DELETE");
                           await loadProfiles("saved");
                           override({});
@@ -741,7 +772,7 @@ export function Batches() {
                       })
                     }
                   >
-                    Delete
+                    {tr("Delete")}
                   </button>
                 </>
               )}
@@ -749,7 +780,7 @@ export function Batches() {
                 className="primary"
                 onClick={() => task(() => save(true))}
               >
-                Save as new
+                {tr("Save as new")}
               </button>
             </div>
           </fieldset>

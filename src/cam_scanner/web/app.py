@@ -103,6 +103,11 @@ def prefs(c) -> Prefs:
     return Prefs.model_validate_json(row[0]) if row else Prefs()
 
 
+def with_interface_locale(c, value: Prefs) -> Prefs:
+    row = c.execute("SELECT value FROM interface_locale WHERE id=1").fetchone()
+    return value.model_copy(update={"locale": row[0]}) if row else value
+
+
 def collect(root: Path, startup: bool = False) -> None:
     with db(root, True) as c:
         if c.execute(f"SELECT 1 FROM jobs WHERE {ACTIVE}").fetchone():
@@ -317,7 +322,11 @@ def create_app(
 
     @router.get("/settings")
     def settings(c: Conn) -> dict:
-        return {"values": prefs(c), "bytes": usage(root), "limit": limit}
+        return {
+            "values": with_interface_locale(c, prefs(c)),
+            "bytes": usage(root),
+            "limit": limit,
+        }
 
     @router.put("/settings")
     def preferences(value: Prefs) -> Prefs:
@@ -328,9 +337,14 @@ def create_app(
                 )
             c.execute(
                 "INSERT OR REPLACE INTO preferences VALUES(1,?)",
-                (value.model_dump_json(),),
+                (value.model_dump_json(exclude={"locale"}),),
             )
-        return value
+            if "locale" in value.model_fields_set:
+                c.execute(
+                    "INSERT OR REPLACE INTO interface_locale VALUES(1,?)",
+                    (value.locale,),
+                )
+            return with_interface_locale(c, value)
 
     @router.post("/cleanup")
     def cleanup() -> dict:

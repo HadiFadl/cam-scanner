@@ -225,8 +225,8 @@ nav,
 .private {
   color: var(--muted);
   font-size: 13px;
-  border-right: 1px solid var(--line);
-  padding-right: 22px;
+  border-inline-end: 1px solid var(--line);
+  padding-inline-end: 22px;
 }
 .private svg {
   color: var(--accent);
@@ -407,12 +407,12 @@ article a {
 }
 .caption strong {
   display: block;
-  padding-right: 54px;
+  padding-inline-end: 54px;
   margin-bottom: 5px;
 }
 article footer {
   position: absolute;
-  right: 6px;
+  inset-inline-end: 6px;
   bottom: 34px;
   gap: 0;
 }
@@ -622,7 +622,7 @@ dialog:has(.export-body) > header,
 }
 .notice svg {
   vertical-align: middle;
-  margin-right: 5px;
+  margin-inline-end: 5px;
 }
 .error {
   color: #9c3232;
@@ -716,7 +716,7 @@ progress {
   gap: 4px;
 }
 .toolbar .primary {
-  margin-left: 10px;
+  margin-inline-start: 10px;
 }
 .tools {
   justify-content: center;
@@ -755,7 +755,7 @@ aside {
 .rail {
   width: 182px;
   padding: 14px;
-  border-right: 1px solid var(--line);
+  border-inline-end: 1px solid var(--line);
 }
 .rail h3 {
   font-size: 14px;
@@ -776,7 +776,7 @@ aside {
 .tile input {
   position: absolute;
   top: 4px;
-  left: 4px;
+  inset-inline-start: 4px;
   width: 16px;
   height: 16px;
 }
@@ -799,7 +799,7 @@ aside {
 }
 .adjust {
   width: 302px;
-  border-left: 1px solid var(--line);
+  border-inline-start: 1px solid var(--line);
   padding: 15px 19px 40px;
   font-size: 13px;
 }
@@ -940,7 +940,7 @@ pre {
   position: absolute;
   top: 0;
   bottom: 0;
-  border-left: 2px solid var(--accent);
+  border-inline-start: 2px solid var(--accent);
 }
 .divider svg {
   position: absolute;
@@ -1360,7 +1360,7 @@ dialog:has(.readGrid) {
 .paper-summary {
   padding: 12px;
   border: 1px solid var(--line);
-  border-left: 3px solid var(--accent);
+  border-inline-start: 3px solid var(--accent);
   border-radius: 8px;
   font-size: 13px;
   line-height: 1.45;
@@ -1387,4 +1387,9 @@ dialog:has(.readGrid) {
 .batch .heading,
 .batch .box .row {
   flex-wrap: wrap;
+}
+
+[dir="rtl"] .editor .toolbar > a svg,
+[dir="rtl"] .zoom button svg[data-navigation] {
+  transform: scaleX(-1);
 }
