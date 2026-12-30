@@ -176,6 +176,64 @@ after that fix. Python passed 238 tests. Web camera acceptance uses a generated
 stream and a denied-permission scenario. It does not verify physical devices.
 See PHASE10.md for acceptance limits and model licensing.
 
+### Windows upload permissions
+
+RC4 diagnostics reported Windows access denied while allocating upload
+staging. RC5 uses a new disposable staging path on Windows and inherits
+permissions from the per-user library. On other platforms the directory
+keeps mode 0700. Diagnostics distinguish the staging directory from its
+per-upload subdirectory. The installed-app regression test denies writes
+to the legacy staging folder before importing PDF, PNG and JPEG files.
+
+### Import worker diagnostics
+
+The desktop now reports the stage and a sanitized error code for unexpected
+import worker failures. Diagnostics includes these codes even when status
+polling succeeds. Tests distinguish truncated JPEG data from images exceeding
+the import pixel limit and verify that an unavailable optional orientation
+check leaves rotation unchanged.
+
+### RC6 camera JPEG import
+
+Normalize EXIF resolution from Pillow's rational type before serializing
+page metadata. A generated fractional-DPI JPEG covers the import path in
+API and frozen Windows tests. Four privately supplied camera JPEGs that
+reproduced the exception now import individually and together.
+
+### RC7 camera crop and warm paper
+
+Auto Scan ignores background quadrilaterals with insufficient document
+evidence when checking for competing page boundaries. A bright silhouette
+can provide a review-only crop when conventional detection finds no convincing
+page. On a rectified sheet, Auto Enhance and Optical Scan can neutralize a
+coherent warm cast while protecting colors outside the estimated cast.
+Private acceptance checks found one automatic crop and three reviewable
+crop suggestions. All four rendered with optical enhancement after crop
+confirmation where required. Perspective correction leaves some distortion
+on curled or clipped pages.
+
+### RC8 optional automatic visible-page crop
+
+Desktop Settings includes Auto Crop visible page edges. When enabled for Auto
+Scan, a strong silhouette without a competing page or weak paper separation
+can be cropped to the visible image. The original stays available. Uncertain
+boundaries still request review. On the four private camera photos this
+produced four automatic crops, and all twelve combinations of photo and
+Auto Enhance, Optical Scan or Book Scan rendered without a tone fallback.
+Book Scan accepts the warm paper correction after crop. Optical Scan can
+lift a dim background even when the illumination is even.
+
+### RC9 optical finish
+
+After supported automatic crops, SmartScan can fit smooth, shallow paper
+borders within the rectified image and remove visible exterior strips during
+the edge warp. Optical Scan maps the local paper level closer to white and
+increases ink contrast. If the stronger mapping fails existing aligned
+detail checks, it tries gentler settings before restoring the input.
+Manual crops retain their requested geometry. The edge warp addresses mild
+distortion inferred from visible edges. Curled text near a binding and
+content outside the capture remain separate limitations.
+
 ### Web photo scan finish
 
 Automatic photo crops now refine shallow bends when the paper edge has a

@@ -12,6 +12,7 @@ from time import monotonic, sleep
 from zipfile import ZipFile
 
 import httpx
+from PIL import Image, TiffImagePlugin
 from pypdf import PdfReader
 
 
@@ -70,6 +71,22 @@ def exercise(c):
             round(1000 * (monotonic() - start)),
             flush=True,
         )
+    exif = Image.Exif()
+    exif[282] = TiffImagePlugin.IFDRational(601, 2)
+    exif[283] = TiffImagePlugin.IFDRational(601, 2)
+    exif[296] = 2
+    jpeg = BytesIO()
+    Image.new("RGB", (800, 600), "white").save(jpeg, "JPEG", exif=exif)
+    result = job(
+        c,
+        c.post(
+            d + "/files", files={"files": ("camera.jpg", jpeg.getvalue(), "image/jpeg")}
+        ),
+    )
+    page = c.get("pages/" + result["output"]["pages"][0]).raise_for_status().json()
+    assert page["info"]["dpi"] == 300.5
+    assert c.delete("pages/" + page["id"]).is_success
+    print("Fractional EXIF DPI JPEG imported", flush=True)
     assert c.get("search", params={"q": "فاتورة ecole 12345"}).json()
     b = (
         "batches/"

@@ -15,7 +15,7 @@ from cam_scanner.detection import detect
 from cam_scanner.models import Options
 from cam_scanner.presets import Enhancement
 from cam_scanner.scanner import scan
-from cam_scanner.web.storage import init
+from cam_scanner.web.storage import STAGING_NAME, init
 
 
 def apply(im, mode, **kw):
@@ -90,7 +90,7 @@ def test_storage_links(tmp_path):
     outside.mkdir()
     root = tmp_path / "doc"
     root.mkdir()
-    (root / ".smartscan-tmp").symlink_to(outside, target_is_directory=True)
+    (root / STAGING_NAME).symlink_to(outside, target_is_directory=True)
     with pytest.raises(RuntimeError, match="Symbolic"):
         init(root)
     assert not list(outside.iterdir())
@@ -130,3 +130,83 @@ def test_model_rejection(tmp_path, monkeypatch):
         subprocess, "run", lambda *a, **kw: SimpleNamespace(stdout=b"x" * 128**2)
     )
     assert segmentation.segment(model, p, rgb) is None
+
+
+def test_rectified_warm_paper_preserves_distinct_ink_color():
+    im = np.full((640, 480, 3), (220, 195, 151), dtype=np.uint8)
+    for y in range(70, 570, 17):
+        for x in range(35, 438, 13):
+            im[y : y + 6, x : x + 7] = (63, 50, 34)
+    im[20:40, 20:40] = (25, 85, 205)
+    out, report = scan(
+        Image.fromarray(im),
+        Options(enhancement=Enhancement(preset="optical")),
+        corners=[(0, 0), (479, 0), (479, 639), (0, 639)],
+    )
+    assert report.enhancement and not report.enhancement.fallback
+    assert "paper-color-correction" in report.enhancement.applied
+    result = np.asarray(out)
+    assert result[10, 10].min() >= 199
+    assert np.ptp(result[10, 10]) < 5
+    assert np.array_equal(result[30, 30], im[30, 30])
+
+
+def test_visible_crop_requires_opt_in_and_an_unambiguous_boundary(monkeypatch):
+    from cam_scanner import scanner
+    from cam_scanner.models import Candidate, Factors, Report
+
+    points = [(10, 10), (145, 20), (150, 220), (0, 210)]
+    candidate = Candidate(
+        corners=points,
+        score=0.92,
+        components=Factors(content=1),
+        risks=["Boundary touches frame"],
+        path="silhouette",
+    )
+    candidates = [candidate]
+    monkeypatch.setattr(scanner, "detect", lambda *_: (candidates, False))
+    rgb = np.full((240, 180, 3), 200, dtype=np.uint8)
+
+    def select(allow):
+        report = Report(
+            settings=Options(allow_clipped_crop=allow),
+            original=(180, 240),
+            output=(180, 240),
+        )
+        return scanner.select(rgb, report, None, False, None), report
+
+    crop, report = select(False)
+    assert crop is None and report.review_required
+    crop, report = select(True)
+    assert np.array_equal(crop, points) and not report.review_required
+
+    candidates.append(candidate.model_copy(update={"score": 0.87}))
+    crop, report = select(True)
+    assert crop is None and report.review_required
+
+
+def test_refine_bowed_paper_edge_preserves_ink():
+    from cam_scanner.paper_edges import refine_paper_edges
+
+    image = np.full((750, 550, 3), 225, np.uint8)
+    x = np.linspace(-1, 1, image.shape[1])
+    for col, depth in enumerate((44 - 28 * x**2).astype(int)):
+        image[:depth, col] = (55, 85, 60)
+    image[115:122, 50:500] = 25
+    refined = refine_paper_edges(image)
+    assert 690 < refined.shape[0] < 725
+    assert refined.shape[1] == image.shape[1]
+    assert refined[:5].min() > 205
+    assert (refined[:, 100:450, 0] < 90).sum() >= 1750
+    assert refine_paper_edges(np.full_like(image, 225)).shape == image.shape
+
+
+def test_warm_paper_estimate_ignores_white_rotation_padding():
+    from cam_scanner.photometry import neutralize_warm_paper
+
+    image = np.full((500, 400, 3), (228, 208, 173), dtype=np.uint8)
+    image[:45] = 255
+    image[-45:] = 255
+    corrected = neutralize_warm_paper(image)
+    assert np.ptp(corrected[250, 200]) < 4
+    assert np.all(corrected[:45] == 255)

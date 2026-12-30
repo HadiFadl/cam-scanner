@@ -70,3 +70,28 @@ A pure white control produced a 4.85% foreground mask. Do not accept a mask
 without validating its shape, content and boundaries. All 200 cases used a
 single page template. Real capture evaluation and license review remain
 necessary before selecting a model. No private images were used with the model.
+
+## Evaluating local camera captures
+
+Save a JSON manifest outside the repository. Each entry names an image relative
+to the manifest and assigns a condition such as clear light or pale background.
+Mark the four corners in top-left, top-right, bottom-right, bottom-left order
+using coordinates from 0 to 1 after EXIF orientation. Use null for controls
+where the app should leave the full image. For example:
+
+```json
+[
+  {
+    "image": "angled-page.jpg",
+    "group": "angled paper",
+    "corners": [[0.15, 0.1], [0.84, 0.12], [0.87, 0.91], [0.13, 0.88]]
+  },
+  {"image": "empty-desk.jpg", "group": "no document", "corners": null}
+]
+```
+
+Run `uv run --locked python -m benchmarks.capture_review /path/to/cases.json`.
+The report aggregates counts, overlap and timing by group. Inspect any
+unexpected crops and compare the original and output at export resolution.
+Keep capture photos and annotations local unless their owner authorizes
+sharing. Reserve separate captures for acceptance after tuning the detector.

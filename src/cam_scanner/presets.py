@@ -102,6 +102,7 @@ def resolve(
         values.update(
             shadow_strength=(0.58 if official else 0.86)
             if metrics["shadow"] > 0.035
+            or (preset == "optical" and metrics["background"] < 230)
             else 0,
             whitening=0 if official or preset == "book" else 0.22,
             white_balance=0,

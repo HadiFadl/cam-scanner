@@ -6,6 +6,7 @@ import json
 import logging
 import multiprocessing
 import os
+import re
 import secrets
 import shutil
 import sqlite3
@@ -16,7 +17,17 @@ from pathlib import Path
 from time import time
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, FastAPI, File, Form, Query, Request, UploadFile
+from fastapi import (
+    APIRouter,
+    Depends,
+    FastAPI,
+    File,
+    Form,
+    Query,
+    Request,
+    Response,
+    UploadFile,
+)
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -32,7 +43,7 @@ from .schemas import (
     Revision,
     Selection,
 )
-from .storage import Problem, db, init, one, pages, touch, uid, usage
+from .storage import Problem, db, init, one, pages, staging_dir, touch, uid, usage
 from .workers import run
 
 LOG = logging.getLogger("smartscan")
@@ -113,8 +124,8 @@ def collect(root: Path, startup: bool = False) -> None:
         if c.execute(f"SELECT 1 FROM jobs WHERE {ACTIVE}").fetchone():
             raise Problem("Wait for active jobs before cleaning up.", 409)
         if startup:
-            shutil.rmtree(root / ".smartscan-tmp", ignore_errors=True)
-            (root / ".smartscan-tmp").mkdir(mode=0o700, exist_ok=True)
+            shutil.rmtree(staging_dir(root), ignore_errors=True)
+            staging_dir(root)
         for row in c.execute("SELECT id FROM documents"):
             doc = root / row[0]
             keep = {p["result"]["key"] for p in pages(c, row[0]) if p["result"]}
@@ -237,7 +248,7 @@ def create_app(
 
     app = FastAPI(
         title="SmartScan",
-        version="1.0.0-rc.4",
+        version="1.0.0-rc.9",
         lifespan=lifespan,
         docs_url=None,
         redoc_url=None,
@@ -431,11 +442,9 @@ def create_app(
             raise Problem("Choose 1–100 files")
         key = uid()
         request.state.stage = "upload-folder"
-        staging = root / ".smartscan-tmp"
-        staging.mkdir(mode=0o700, exist_ok=True)
-        if staging.is_symlink() or staging.is_junction():
-            raise Problem("Unsafe temporary folder. Check your library settings.", 409)
+        staging = staging_dir(root)
         folder = staging / key
+        request.state.stage = "upload-workdir"
         folder.mkdir()
         request.state.stage = "upload-copy"
         items = []
@@ -677,8 +686,15 @@ def create_app(
         return submit(job)
 
     @router.get("/jobs/{key}", response_model=Job)
-    def status(key: str, c: Conn):
-        return one(c, "jobs", key)
+    def status(key: str, c: Conn, response: Response):
+        job = one(c, "jobs", key)
+        if job["state"] == "failed":
+            detail = re.match(
+                r"Import failed \[([a-z-]+:[a-zA-Z0-9_-]{1,64})\]", job["error"] or ""
+            )
+            if detail:
+                response.headers["X-SmartScan-Failure"] = detail[1]
+        return job
 
     @router.post("/jobs/{key}/cancel", response_model=Job)
     def cancel(key: str):

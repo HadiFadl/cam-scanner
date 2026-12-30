@@ -17,7 +17,7 @@ from ..ocr.provider import Config, Tesseract
 from ..pdf.export import export
 from ..pdf.settings import Export
 from .schemas import Controls, Strict
-from .storage import Problem, db, one, pages, uid
+from .storage import STAGING_NAME, Problem, db, one, pages, uid
 from .workers import run
 
 
@@ -352,7 +352,7 @@ def register(router: APIRouter, root: Path, queue, limit: int):
         if not paths or batch["state"] in ("running", "cancelling"):
             raise Problem("Wait for successful outputs.", 409)
         combine = batch["combine"]
-        out = root / ".smartscan-tmp" / uid()
+        out = root / STAGING_NAME / uid()
         try:
             await asyncio.wrap_future(
                 request.app.state.pool.submit(bundle, paths, out, combine)

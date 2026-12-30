@@ -7,10 +7,10 @@ import cv2
 import numpy as np
 
 from . import photometry as ops
-from .detection import Debug
+from .detection import Debug, resize
 from .models import Report, Transform
 from .presets import PAPER_MODES, Assessment, resolve
-from .quality import analyze, bend, chroma, compare, gray, paper_light
+from .quality import analyze, bend, chroma, compare, gray, illumination, paper_light
 from .whitespace import content_mask, propose
 
 
@@ -20,6 +20,16 @@ def enhance(rgb: np.ndarray, r: Report, debug: Debug = None) -> np.ndarray:
         return rgb
 
     start = perf_counter()
+    original = rgb
+    # A confirmed page boundary provides the context needed to estimate paper color.
+    if r.perspective and req.preset in ("auto", "optical", "book"):
+        rgb = ops.neutralize_warm_paper(rgb)
+    neutralized = rgb is not original
+    requested = (
+        req.model_copy(update={"preset": "optical"})
+        if neutralized and req.preset == "auto"
+        else req
+    )
     before, field = analyze(rgb)
     protected = r.classification in ("portrait", "print") or req.preset == "photo"
     unsafe = (
@@ -29,7 +39,7 @@ def enhance(rgb: np.ndarray, r: Report, debug: Debug = None) -> np.ndarray:
         or before["graphics"] > 0.18
         or min(rgb.shape[:2]) < 24
     )
-    cfg = resolve(req, before, protected, unsafe)
+    cfg = resolve(requested, before, protected, unsafe)
     if cfg.relative_trim and cfg.trim_whitespace:
         h, w = rgb.shape[:2]
         cfg = cfg.model_copy(
@@ -42,6 +52,8 @@ def enhance(rgb: np.ndarray, r: Report, debug: Debug = None) -> np.ndarray:
         )
     a = Assessment(effective=cfg, before=before)
     r.enhancement = a
+    if neutralized:
+        a.applied.append("paper-color-correction")
     paper = cfg.preset in PAPER_MODES
     if protected:
         a.route = "natural photo"
@@ -53,11 +65,11 @@ def enhance(rgb: np.ndarray, r: Report, debug: Debug = None) -> np.ndarray:
             a.route = "unchanged"
             a.reasons.append("Uncertain paper or no reliable ink")
             a.fallback.append("Kept enhancement input")
-            a.after = before.copy()
+            a.after = analyze(original)[0] if neutralized else before.copy()
             r.warnings.append("Uncertain paper or blank page. Original tones retained.")
             r.review_required = True
             r.status = "review"
-            return rgb
+            return original
         if cfg.shadow_strength:
             field = paper_light(rgb, field)
             a.reasons.append("Edge-aware lighting correction")
@@ -161,6 +173,15 @@ def enhance(rgb: np.ndarray, r: Report, debug: Debug = None) -> np.ndarray:
         lambda: ops.tone(y, cfg),
     )
     y = step("sharpened", bool(cfg.sharpness), y, lambda: ops.sharpen(y, cfg.sharpness))
+    optical_base = None
+    if r.perspective and cfg.preset == "optical" and not unsafe:
+        optical_base = y
+        y = step(
+            "scan-levels",
+            True,
+            y,
+            lambda: ops.scan_levels(y, illumination(resize(y, 800))),
+        )
     binary = cfg.preset == "black_white"
     if binary:
         r.warnings.append(
@@ -192,9 +213,12 @@ def enhance(rgb: np.ndarray, r: Report, debug: Debug = None) -> np.ndarray:
             if cfg.preset == "official":
                 lock |= mask[rows] != 0
             cv2.copyTo(rgb[rows], lock.astype(np.uint8), result[rows])
-    a.after = analyze(result)[0] if result is not rgb else before.copy()
-    if cfg.quality_validation and (paper or result is not rgb):
-        a.preservation, risks = compare(rgb, result, binary, not mono, local_ink=paper)
+
+    def assess(candidate: np.ndarray) -> list[str]:
+        a.after = analyze(candidate)[0] if candidate is not rgb else before.copy()
+        a.preservation, risks = compare(
+            rgb, candidate, binary, not mono, local_ink=paper
+        )
         if paper and (
             a.preservation["foreground"] < 0.985 or a.preservation["edges"] < 0.96
         ):
@@ -203,14 +227,31 @@ def enhance(rgb: np.ndarray, r: Report, debug: Debug = None) -> np.ndarray:
             risks.append("Noise amplified")
         if not protected and not binary and a.after["shadow"] > before["shadow"] + 0.12:
             risks.append("Illumination variation increased")
+        return risks
+
+    if cfg.quality_validation and (paper or result is not rgb):
+        risks = assess(result)
+        if risks and optical_base is not None:
+            gentler = ops.recolor(rgb, base, optical_base, True)
+            for strength in (0.5, 0.25, 0):
+                candidate = cv2.addWeighted(result, strength, gentler, 1 - strength, 0)
+                risks = assess(candidate)
+                if not risks:
+                    result = candidate
+                    a.applied.remove("scan-levels")
+                    if strength:
+                        a.applied.append("reduced-scan-levels")
+                    a.reasons.append("Reduced whitening to protect fine text")
+                    break
         if risks:
             r.warnings.extend(risks)
             a.fallback.append("Restored enhancement input and skipped trim")
             r.review_required = True
             r.status = "review"
-            result = rgb
-            a.after = before.copy()
+            result = original
+            a.after = analyze(original)[0] if neutralized else before.copy()
     else:
+        a.after = analyze(result)[0] if result is not rgb else before.copy()
         a.skipped.append("validation")
     a.timings_ms["validation"] = (perf_counter() - tick) * 1000
     a.lighting["shadow_after"] = a.after["shadow"]
@@ -240,6 +281,8 @@ def enhance(rgb: np.ndarray, r: Report, debug: Debug = None) -> np.ndarray:
         inverse=np.linalg.inv(matrix).tolist(),
         size=result.shape[1::-1],
     )
+    if r.paper_edges_refined:
+        r.cumulative = None  # The edge warp has no single projective matrix.
     a.timings_ms["trim"] = (perf_counter() - tick) * 1000
     if debug:
         debug("final", result)

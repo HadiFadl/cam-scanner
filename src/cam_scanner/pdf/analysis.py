@@ -196,7 +196,12 @@ def load(
             dimensions(*im.size, limits.max_pixels, limits)
             if getattr(im, "n_frames", 1) != 1:
                 raise ValueError("Animated input unsupported")
-            dpi = im.info.get("dpi", (0, 0))[0]
+            # Pillow can return IFDRational for EXIF resolution. Convert it
+            # before the inventory is persisted or returned as JSON.
+            try:
+                dpi = float(im.info.get("dpi", (0, 0))[0])
+            except (IndexError, TypeError, ValueError, OverflowError):
+                dpi = 0.0
             info.update(
                 type=im.format,
                 count=1,

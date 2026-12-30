@@ -4,6 +4,7 @@ const {
   expect,
 } = require("../frontend/node_modules/@playwright/test");
 const path = require("node:path");
+const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
 const os = require("node:os");
 
@@ -28,6 +29,16 @@ async function verify() {
           res.url().split("/").pop().split("?")[0],
         );
     });
+    await win.getByRole("heading", { name: "Document library" }).waitFor();
+    const home = await app.evaluate(({ app }) => app.getPath("userData"));
+    const library = path.join(home, "library");
+    const legacy = path.join(library, ".smartscan-tmp");
+    if (process.platform === "win32") {
+      fs.mkdirSync(legacy);
+      const account = execFileSync("whoami.exe", { encoding: "utf8" }).trim();
+      execFileSync("icacls.exe", [legacy, "/deny", account + ":(WD,AD)"]);
+      expect(() => fs.mkdirSync(path.join(legacy, "probe"))).toThrow();
+    }
     for (const [sample, extension] of [
       ["docs/samples/searchable/eng.pdf", "pdf"],
       ["desktop/fixtures/eng.png", "png"],
@@ -57,8 +68,9 @@ async function verify() {
       } else fs.copyFileSync(sample, file);
       await win.getByRole("heading", { name: "Document library" }).waitFor();
       if (extension === "png" && process.env.GITHUB_ACTIONS === "true") {
-        const home = await app.evaluate(({ app }) => app.getPath("userData"));
-        fs.rmdirSync(path.join(home, "library", ".smartscan-tmp"));
+        const staging =
+          process.platform === "win32" ? ".smartscan-work" : ".smartscan-tmp";
+        fs.rmdirSync(path.join(library, staging));
       }
       await win.locator('input[aria-label="Choose files"]').setInputFiles(file);
       await win

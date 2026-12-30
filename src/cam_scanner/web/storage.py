@@ -1,10 +1,24 @@
 import json
+import os
 import sqlite3
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 from time import time
 from uuid import uuid4
+
+# Use a new name on Windows so upgrades bypass an inaccessible RC4 folder.
+STAGING_NAME = ".smartscan-work" if os.name == "nt" else ".smartscan-tmp"
+
+
+def staging_dir(root: Path) -> Path:
+    path = root / STAGING_NAME
+    if path.is_symlink() or path.is_junction():
+        raise Problem("Unsafe temporary folder. Check your library settings.", 409)
+    # CPython supplies a special DACL for 0700 on Windows. Inherit the
+    # user's existing library permissions instead.
+    path.mkdir(mode=0o777 if os.name == "nt" else 0o700, exist_ok=True)
+    return path
 
 
 def uid() -> str:
@@ -32,7 +46,7 @@ def init(root: Path) -> None:
     # Never follow a pre-existing link into a different library during cleanup.
     if root.is_symlink() or any(p.is_symlink() for p in root.rglob("*")):
         raise RuntimeError("Symbolic links are not supported in the document library")
-    (root / ".smartscan-tmp").mkdir(mode=0o700, exist_ok=True)
+    staging_dir(root)
     with db(root) as c:
         version = c.execute("PRAGMA user_version").fetchone()[0]
         if version not in (0, 1, 2):

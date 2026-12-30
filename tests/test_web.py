@@ -5,12 +5,12 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from PIL import Image
+from PIL import Image, TiffImagePlugin
 from pypdf import PdfReader
 
 from benchmarks.pdf_samples import document
 from cam_scanner.web.app import create_app, queue
-from cam_scanner.web.storage import db
+from cam_scanner.web.storage import STAGING_NAME, db
 
 PHOTO = Path("docs/samples/input.png").read_bytes()
 
@@ -102,7 +102,7 @@ def test_validation(api, tmp_path):
         c.post(d + "/files", headers={"content-length": str(110 * 1024**2)}).status_code
         == 413
     )
-    assert not list((tmp_path / ".smartscan-tmp").iterdir())
+    assert not list((tmp_path / STAGING_NAME).iterdir())
 
 
 def test_revisions(api, tmp_path):
@@ -159,9 +159,9 @@ def test_restart_and_cancel(tmp_path):
         row = c.get(p).json()
         with db(tmp_path, True) as con:
             job = queue(con, d[10:], "process", {"pages": [row]})
-        (tmp_path / ".smartscan-tmp" / "unfinished").touch()
+        (tmp_path / STAGING_NAME / "unfinished").touch()
     with client(tmp_path) as c:
-        assert not (tmp_path / ".smartscan-tmp" / "unfinished").exists()
+        assert not (tmp_path / STAGING_NAME / "unfinished").exists()
         assert c.get(p).json()["source"] == row["source"]
         key = "jobs/" + job["id"]
         assert c.get(key).json()["state"] == "interrupted"
@@ -483,7 +483,7 @@ def test_multilingual_search_after_restart(tmp_path):
 def test_recreate_upload_folder(api, tmp_path):
     doc = new(api)
     for body in (PHOTO, Path("docs/samples/searchable/eng.pdf").read_bytes()):
-        (tmp_path / ".smartscan-tmp").rmdir()
+        (tmp_path / STAGING_NAME).rmdir()
         assert upload(api, doc, body)
 
 
@@ -492,14 +492,14 @@ def test_upload_folder_denied(api, tmp_path, monkeypatch, caplog):
     mkdir = Path.mkdir
 
     def deny(self, *args, **kwargs):
-        if self.parent == tmp_path / ".smartscan-tmp":
+        if self.parent == tmp_path / STAGING_NAME:
             raise PermissionError(13, "SECRET")
         return mkdir(self, *args, **kwargs)
 
     monkeypatch.setattr(Path, "mkdir", deny)
     response = api.post(doc + "/files", files={"files": ("SECRET.png", PHOTO)})
     assert response.status_code == 503
-    assert "upload-folder:OS-13" in response.text
+    assert "upload-workdir:OS-13" in response.text
     assert "Access denied" in response.text
     assert "SECRET" not in response.text + caplog.text
 
@@ -526,3 +526,61 @@ def test_orientation_threshold(monkeypatch, confidence, expected):
         lambda *_: {"Rotate": "270", "Orientation confidence": confidence},
     )
     assert reading_turn(Path("test.png")) == expected
+
+
+@pytest.mark.parametrize(
+    "size,truncate,stage,code",
+    [
+        ((640, 480), True, "import-decode", "IMAGE-DECODE"),
+        ((6000, 5000), False, "import-inspect", "PIXEL-LIMIT"),
+    ],
+)
+def test_image_import_failure_diagnostics(api, size, truncate, stage, code):
+    image = BytesIO()
+    Image.new("RGB", size, "white").save(image, "JPEG")
+    data = image.getvalue()
+    if truncate:
+        data = data[: len(data) // 2]
+    doc = new(api)
+    response = api.post(doc + "/files", files={"files": ("private.jpg", data)})
+    job = wait(api, response, expected=("failed",))
+    assert (
+        api.get("jobs/" + job["id"]).headers["X-SmartScan-Failure"] == f"{stage}:{code}"
+    )
+    assert f"[{stage}:{code}]" in job["error"]
+    assert "private.jpg" not in job["error"]
+    assert api.get(doc).json()["pages"] == []
+
+
+def test_optional_orientation_can_fail_without_rejecting_import(tmp_path, monkeypatch):
+    from cam_scanner.web.workers import Tesseract, reading_turn
+
+    def unavailable(*_):
+        raise PermissionError("Private local path")
+
+    monkeypatch.setattr(Tesseract, "orientation", unavailable)
+    assert reading_turn(tmp_path / "original.png") == 0
+
+
+def test_phone_size_exif_jpeg_import(api):
+    data = BytesIO()
+    exif = Image.Exif()
+    exif[274] = 6
+    Image.new("RGB", (4000, 3000), (240, 235, 220)).save(data, "JPEG", exif=exif)
+    page = api.get(upload(api, new(api), data.getvalue())).json()
+    assert page["info"]["pixels"] == [4000, 3000]
+    width, height = page["info"]["size"]
+    assert height > width
+
+
+def test_import_jpeg_with_fractional_exif_resolution(api):
+    exif = Image.Exif()
+    exif[274] = 0
+    exif[282] = TiffImagePlugin.IFDRational(601, 2)
+    exif[283] = TiffImagePlugin.IFDRational(601, 2)
+    exif[296] = 2  # Pixels per inch.
+    data = BytesIO()
+    Image.new("RGB", (640, 480), "white").save(data, "JPEG", exif=exif)
+    page = upload(api, new(api), data.getvalue())
+    assert api.get(page).json()["info"]["dpi"] == 300.5
+    assert api.get(page + "/original").content.startswith(b"\x89PNG")
