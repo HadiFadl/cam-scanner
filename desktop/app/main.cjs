@@ -484,9 +484,8 @@ async function start() {
     await win.loadURL(origin + "/");
     while (!closing && !contents.isDestroyed()) {
       const state = await contents.executeJavaScript(`(() => {
-        const root = document.querySelector("#root .app");
-        if (!root || !root.getBoundingClientRect().height) return false;
-        return !!root.innerText.trim() && root.innerText.trim() !== "Opening library…";
+        const heading = document.querySelector("main.library h1");
+        return Boolean(heading?.innerText.trim() && heading.getClientRects().length);
       })()`);
       if (state) return;
       await delay(200);
