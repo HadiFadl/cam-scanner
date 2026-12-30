@@ -174,7 +174,7 @@ def detect(
                 continue
             candidates.append(evaluate(p, gray, support, scale, name, cfg))
     # A bright sheet against pale backing may have no usable Canny contour.
-    # Never use this weaker path to authorize a crop.
+    # The scanner checks the pale-paper proposal against all four sides.
     if not candidates and min(w, h) >= 128:
         proposals = []
         border = np.concatenate((gray[0], gray[-1], gray[:, 0], gray[:, -1]))

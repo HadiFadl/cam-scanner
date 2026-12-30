@@ -13,6 +13,34 @@ from .orientation import orientation, skew
 from .paper_edges import refine_paper_edges
 
 
+def supported_pale_boundary(rgb: np.ndarray, corners: Points) -> bool:
+    """Look for a sustained light-paper transition on all four sides."""
+    image = resize(rgb, 960)
+    gray = cv2.cvtColor(image, cv2.COLOR_RGB2GRAY)
+    points = np.asarray(corners) * mapping(rgb.shape[1::-1], image.shape[1::-1])
+    center = points.mean(axis=0)
+
+    def sample(coordinates: np.ndarray) -> np.ndarray:
+        x, y = np.rint(coordinates).astype(int).T
+        if (
+            (x < 0).any()
+            or (y < 0).any()
+            or (x >= gray.shape[1]).any()
+            or (y >= gray.shape[0]).any()
+        ):
+            return np.zeros(len(coordinates))
+        return gray[y, x].astype(float)
+
+    for start, end in zip(points, np.roll(points, -1, axis=0), strict=True):
+        edge = start + np.linspace(0.08, 0.92, 48)[:, None] * (end - start)
+        step = (center - edge) * 0.045
+        inner = sample(edge + step)
+        outer = sample(edge - step)
+        if np.mean((inner >= 195) & (outer > 0) & (inner - outer >= 8)) < 0.85:
+            return False
+    return True
+
+
 def select(
     rgb: np.ndarray, r: Report, corners: Points | None, normalized: bool, debug: Debug
 ) -> np.ndarray | None:
@@ -80,7 +108,23 @@ def select(
             "Cropped to the visible page. Check edges and use Crop to adjust."
         )
         return order(best.corners, r.original)
-    r.warnings.extend(best.risks)
+    pale_confirmed = (
+        cfg.enhancement is not None
+        and cfg.enhancement.preset in ("auto", "optical")
+        and best.path == "paper"
+        and best.components.content >= 0.8
+        and best.score >= cfg.accept
+        and not competing
+        and set(best.risks)
+        <= {
+            "Weak separation from surroundings",
+            "Possible interior frame or content outside boundary",
+            "Uncertain page. Check the suggested corners in Crop.",
+        }
+        and supported_pale_boundary(rgb, best.corners)
+    )
+    if not pale_confirmed:
+        r.warnings.extend(best.risks)
     if best.score < cfg.accept:
         r.warnings.append("Score below automatic threshold")
     if competing:

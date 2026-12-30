@@ -13,3 +13,21 @@ A learned page mask could improve textured scenes, but median ordinary IoU alrea
 DocUNet-style grids and DewarpNet-style mappings need real paired pages, licensed checkpoints and checks for folds, Jacobian sign, clipping and coordinate alignment. Book Scan therefore measures line curvature and adjusts illumination only. No generative restoration, page splitting or inferred handwriting is used.
 
 Tesseract met the individual clean-language targets. ArabicOcr delegates to EasyOCR and can fetch models and print sensitive text. Neither it nor PaddleOCR ran in this comparison. No new model downloads were authorized or performed. The multilingual and column issues remain open. See [license review](MODEL_LICENSES.md).
+
+## Experimental desktop crop review
+
+On an image whose traditional scan returns candidate outlines, open Crop and
+choose **Compare outlines with local model**. SmartScan sends a bounded montage
+of the original preview with labeled outlines to Ollama on the same machine.
+The model can choose an existing outline or abstain. Inspect all four edges,
+keep the previous outline or adjust the handles. Only **Apply crop** saves it.
+
+An operator can enable the experiment by running Ollama on
+`127.0.0.1:11434` with cloud features disabled (`OLLAMA_NO_CLOUD=1`) and
+launching the packaged SmartScan desktop app with `SMARTSCAN_OLLAMA_DIGEST`
+set to the exact 64-character digest of an already installed vision model
+reported by Ollama's `GET /api/tags`. Use a trusted local runtime and verify
+the installation with internet access blocked. The experiment requires the
+authenticated desktop service. It does not install models or access the
+browser library. Cancelling discards the suggestion in SmartScan. The
+local runtime may finish an in-flight comparison before becoming available again.

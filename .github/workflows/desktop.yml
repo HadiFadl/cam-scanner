@@ -1,43 +1,72 @@
-name: Publish verified RC10 installer
-on: workflow_dispatch
+name: Full Offline candidate
+on:
+  push:
+    branches: [phase-8-desktop, fix/windows-blank-window, fix/windows-pdf-import]
+    paths: ['desktop/**', 'frontend/**', 'ui/**', 'src/**', 'uv.lock', 'pyproject.toml', '.github/workflows/desktop.yml']
+  workflow_dispatch:
 permissions:
-  actions: read
-  contents: write
+  contents: read
 jobs:
-  publish:
-    runs-on: ubuntu-latest
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-      RELEASE_COMMIT: c92b142e01d9591a27cd1e57b3a91c17d1479bd4
-      INSTALLER: SmartScan-1.0.0-rc.10-Windows-x64-Full-Offline-Setup.exe
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 35
     steps:
-      - name: Verify build provenance and checks
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: 0.13.9
+      - run: uv sync --locked --python 3.12.14
+      - run: uv run --locked ruff check
+      - run: node --test desktop/backup.test.cjs
+      - run: npm ci
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+      - name: NSIS and 7-Zip
+        shell: pwsh
         run: |
-          for run in 52755793662 52755795332; do
-            gh run watch "$run" --exit-status
-            test "$(gh run view "$run" --json headSha,conclusion --jq '.headSha + " " + .conclusion')" = "$RELEASE_COMMIT success"
-          done
-      - uses: actions/download-artifact@v4
+          choco install nsis --version=3.11 -y --no-progress --allow-downgrade
+          if ($LASTEXITCODE) {throw "NSIS installation failed"}
+          "${env:ProgramFiles(x86)}\NSIS" >> $env:GITHUB_PATH
+          7z i
+      - name: Freeze clean runtime and assemble full package
+        id: package
+        env:
+          UV_PROJECT_ENVIRONMENT: build/venv
+        run: |
+          uv sync --locked --python 3.12.14 --no-dev --group packaging
+          if ($LASTEXITCODE) {throw "Dependency sync failed"}
+          build/venv/Scripts/python.exe desktop/freeze.py
+          if ($LASTEXITCODE) {throw "Freeze failed"}
+          build/venv/Scripts/python.exe desktop/stage.py --fetch
+          if ($LASTEXITCODE) {throw "Staging failed"}
+          build/venv/Scripts/python.exe desktop/archive.py
+          if ($LASTEXITCODE) {throw "Archive failed"}
+          Get-ChildItem dist/SmartScan* | ForEach-Object {
+            Write-Host "::notice::$($_.Name) $($_.Length) bytes SHA256 $((Get-FileHash $_.FullName).Hash)"
+          }
+      - run: |
+          try { ./desktop/test-windows.ps1 }
+          catch { Write-Host "::error::$($_.Exception.Message)"; throw }
+      - uses: actions/upload-artifact@v4
+        if: "!cancelled() && steps.package.outcome == 'success'"
+        with:
+          name: unsigned-unverified-offline-test-candidate
+          path: |
+            dist/
+            build/windows.png
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
         with:
           name: SmartScan-Windows-Setup-only
-          run-id: 52755793662
-          github-token: ${{ github.token }}
-      - name: Verify and publish
-        run: |
-          awk -v name="$INSTALLER" '$2 == name || $2 == name "\r" {print $1 "  " name}' SHA256SUMS.txt > installer-sha.txt
-          sha256sum -c installer-sha.txt
-          mv installer-sha.txt SHA256SUMS.txt
-          cat > release-notes.md <<'NOTES'
-          Windows x64 full offline release candidate. RC10 combines the unified SmartScan UX changes through Phase 6 with the desktop crop, scan, and import fixes from RC9.
-
-          - Updated library navigation, editing controls, OCR review, and export options.
-          - Clearer batch profile selection, cancellation and retry, with backup and diagnostics guidance.
-          - English, French and Arabic interface settings, right-to-left layouts, keyboard improvements, and a bundled synthetic scan guide.
-
-          The installer is unsigned and includes the local OCR resources. Compare it with the attached SHA256SUMS.txt before testing. Clean disconnected Windows testing and hardware screen-reader testing remain separate release checks.
-
-          [Windows installer and installed-app checks](https://github.com/HadiFadl/cam-scanner/actions/runs/52755793662)
-          NOTES
-          gh release create v1.0.0-rc.10 "$INSTALLER" SHA256SUMS.txt --target "$RELEASE_COMMIT" --title 'SmartScan 1.0.0 RC10 · Windows x64' --draft --prerelease --notes-file release-notes.md
-          gh release edit v1.0.0-rc.10 --draft=false --prerelease
+          path: |
+            dist/*Setup.exe
+            dist/SHA256SUMS.txt
+          compression-level: 0
+          retention-days: 30
+          if-no-files-found: error

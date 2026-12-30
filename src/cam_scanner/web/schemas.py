@@ -104,6 +104,7 @@ class Page(BaseModel):
 
 
 class Project(BaseModel):
+    local_crop_review: bool = False
     id: str
     name: str
     modified: float

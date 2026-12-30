@@ -14,6 +14,7 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 from contextlib import asynccontextmanager
 from pathlib import Path
+from threading import Lock
 from time import time
 from typing import Annotated, Literal
 
@@ -44,6 +45,7 @@ from .schemas import (
     Selection,
 )
 from .storage import Problem, db, init, one, pages, staging_dir, touch, uid, usage
+from .vision_review import recommend
 from .workers import run
 
 LOG = logging.getLogger("smartscan")
@@ -248,12 +250,14 @@ def create_app(
 
     app = FastAPI(
         title="SmartScan",
-        version="1.0.0-rc.9",
+        version="1.0.0-rc.11",
         lifespan=lifespan,
         docs_url=None,
         redoc_url=None,
     )
     router = APIRouter(prefix=PREFIX)
+    vision_lock = Lock()
+    vision_digest = os.getenv("SMARTSCAN_OLLAMA_DIGEST", "") if session else ""
 
     @app.middleware("http")
     async def local(request: Request, call_next):
@@ -402,7 +406,11 @@ def create_app(
     @router.get("/documents/{doc}")
     def project(doc: str, c: Conn) -> Project:
         c.execute("BEGIN")
-        return Project(**one(c, "documents", doc), pages=pages(c, doc))
+        return Project(
+            **one(c, "documents", doc),
+            pages=pages(c, doc),
+            local_crop_review=bool(vision_digest),
+        )
 
     @router.patch("/documents/{doc}")
     def rename(doc: str, body: Name) -> dict:
@@ -590,6 +598,44 @@ def create_app(
                 p = one(c, "pages", pid)
             job = queue(c, p["doc"], action, {"pages": [p]})
         return submit(job)
+
+    @router.post("/pages/{pid}/crop-suggestion")
+    def crop_suggestion(pid: str, revision: Annotated[int, Query(ge=0)]):
+        if not vision_digest:
+            raise Problem("Local model review is not configured.", 503)
+        if not vision_lock.acquire(blocking=False):
+            raise Problem("A crop review is already running.", 429)
+        try:
+            with db(root) as c:
+                p = one(c, "pages", pid)
+                if p["revision"] != revision or p["info"].get("kind") != "image":
+                    raise Problem(
+                        "This image changed or is unavailable for model review.", 409
+                    )
+                candidates = ((p["result"] or {}).get("boundaries") or [])[:4]
+                if not candidates:
+                    raise Problem("There are no detected outlines to compare.", 422)
+                source = one(c, "sources", p["source"])
+            path = (
+                root
+                / p["doc"]
+                / source["batch"]
+                / f"{source['id']}-{p['idx']}-original.png"
+            )
+            if path.is_symlink() or not path.is_file():
+                raise Problem("Original preview unavailable.", 404)
+            candidate = recommend(path, candidates, vision_digest)
+            with db(root) as c:
+                latest = one(c, "pages", pid)
+                if latest["revision"] != revision or latest["result"] != p["result"]:
+                    raise Problem("The page changed. Request a new suggestion.", 409)
+            return {
+                "points": candidates[candidate]["points"]
+                if candidate is not None
+                else None
+            }
+        finally:
+            vision_lock.release()
 
     @router.get("/pages/{pid}/{kind}")
     def asset(

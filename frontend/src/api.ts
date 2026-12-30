@@ -78,6 +78,7 @@ export type Page = {
   };
 };
 export type Project = {
+  local_crop_review?: boolean;
   id: string;
   name: string;
   revision: number;
@@ -134,12 +135,15 @@ export async function api<T>(
   path: string,
   method = "GET",
   body?: unknown,
+  signal?: AbortSignal,
 ): Promise<T> {
   const res = await fetch(base + path, {
     method,
     headers: { "X-SmartScan": "1", "Content-Type": "application/json" },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(20000),
+    signal: signal
+      ? AbortSignal.any([signal, AbortSignal.timeout(20000)])
+      : AbortSignal.timeout(20000),
   });
   const data = await res.json();
   if (!res.ok)

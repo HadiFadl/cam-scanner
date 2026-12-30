@@ -4,7 +4,9 @@ import cv2
 import numpy as np
 
 
-def _edge(side: np.ndarray, level: float) -> np.ndarray | None:
+def _edge(
+    side: np.ndarray, level: float, *, near_white: bool = False
+) -> np.ndarray | None:
     depth, length = side.shape
     region = side[: round(depth * 0.12)]
     bright = (region >= level).astype(np.uint8)
@@ -13,7 +15,7 @@ def _edge(side: np.ndarray, level: float) -> np.ndarray | None:
     columns = np.arange(length)
     usable = (
         stable.any(axis=0)
-        & (first >= 3)
+        & (first >= (2 if near_white else 3))
         & (first < len(region) - 7)
         & (columns > length * 0.04)
         & (columns < length * 0.96)
@@ -21,7 +23,7 @@ def _edge(side: np.ndarray, level: float) -> np.ndarray | None:
     # Require a clear change from the exterior to a sustained bright interior.
     gap = side[np.minimum(first + 5, depth - 1), columns].astype(float)
     gap -= side[np.maximum(first - 3, 0), columns]
-    usable &= gap >= 20
+    usable &= gap >= (10 if near_white else 20)
     if usable.mean() < 0.50:
         return None
     axis = np.linspace(-1, 1, length)
@@ -32,7 +34,7 @@ def _edge(side: np.ndarray, level: float) -> np.ndarray | None:
     if (
         np.percentile(residual, 90) > max(3, depth * 0.008)
         or fit.min() < -depth * 0.02
-        or fit.max() > depth * 0.10
+        or fit.max() > depth * (0.04 if near_white else 0.10)
     ):
         return None
     # Step slightly into the paper to exclude the transition pixels.
@@ -49,12 +51,16 @@ def refine_paper_edges(rgb: np.ndarray) -> np.ndarray:
     )
     sh, sw = sample.shape[:2]
     gray = cv2.GaussianBlur(cv2.cvtColor(sample, cv2.COLOR_RGB2GRAY), (7, 7), 0)
-    level = float(np.percentile(gray[sh // 5 : -sh // 5, sw // 5 : -sw // 5], 75)) - 26
-    if level < 140:
+    level = float(np.percentile(gray[sh // 5 : -sh // 5, sw // 5 : -sw // 5], 75))
+    if level < 166:
         return rgb
-    top, bottom, left, right = (
-        _edge(side, level) for side in (gray, gray[::-1], gray.T, gray.T[::-1])
-    )
+    profiles = []
+    for side in (gray, gray[::-1], gray.T, gray.T[::-1]):
+        profile = _edge(side, level - 26)
+        if profile is None and level >= 225:
+            profile = _edge(side, level - 8, near_white=True)
+        profiles.append(profile)
+    top, bottom, left, right = profiles
     if all(profile is None for profile in (top, bottom, left, right)):
         return rgb
 

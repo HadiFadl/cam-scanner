@@ -651,20 +651,84 @@ page('${kind}',2).save(d/'${kind}.png')`);
     await download(p);
   });
 }
-test("Review a pale boundary", async ({ page: p }) => {
+test("Apply a supported pale crop automatically and let users remove it", async ({
+  page: p,
+}) => {
   py(
     "from benchmarks.scenes import scene;scene(3,background=230)[0].save(d/'pale.png')",
   );
   await open(p, dir + "/pale.png");
   await button(p, "Auto Scan").click();
   await ready(p);
-  expect((await project(p)).pages[0].result.suggestion).toHaveLength(4);
+  expect((await project(p)).pages[0].result.normalized).toHaveLength(4);
+  await expect(button(p, "Apply crop")).toHaveCount(0);
+  await button(p, "Remove automatic crop").click();
+  await expect(button(p, "Crop")).toBeFocused();
+  await ready(p);
+  expect((await project(p)).pages[0].settings.automatic).toBe(false);
+  await button(p, "Undo").click();
+  await ready(p);
+  expect((await project(p)).pages[0].result.normalized).toHaveLength(4);
   await button(p, "Crop").click();
   await shot(p, "vision-boundary");
   await button(p, "Apply crop").click();
   await ready(p);
   expect((await project(p)).pages[0].settings.corners).toHaveLength(4);
-  await download(p);
+});
+
+test("Local model suggestions require an explicit crop apply", async ({
+  page: p,
+}) => {
+  py(
+    "from benchmarks.scenes import scene;scene(3,background=230)[0].save(d/'review-model.png')",
+  );
+  await p.route(/\/api\/v1\/documents\/[^/?]+$/, async (route) => {
+    if (route.request().method() !== "GET") return route.continue();
+    const response = await route.fetch();
+    const project = await response.json();
+    for (const page of project.pages) {
+      if (page.result?.normalized)
+        page.result.boundaries = [
+          { points: page.result.normalized, score: 0.9 },
+        ];
+    }
+    await route.fulfill({
+      response,
+      json: { ...project, local_crop_review: true },
+    });
+  });
+  let calls = 0;
+  const proposal = [
+    [0.1, 0.1],
+    [0.9, 0.1],
+    [0.9, 0.9],
+    [0.1, 0.9],
+  ];
+  await p.route("**/crop-suggestion?*", async (route) => {
+    calls++;
+    await route.fulfill({ json: { points: proposal } });
+  });
+  await open(p, dir + "/review-model.png");
+  await button(p, "Auto Scan").click();
+  await ready(p);
+  await button(p, "Crop").click();
+  expect(calls).toBe(0);
+  const initial = (await project(p)).pages[0].settings.corners;
+  await button(p, "Compare outlines with local model").click();
+  await expect(
+    p.getByText("Check all four edges before applying this suggestion."),
+  ).toBeVisible();
+  expect(calls).toBe(1);
+  expect((await project(p)).pages[0].settings.corners).toEqual(initial);
+  await button(p, "Keep previous outline").click();
+  await expect(button(p, "Keep previous outline")).toHaveCount(0);
+  await button(p, "Compare outlines with local model").click();
+  await expect(
+    p.getByText("Check all four edges before applying this suggestion."),
+  ).toBeVisible();
+  await button(p, "Apply crop").click();
+  await ready(p);
+  expect((await project(p)).pages[0].settings.corners).toEqual(proposal);
 });
 
 test("Crop a page on a complex background", async ({ page: p }) => {

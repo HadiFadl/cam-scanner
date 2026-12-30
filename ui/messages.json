@@ -1963,6 +1963,10 @@
     "fr": "Réinitialiser {name}",
     "ar": "إعادة ضبط {name}"
   },
+  "Remove automatic crop": {
+    "fr": "Retirer le recadrage automatique",
+    "ar": "إزالة الاقتصاص التلقائي"
+  },
   "Reset crop": {
     "fr": "Réinitialiser le recadrage",
     "ar": "إعادة ضبط القص"
@@ -2610,5 +2614,37 @@
   "No reliable page boundary detected. Optical enhancement applied without cropping; use Detect & crop for manual adjustment.": {
     "fr": "Aucun contour fiable détecté. L’amélioration optique a été appliquée sans recadrage. Utilisez Détecter et recadrer pour régler les coins manuellement.",
     "ar": "لم تُكتشف حدود موثوقة للصفحة. طُبّق التحسين البصري دون قص. استخدم اكتشاف وقص لضبط الأركان يدويًا."
+  },
+  "Comparing candidate outlines on this device…": {
+    "fr": "Comparaison des contours sur cet appareil…",
+    "ar": "جارٍ مقارنة الحدود على هذا الجهاز…"
+  },
+  "Check all four edges before applying this suggestion.": {
+    "fr": "Vérifiez les quatre bords avant d’appliquer cette suggestion.",
+    "ar": "تحقق من الحواف الأربع قبل تطبيق هذا الاقتراح."
+  },
+  "No outline was suggested. Your current crop is unchanged.": {
+    "fr": "Aucun contour proposé. Le recadrage actuel est conservé.",
+    "ar": "لم يُقترح أي إطار. بقي الاقتصاص الحالي كما هو."
+  },
+  "Could not get a suggestion.": {
+    "fr": "Impossible d’obtenir une suggestion.",
+    "ar": "تعذّر الحصول على اقتراح."
+  },
+  "Review cancelled. Your current crop is unchanged.": {
+    "fr": "Analyse annulée. Le recadrage actuel est conservé.",
+    "ar": "أُلغيت المراجعة. بقي الاقتصاص الحالي كما هو."
+  },
+  "Cancel review": {
+    "fr": "Annuler l’analyse",
+    "ar": "إلغاء المراجعة"
+  },
+  "Compare outlines with local model": {
+    "fr": "Comparer les contours avec le modèle local",
+    "ar": "مقارنة الحدود باستخدام النموذج المحلي"
+  },
+  "Keep previous outline": {
+    "fr": "Conserver le contour précédent",
+    "ar": "الاحتفاظ بالإطار السابق"
   }
 }

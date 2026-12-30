@@ -210,3 +210,33 @@ def test_warm_paper_estimate_ignores_white_rotation_padding():
     corrected = neutralize_warm_paper(image)
     assert np.ptp(corrected[250, 200]) < 4
     assert np.all(corrected[:45] == 255)
+
+
+def test_optical_auto_crop_on_pale_backing():
+    from benchmarks.scenes import scene
+
+    image, _ = scene(3, background=230)
+    result, report = scan(image, Options(enhancement=Enhancement(preset="auto")))
+    assert not report.review_required
+    assert report.paper_edges_refined
+    assert result.width < image.width
+    assert result.height < image.height
+    pixels = np.asarray(result)
+    for edge in (pixels[0], pixels[-1], pixels[:, 0], pixels[:, -1]):
+        assert np.percentile(edge, 10) >= 242
+    h, w = pixels.shape[:2]
+    for y in (slice(0, 38), slice(h - 38, h)):
+        for x in (slice(0, 38), slice(w - 38, w)):
+            mark = pixels[y, x].astype(int)
+            assert np.count_nonzero(mark[..., 0] - mark[..., 1] > 80) >= 20
+
+
+def test_pale_boundary_requires_separation_on_each_side():
+    from cam_scanner.scanner import supported_pale_boundary
+
+    image = np.full((400, 400, 3), 230, np.uint8)
+    image[40:361, 40:361] = 245
+    corners = [(40, 40), (360, 40), (360, 360), (40, 360)]
+    assert supported_pale_boundary(image, corners)
+    image[:, :44] = 245
+    assert not supported_pale_boundary(image, corners)

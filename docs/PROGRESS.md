@@ -328,3 +328,53 @@ Verified 238 Python tests, Ruff, both production builds, 25 frontend unit tests,
 Added English, French and Arabic interface settings for both editions, with RTL navigation and independent OCR languages. Both frontends include a keyboard skip link, clearer form boundaries, and reduced-motion and forced-color behavior. The guides share a bundled synthetic invoice and describe the distinct web and desktop workflows.
 
 Verified lint, both production builds, 25 frontend unit tests, 239 Python tests, keyboard and browser regression checks, and eight automated accessibility states. The Linux freeze, portable archive checksum, backup/restore and frozen locale persistence passed. The Cloud sandbox prevented verification of the packaged Electron window. See the [Phase 5 and 6 results](ux-phases-5-6/RESULTS.md).
+
+## Vision-assisted scanning · Desktop crop review experiment
+
+The first implementation uses the RC10 desktop code so the crop, tone and
+Windows import fixes are available for regression testing. The authenticated
+desktop app can ask a configured local Ollama model to select up to four
+existing outlines on one image page. Manual tools remain available. SmartScan
+discards malformed, cancelled and stale proposals. Applying the proposal uses
+the existing manual crop path.
+
+A Traditional baseline sampled 25 synthetic inputs from `benchmarks.scenes.scene`
+and used `benchmarks.capture_review` with one OpenCV thread. Each document
+group used seeds 0–7 at 800 × 640. Clear used the default background, pale
+used background 230, and textured used `complex_bg=True`. The negative control
+was a white image. This is an engine-only sample on the RC10-derived checkout.
+
+| Scene | Automatic crops at IoU ≥ 0.95 | Median engine time |
+|---|---:|---:|
+| Clear | 8 / 8 | 143.5 ms |
+| Pale | 0 / 8 | 49.1 ms |
+| Textured | 2 / 8 | 72.7 ms |
+| Blank | 0 unintended crops / 1 | 32.7 ms |
+
+The Playwright crop scenario passed with a simulated response. It verified
+that opening Crop makes no model request, requesting a suggestion leaves saved
+corners intact, and applying the proposal saves the shown boundary. A real
+offline model run, paired usability study, native packaged verification and
+cross-edition baseline remain pending. See [setup](AI_MODELS.md).
+
+Ruff lint and format checks passed. The Python suite reported 250 passed and
+four skipped. Desktop renderer lint, unit tests and production compilation
+passed. The desktop backup regression passed.
+
+### RC10 desktop crop feedback
+
+Auto Scan can accept a high-scoring pale-paper outline when all four sides
+show a sustained transition from the backing to the paper. Competing or
+unsupported boundaries still go to manual review. Optical processing
+recognizes a near-white transition sooner, then trims slightly into the
+paper while straightening smooth edge curvature. The synthetic pale-paper
+fixture checks that the output has bright edges and retains all four
+colored corner marks.
+
+A successfully applied crop exposes **Remove automatic crop** next to
+**Crop**. Removal keeps deskew and enhancement available. Undo restores
+the prior settings, and Crop allows manual adjustment.
+
+Verification covered 56 scan and vision tests, 34 backend and model-adapter
+tests with one skip, and three focused desktop browser scenarios. The final
+pale-page scenario also checked keyboard focus after crop removal.

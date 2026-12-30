@@ -21,6 +21,7 @@ import {
   Check,
   AlertTriangle,
   Pencil,
+  Sparkles,
 } from "lucide-react";
 import {
   api,
@@ -65,6 +66,24 @@ export function Editor({
     [margin, trim] = useState(false),
     [left, rail] = useState(window.innerWidth > 760),
     [right, panel] = useState(window.innerWidth > 950);
+  const [visionStatus, setVisionStatus] = useState("");
+  const [reviewing, setReviewing] = useState(false);
+  const reviewRequest = useRef<AbortController | null>(null);
+  const previousCrop = useRef<Point[] | null>(null);
+  const cropButton = useRef<HTMLButtonElement>(null);
+  function stopReview() {
+    reviewRequest.current?.abort();
+    reviewRequest.current = null;
+    setReviewing(false);
+  }
+  function updateCrop(value: Point[] | null) {
+    stopReview();
+    setVisionStatus("");
+    previousCrop.current = null;
+    plot(value);
+  }
+  useEffect(() => () => reviewRequest.current?.abort(), []);
+
   const [draft, display] = useState<Settings>(defaults),
     [saved, status] = useState(true),
     [busy, working] = useState(false);
@@ -94,7 +113,7 @@ export function Editor({
     display(p.settings);
     select(p.id);
     history.current = { past: [], future: [] };
-    plot(null);
+    updateCrop(null);
     trim(false);
     view("Enhanced");
     status(true);
@@ -279,9 +298,46 @@ export function Editor({
     trim(internal);
     panel(true);
   }
+  async function suggestCrop() {
+    if (!page || !points || busy || reviewRequest.current) return;
+    const controller = new AbortController();
+    reviewRequest.current = controller;
+    const original = points;
+    setReviewing(true);
+    setVisionStatus(tr("Comparing candidate outlines on this device…"));
+    try {
+      const result = await api<{ points: Point[] | null }>(
+        "/pages/" + page.id + "/crop-suggestion?revision=" + page.revision,
+        "POST",
+        {},
+        controller.signal,
+      );
+      if (controller.signal.aborted) return;
+      if (result.points) {
+        previousCrop.current = original;
+        plot(result.points);
+        setVisionStatus(
+          tr("Check all four edges before applying this suggestion."),
+        );
+      } else {
+        setVisionStatus(
+          tr("No outline was suggested. Your current crop is unchanged."),
+        );
+      }
+    } catch (exc) {
+      if (!controller.signal.aborted)
+        setVisionStatus(
+          exc instanceof Error
+            ? exc.message
+            : tr("Could not get a suggestion."),
+        );
+    } finally {
+      if (reviewRequest.current === controller) stopReview();
+    }
+  }
   function cancel() {
     if (window.innerWidth <= 950) panel(false);
-    plot(null);
+    updateCrop(null);
     trim(false);
   }
   function apply() {
@@ -467,6 +523,7 @@ export function Editor({
               </button>
               <button
                 aria-label={tr("Crop")}
+                ref={cropButton}
                 disabled={draft.enhancement.preset === "photo"}
                 className={points ? "active" : ""}
                 onClick={() => openCrop()}
@@ -474,6 +531,25 @@ export function Editor({
                 <Crop />
                 <span>{tr("Crop")}</span>
               </button>
+              {!points &&
+                !native &&
+                draft.automatic &&
+                !draft.corners &&
+                !!page.result?.normalized &&
+                !page.result.review_required && (
+                  <button
+                    aria-label={tr("Remove automatic crop")}
+                    title={tr("Remove automatic crop")}
+                    disabled={busy}
+                    onClick={() => {
+                      edit({ ...draft, automatic: false, corners: null });
+                      cropButton.current?.focus();
+                    }}
+                  >
+                    <Undo2 />
+                    <span>{tr("Remove automatic crop")}</span>
+                  </button>
+                )}
               <button
                 aria-label={tr("Rotate")}
                 disabled={!!points}
@@ -653,7 +729,7 @@ export function Editor({
               mode={mode}
               setMode={view}
               points={points}
-              setPoints={plot}
+              setPoints={updateCrop}
               rect={margin || native}
               internal={margin}
               busy={busy}
@@ -691,14 +767,52 @@ export function Editor({
                         <button
                           className="outline"
                           key={i}
-                          onClick={() => plot(b.points)}
+                          onClick={() => updateCrop(b.points)}
                         >
                           {tr("Boundary") + " "}
                           {i + 1} · {Math.round(b.score * 100)}
                           {tr("% score")}
                         </button>
                       ))}
-                    <button onClick={() => plot(full)} className="outline">
+                    {doc.local_crop_review &&
+                      !native &&
+                      !margin &&
+                      page.info.kind === "image" &&
+                      !!page.result?.boundaries?.length && (
+                        <>
+                          <button
+                            className="outline"
+                            onClick={() => {
+                              if (reviewing) {
+                                stopReview();
+                                setVisionStatus(
+                                  tr(
+                                    "Review cancelled. Your current crop is unchanged.",
+                                  ),
+                                );
+                              } else void suggestCrop();
+                            }}
+                          >
+                            <Sparkles />
+                            {reviewing
+                              ? tr("Cancel review")
+                              : tr("Compare outlines with local model")}
+                          </button>
+                          <p role="status">{visionStatus}</p>
+                          {previousCrop.current && (
+                            <button
+                              className="outline"
+                              onClick={() => updateCrop(previousCrop.current)}
+                            >
+                              {tr("Keep previous outline")}
+                            </button>
+                          )}
+                        </>
+                      )}
+                    <button
+                      onClick={() => updateCrop(full)}
+                      className="outline"
+                    >
                       {tr("Full image")}
                     </button>
                     <button
