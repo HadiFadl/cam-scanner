@@ -2646,5 +2646,33 @@
   "Keep previous outline": {
     "fr": "Conserver le contour précédent",
     "ar": "الاحتفاظ بالإطار السابق"
+  },
+  "Correct recognized words": {
+    "fr": "Corriger les mots reconnus",
+    "ar": "تصحيح الكلمات المتعرّف عليها"
+  },
+  "Corrections update search and searchable PDFs. The scan stays the same.": {
+    "fr": "Les corrections mettent à jour la recherche et les PDF interrogeables. Le scan reste identique.",
+    "ar": "تُحدّث التصحيحات البحث وملفات PDF القابلة للبحث. تبقى الصورة الممسوحة كما هي."
+  },
+  "Word to review": {
+    "fr": "Mot à vérifier",
+    "ar": "الكلمة المطلوب مراجعتها"
+  },
+  "Corrected word": {
+    "fr": "Mot corrigé",
+    "ar": "الكلمة المصححة"
+  },
+  "Save correction": {
+    "fr": "Enregistrer la correction",
+    "ar": "حفظ التصحيح"
+  },
+  "Enter one word without spaces.": {
+    "fr": "Saisissez un seul mot, sans espaces.",
+    "ar": "أدخل كلمة واحدة بلا مسافات."
+  },
+  "This word cannot be aligned to the original text.": {
+    "fr": "Impossible d’aligner ce mot sur le texte original.",
+    "ar": "تعذّرت مطابقة هذه الكلمة مع النص الأصلي."
   }
 }

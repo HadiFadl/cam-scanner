@@ -197,9 +197,19 @@ for (const [lang, word] of [
       new RegExp(word),
       { timeout: 20000 },
     );
+    const expected = lang === "eng" ? "Statement" : word;
+    if (lang === "eng") {
+      await page.getByText("Correct recognized words", { exact: true }).click();
+      const choices = page.getByLabel("Word to review");
+      const invoice = choices.getByRole("option", { name: /\. Invoice$/ });
+      await choices.selectOption((await invoice.getAttribute("value")) ?? "");
+      await page.getByLabel("Corrected word").fill(expected);
+      await page.getByRole("button", { name: "Save correction" }).click();
+      await expect(page.getByLabel("Recognized text")).toHaveValue(/Statement/);
+    }
     await page.reload();
     await expect(page.getByLabel("Recognized text")).toHaveValue(
-      new RegExp(word),
+      new RegExp(expected),
     );
     const download = page.waitForEvent("download", { timeout: 15000 });
     await downloadExport(page, "Searchable PDF");
@@ -214,7 +224,7 @@ for (const [lang, word] of [
     await task.destroy();
     expect(
       JSON.stringify(content.items.map((i) => ("str" in i ? i.str : ""))),
-    ).toContain(word);
+    ).toContain(expected);
     await page.getByText("Rotate", { exact: true }).click();
     await expect(page.getByLabel("Recognized text")).toHaveCount(0);
     expect(external).toEqual([]);

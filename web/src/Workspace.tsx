@@ -10,6 +10,7 @@ import {
 } from "./model";
 import { Batch } from "./Batch";
 import { recognize, normalize } from "./ocr";
+import { WordReview } from "./WordReview";
 import { encode, exportPdf } from "./export";
 import { modes, type Mode } from "./tone";
 import { Crop } from "./Crop";
@@ -709,7 +710,9 @@ export function Workspace({
                           pages: doc.pages.map((v) => (v === p ? result : v)),
                         });
                         if (!result.corners)
-                          report("No reliable page boundary detected. Optical enhancement applied without cropping; use Detect & crop for manual adjustment.");
+                          report(
+                            "No reliable page boundary detected. Optical enhancement applied without cropping; use Detect & crop for manual adjustment.",
+                          );
                       })
                     }
                   >
@@ -803,6 +806,22 @@ export function Workspace({
                         readOnly
                         aria-label={tr("Recognized text")}
                         value={p.ocr.text}
+                      />
+                      <WordReview
+                        key={p.id + ":" + (p.ocr.raw ?? p.ocr.text)}
+                        result={p.ocr}
+                        save={(ocr) =>
+                          void run(() =>
+                            edit({
+                              ...doc,
+                              pages: doc.pages.map((candidate) =>
+                                candidate.id === p.id
+                                  ? { ...p, ocr }
+                                  : candidate,
+                              ),
+                            }),
+                          )
+                        }
                       />
                       <button
                         onClick={() =>

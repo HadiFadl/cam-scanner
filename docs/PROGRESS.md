@@ -378,3 +378,13 @@ the prior settings, and Crop allows manual adjustment.
 Verification covered 56 scan and vision tests, 34 backend and model-adapter
 tests with one skip, and three focused desktop browser scenarios. The final
 pale-page scenario also checked keyboard focus after crop removal.
+
+### Web word corrections
+
+The web recognition panel can review and save a corrected word using its
+original location. Corrections preserve the source image, original
+transcript and word boxes. Library search, TXT and searchable PDF use the
+reviewed text. Older recognition records can be regenerated to add word
+positions. The production build, 18 unit tests and Chromium's English OCR
+scenario passed. The browser scenario corrected a word, reloaded the
+document and verified that selectable PDF text contained the correction.
