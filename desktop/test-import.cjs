@@ -74,6 +74,7 @@ async function verify() {
       }
       await win.locator('input[aria-label="Choose files"]').setInputFiles(file);
       await win
+        .getByRole("dialog", { name: "New document" })
         .getByRole("button", { name: "Import files", exact: true })
         .click();
       await win
