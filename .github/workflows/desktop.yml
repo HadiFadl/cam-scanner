@@ -1,72 +1,44 @@
-name: Full Offline candidate
-on:
-  push:
-    branches: [phase-8-desktop, fix/windows-blank-window, fix/windows-pdf-import]
-    paths: ['desktop/**', 'frontend/**', 'ui/**', 'src/**', 'uv.lock', 'pyproject.toml', '.github/workflows/desktop.yml']
-  workflow_dispatch:
+name: Publish verified RC11 installer
+on: workflow_dispatch
 permissions:
-  contents: read
+  actions: read
+  contents: write
 jobs:
-  windows:
-    runs-on: windows-2025
-    timeout-minutes: 35
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RELEASE_COMMIT: 82cb3b2ef46664780165c6ed58fe3d73e0542a01
+      INSTALLER: SmartScan-1.0.0-rc.11-Windows-x64-Full-Offline-Setup.exe
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24.22.3
-      - uses: astral-sh/setup-uv@v7
-        with:
-          version: 0.13.9
-      - run: uv sync --locked --python 3.12.14
-      - run: uv run --locked ruff check
-      - run: node --test desktop/backup.test.cjs
-      - run: npm ci
-        working-directory: frontend
-      - run: npm run build
-        working-directory: frontend
-      - name: NSIS and 7-Zip
-        shell: pwsh
+      - name: Verify build provenance and checks
         run: |
-          choco install nsis --version=3.11 -y --no-progress --allow-downgrade
-          if ($LASTEXITCODE) {throw "NSIS installation failed"}
-          "${env:ProgramFiles(x86)}\NSIS" >> $env:GITHUB_PATH
-          7z i
-      - name: Freeze clean runtime and assemble full package
-        id: package
-        env:
-          UV_PROJECT_ENVIRONMENT: build/venv
-        run: |
-          uv sync --locked --python 3.12.14 --no-dev --group packaging
-          if ($LASTEXITCODE) {throw "Dependency sync failed"}
-          build/venv/Scripts/python.exe desktop/freeze.py
-          if ($LASTEXITCODE) {throw "Freeze failed"}
-          build/venv/Scripts/python.exe desktop/stage.py --fetch
-          if ($LASTEXITCODE) {throw "Staging failed"}
-          build/venv/Scripts/python.exe desktop/archive.py
-          if ($LASTEXITCODE) {throw "Archive failed"}
-          Get-ChildItem dist/SmartScan* | ForEach-Object {
-            Write-Host "::notice::$($_.Name) $($_.Length) bytes SHA256 $((Get-FileHash $_.FullName).Hash)"
-          }
-      - run: |
-          try { ./desktop/test-windows.ps1 }
-          catch { Write-Host "::error::$($_.Exception.Message)"; throw }
-      - uses: actions/upload-artifact@v4
-        if: "!cancelled() && steps.package.outcome == 'success'"
-        with:
-          name: unsigned-unverified-offline-test-candidate
-          path: |
-            dist/
-            build/windows.png
-          compression-level: 0
-          retention-days: 7
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
+          for run in 52839194471 52839196162; do
+            gh run watch "$run" --exit-status
+            test "$(gh run view "$run" --json headSha,conclusion --jq '.headSha + " " + .conclusion')" = "$RELEASE_COMMIT success"
+          done
+      - uses: actions/download-artifact@v4
         with:
           name: SmartScan-Windows-Setup-only
-          path: |
-            dist/*Setup.exe
-            dist/SHA256SUMS.txt
-          compression-level: 0
-          retention-days: 30
-          if-no-files-found: error
+          run-id: 52839194471
+          github-token: ${{ github.token }}
+      - name: Verify and publish
+        run: |
+          awk -v name="$INSTALLER" '$2 == name || $2 == name "\r" {print $1 "  " name}' SHA256SUMS.txt > installer-sha.txt
+          sha256sum -c installer-sha.txt
+          mv installer-sha.txt SHA256SUMS.txt
+          cat > release-notes.md <<'NOTES'
+          Windows x64 full offline release candidate.
+
+          - Auto Scan applies a crop when the paper outline is well supported, including pale backgrounds with four visible edges.
+          - Optical processing trims slightly inside the paper edge and straightens smooth edge curvature.
+          - Remove automatic crop, Undo, and Crop give you control over the result.
+          - Experimental desktop Ollama outline review is available with a separately installed local model and explicit configuration.
+
+          The installer is unsigned and includes the pinned OCR resources. Compare it against SHA256SUMS.txt before testing.
+
+          [Windows installer and installed-app checks](https://github.com/HadiFadl/cam-scanner/actions/runs/52839194471)
+          NOTES
+          gh release create v1.0.0-rc.11 "$INSTALLER" SHA256SUMS.txt --target "$RELEASE_COMMIT" --title 'SmartScan 1.0.0 RC11 · Windows x64' --draft --prerelease --notes-file release-notes.md
+          gh release edit v1.0.0-rc.11 --draft=false --prerelease
